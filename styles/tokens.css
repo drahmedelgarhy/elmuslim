@@ -1,0 +1,96 @@
+/* ==========================================================================
+   elmuslim.app — Luxury Sanctuary Design System Tokens
+   ========================================================================== */
+
+:root {
+  /* Fonts */
+  --font-ui: 'IBM Plex Sans Arabic', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-quran: 'Amiri Quran', 'Amiri', 'Traditional Arabic', serif;
+  --font-num: 'Plus Jakarta Sans', 'IBM Plex Sans Arabic', sans-serif;
+
+  /* Light Theme — Editorial Alabaster & Sanctuary Emerald */
+  --bg-canvas: #F7F4EC;
+  --bg-surface: #FFFFFF;
+  --bg-surface-soft: #EFEBE0;
+  --bg-surface-glass: rgba(255, 255, 255, 0.78);
+  --bg-mushaf: #FFFDF7;
+
+  --ink-primary: #0F1F1A;
+  --ink-secondary: #4D6059;
+  --ink-tertiary: #7A8B84;
+
+  --border-subtle: rgba(15, 31, 26, 0.085);
+  --border-strong: rgba(15, 31, 26, 0.16);
+  --border-mushaf: rgba(182, 131, 42, 0.34);
+
+  --emerald: #0B5D46;
+  --emerald-hover: #084B38;
+  --emerald-deep: #053226;
+  --emerald-soft: rgba(11, 93, 70, 0.085);
+  --emerald-soft-strong: rgba(11, 93, 70, 0.15);
+
+  --gold: #B6832A;
+  --gold-bright: #D6A548;
+  --gold-soft: rgba(182, 131, 42, 0.11);
+
+  --tj-qalqalah: #1D4ED8;
+  --tj-idgham: #15803D;
+  --tj-madd: #B91C1C;
+
+  /* Elevation */
+  --shadow-xs: 0 1px 2px rgba(10, 32, 24, 0.04);
+  --shadow-sm: 0 2px 8px -2px rgba(10, 32, 24, 0.06), 0 1px 2px rgba(10, 32, 24, 0.04);
+  --shadow-md: 0 14px 36px -14px rgba(10, 32, 24, 0.11), 0 2px 6px rgba(10, 32, 24, 0.04);
+  --shadow-lg: 0 28px 64px -20px rgba(6, 42, 31, 0.24), 0 4px 14px rgba(6, 42, 31, 0.08);
+
+  /* Radii & Motion */
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-xl: 32px;
+  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Senior font scaling */
+  --scale-body: 1;
+  --scale-quran: 1;
+}
+
+html[data-theme="dark"] {
+  --bg-canvas: #07110E;
+  --bg-surface: #0D1B16;
+  --bg-surface-soft: #13251F;
+  --bg-surface-glass: rgba(13, 27, 22, 0.80);
+  --bg-mushaf: #0C1814;
+
+  --ink-primary: #F2EFE7;
+  --ink-secondary: #9BB0A7;
+  --ink-tertiary: #6C8279;
+
+  --border-subtle: rgba(242, 239, 231, 0.08);
+  --border-strong: rgba(242, 239, 231, 0.16);
+  --border-mushaf: rgba(214, 165, 72, 0.26);
+
+  --emerald: #22A87E;
+  --emerald-hover: #2BC091;
+  --emerald-deep: #042018;
+  --emerald-soft: rgba(34, 168, 126, 0.13);
+  --emerald-soft-strong: rgba(34, 168, 126, 0.22);
+
+  --gold: #DFB159;
+  --gold-bright: #ECC471;
+  --gold-soft: rgba(223, 177, 89, 0.13);
+
+  --tj-qalqalah: #60A5FA;
+  --tj-idgham: #4ADE80;
+  --tj-madd: #F87171;
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.32);
+  --shadow-md: 0 18px 42px -12px rgba(0, 0, 0, 0.48);
+  --shadow-lg: 0 32px 72px -18px rgba(0, 0, 0, 0.65);
+}
+
+html[data-senior="true"] {
+  --scale-body: 1.18;
+  --scale-quran: 1.28;
+}

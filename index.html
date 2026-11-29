@@ -1,1252 +1,136 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-theme="light">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>elmuslim.app — النموذج التصوري التفاعلي (الموقع + تطبيق الهاتف)</title>
-  <style>
-    * { box-sizing: border-box; }
-    :root {
-      --bg-page: #f3f0e8;
-      --card-page: #ffffff;
-      --border-page: #e2dacb;
-      --text-page: #172520;
-      --muted-page: #5d6e67;
-      --accent: #0d6e52;
-      --accent-dark: #074b38;
-      --gold: #c6922d;
-    }
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>المسلم — elmuslim.app | القرآن الكريم، الحفظ التفاعلي، مواقيت الصلاة والأذان</title>
+  <meta name="description" content="منصة elmuslim.app الإسلامية البسيطة والمتكاملة: المصحف العثماني كامل، تلاوات الشيوخ، الحفظ التفاعلي بإخفاء الآيات، مواقيت الصلاة اللحظية والأذان التفاعلي، القبلة، البخاري ومسلم، القصص، مسارات التعلم، وريلز الأطفال." />
+  <meta name="theme-color" content="#0B5D46" />
 
-    body {
-      margin: 0;
-      padding: 0;
-      background: var(--bg-page);
-      color: var(--text-page);
-      font-family: 'Segoe UI', 'Geeza Pro', 'Noto Naskh Arabic', Tahoma, Arial, sans-serif;
-      -webkit-font-smoothing: antialiased;
-    }
+  <!-- Museum-Grade Arabic & Quranic Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
 
-    .el-surface-light {
-      --el-bg: #f8f5ee;
-      --el-card: #ffffff;
-      --el-card-soft: #f2ece0;
-      --el-border: #e5dccb;
-      --el-ink: #172520;
-      --el-ink-muted: #586962;
-      --el-emerald: #0d6e52;
-      --el-emerald-deep: #074b38;
-      --el-emerald-soft: #e6f4ef;
-      --el-gold: #c6922d;
-      --el-gold-soft: #fdf4e1;
-      --el-mushaf: #fffbf2;
-      --el-mushaf-border: #dfc99b;
-    }
-
-    .el-surface-dark {
-      --el-bg: #0c1714;
-      --el-card: #13241f;
-      --el-card-soft: #1a2f29;
-      --el-border: #254038;
-      --el-ink: #f1f5f2;
-      --el-ink-muted: #9eb5ac;
-      --el-emerald: #20a77e;
-      --el-emerald-deep: #0b3c2d;
-      --el-emerald-soft: #14362b;
-      --el-gold: #e2b254;
-      --el-gold-soft: #2e2615;
-      --el-mushaf: #15221d;
-      --el-mushaf-border: #4a3f28;
-    }
-
-    .studio-header {
-      position: sticky;
-      top: 0;
-      z-index: 30;
-      background: var(--card-page);
-      border-bottom: 1px solid var(--border-page);
-      padding: 12px 18px;
-    }
-    .container { max-width: 1400px; margin: 0 auto; }
-    .flex-between { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
-    .flex-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .btn {
-      border: 1px solid var(--border-page);
-      background: var(--bg-page);
-      color: var(--text-page);
-      padding: 7px 13px;
-      border-radius: 10px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      font-family: inherit;
-      transition: all 0.15s ease;
-    }
-    .btn:hover { opacity: 0.92; transform: translateY(-1px); }
-    .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
-    .btn-gold { background: linear-gradient(135deg, #b88422, #d49d35); color: #fff; border-color: transparent; }
-
-    .tabs-row {
-      margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1px solid var(--border-page);
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      white-space: nowrap;
-    }
-    .tab-pill {
-      padding: 6px 14px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      border: 1px solid var(--border-page);
-      background: var(--bg-page);
-      color: var(--muted-page);
-      cursor: pointer;
-      font-family: inherit;
-    }
-    .tab-pill.active {
-      background: var(--accent);
-      color: #fff;
-      border-color: var(--accent);
-    }
-
-    .stage {
-      max-width: 1400px;
-      margin: 22px auto;
-      padding: 0 18px 40px;
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) 365px;
-      gap: 24px;
-      align-items: start;
-    }
-    .stage.only-desktop { grid-template-columns: 1fr; }
-    .stage.only-mobile { grid-template-columns: 1fr; justify-items: center; }
-    @media (max-width: 1080px) {
-      .stage { grid-template-columns: 1fr; justify-items: center; }
-      .stage > section { width: 100%; }
-    }
-
-    .pane-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 10px;
-      font-size: 13px;
-    }
-
-    .el-app {
-      background-color: var(--el-bg);
-      color: var(--el-ink);
-    }
-    .el-pattern {
-      background-image:
-        radial-gradient(circle at 20% 20%, rgba(226, 178, 84, 0.14) 0%, transparent 45%),
-        radial-gradient(circle at 85% 80%, rgba(32, 167, 126, 0.15) 0%, transparent 50%);
-    }
-    .el-hero-grad { background: linear-gradient(135deg, #064e3b 0%, #0d6e52 58%, #125444 100%); color: #fff; }
-    .el-gold-grad { background: linear-gradient(135deg, #b88422 0%, #dca843 100%); color: #052e22; }
-    .el-quran-font {
-      font-family: 'Amiri', 'Traditional Arabic', 'Geeza Pro', 'Scheherazade New', serif;
-      line-height: 2.3;
-    }
-
-    .el-desktop-shell {
-      border-radius: 18px;
-      overflow: hidden;
-      border: 1px solid var(--border-page);
-      background: var(--card-page);
-      box-shadow: 0 22px 50px -18px rgba(0,0,0,0.18);
-    }
-    .browser-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 10px 16px;
-      background: #ece7dc;
-      border-bottom: 1px solid var(--border-page);
-      font-size: 12px;
-    }
-    .dots { display: flex; gap: 6px; }
-    .dot { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
-    .url-bar {
-      flex: 1;
-      max-width: 360px;
-      text-align: center;
-      background: #fff;
-      border: 1px solid var(--border-page);
-      border-radius: 999px;
-      padding: 4px 14px;
-      font-family: monospace;
-      color: #4b5c55;
-      direction: ltr;
-    }
-
-    .app-nav {
-      padding: 12px 18px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      background: var(--el-card);
-      border-bottom: 1px solid var(--el-border);
-    }
-    .dnav-btn {
-      background: transparent;
-      border: none;
-      color: var(--el-ink-muted);
-      padding: 6px 11px;
-      border-radius: 9px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      font-family: inherit;
-    }
-    .dnav-btn.active { background: var(--el-emerald-soft); color: var(--el-emerald); }
-
-    .desktop-body { padding: 18px; min-height: 615px; }
-
-    .card {
-      background: var(--el-card);
-      border: 1px solid var(--el-border);
-      border-radius: 16px;
-      padding: 16px;
-    }
-    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-    .grid-5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
-    .grid-split { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 16px; }
-    @media (max-width: 820px) {
-      .grid-2, .grid-3, .grid-4, .grid-split { grid-template-columns: 1fr; }
-    }
-
-    .el-phone-shell {
-      width: 350px;
-      max-width: 100%;
-      border-radius: 42px;
-      padding: 10px;
-      background: linear-gradient(160deg, #27312e 0%, #111615 55%, #232c29 100%);
-      box-shadow: 0 24px 55px -16px rgba(0,0,0,0.42);
-    }
-    .el-phone-screen {
-      border-radius: 33px;
-      overflow: hidden;
-      height: 690px;
-      display: flex;
-      flex-direction: column;
-      position: relative;
-    }
-    .phone-status {
-      padding: 10px 18px 6px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 12px;
-      background: var(--el-card);
-    }
-    .dynamic-island {
-      width: 92px; height: 20px; border-radius: 999px; background: #090d0c;
-      display: flex; align-items: center; justify-content: flex-end; padding: 0 8px;
-    }
-    .phone-header {
-      padding: 8px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: var(--el-card);
-      border-bottom: 1px solid var(--el-border);
-    }
-    .phone-body { flex: 1; overflow-y: auto; padding: 13px; }
-    .phone-nav {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      background: var(--el-card);
-      border-top: 1px solid var(--el-border);
-      padding: 6px 4px;
-    }
-    .mnav-btn {
-      background: transparent;
-      border: none;
-      color: var(--el-ink-muted);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 2px;
-      padding: 5px 2px;
-      border-radius: 10px;
-      font-size: 11px;
-      font-weight: 600;
-      cursor: pointer;
-      font-family: inherit;
-    }
-    .mnav-btn.active { background: var(--el-emerald-soft); color: var(--el-emerald); }
-
-    .ayah-hidden-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 2px 11px;
-      margin: 3px;
-      border-radius: 10px;
-      background: var(--el-gold-soft);
-      border: 1.5px dashed var(--el-gold);
-      color: var(--el-gold);
-      font-family: 'Segoe UI', Tahoma, sans-serif;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      vertical-align: middle;
-    }
-    .ayah-interactive {
-      cursor: pointer;
-      border-radius: 8px;
-      padding: 2px 4px;
-      transition: background 0.15s ease;
-    }
-    .ayah-interactive:hover { background: var(--el-gold-soft); }
-    .ayah-num {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 24px; height: 24px;
-      margin: 0 4px;
-      border-radius: 50%;
-      font-family: sans-serif;
-      font-size: 12px;
-      font-weight: 700;
-      background: var(--el-gold-soft);
-      color: var(--el-gold);
-      border: 1px solid var(--el-mushaf-border);
-      vertical-align: middle;
-    }
-
-    .tj-qalqalah { color: #2563eb; font-weight: 700; }
-    .tj-idgham { color: #16a34a; font-weight: 700; }
-    .tj-madd { color: #dc2626; font-weight: 700; }
-    .el-surface-dark .tj-qalqalah { color: #60a5fa; }
-    .el-surface-dark .tj-idgham { color: #4ade80; }
-    .el-surface-dark .tj-madd { color: #f87171; }
-
-    .adhan-overlay {
-      position: absolute;
-      inset: 0;
-      z-index: 25;
-      background: linear-gradient(175deg, #052e22 0%, #094a36 55%, #12312a 100%);
-      color: #fff;
-      padding: 20px;
-      display: none;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-    .adhan-overlay.open { display: flex; }
-
-    @keyframes elWave {
-      0%, 100% { transform: scaleY(0.35); }
-      50% { transform: scaleY(1); }
-    }
-    .wave-bar {
-      width: 6px; height: 28px; border-radius: 99px;
-      animation: elWave 1.1s ease-in-out infinite;
-      transform-origin: bottom;
-    }
-    @keyframes elFloat {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-7px); }
-    }
-    .el-float { animation: elFloat 3s ease-in-out infinite; }
-
-    .toast {
-      position: fixed;
-      bottom: 20px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #074b38;
-      color: #fff;
-      padding: 10px 18px;
-      border-radius: 12px;
-      font-size: 13px;
-      font-weight: 700;
-      box-shadow: 0 12px 30px rgba(0,0,0,0.25);
-      display: none;
-      z-index: 100;
-    }
-    .toast.show { display: block; }
-  </style>
+  <link rel="stylesheet" href="styles/tokens.css" />
+  <link rel="stylesheet" href="styles/app.css" />
 </head>
 <body>
-  <header class="studio-header">
-    <div class="container">
-      <div class="flex-between">
-        <div class="flex-row">
-          <div style="width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:18px;" class="el-hero-grad">م</div>
-          <div>
-            <div style="font-size:16px;font-weight:800;">elmuslim.app — التصميم التصوري التفاعلي (الموقع + تطبيق الهاتف)</div>
-            <div style="font-size:12px;color:var(--muted-page);">جرّب إخفاء وإظهار الآيات، ارسم الحروف العربية، وتصفح مسارات التجويد وريلز الأطفال والأذان التفاعلي</div>
-          </div>
-        </div>
-        <div class="flex-row">
-          <button class="btn btn-primary" id="btn-view-split" onclick="setViewMode('split')">عرض مزدوج</button>
-          <button class="btn" id="btn-view-desktop" onclick="setViewMode('desktop')">الموقع فقط</button>
-          <button class="btn" id="btn-view-mobile" onclick="setViewMode('mobile')">الهاتف فقط</button>
-          <button class="btn" id="btn-app-theme" onclick="toggleAppTheme()">🌙 مظهر التطبيق: نهاري</button>
-          <button class="btn btn-gold" onclick="openAdhanModal()">🕌 تجربة الأذان التفاعلي</button>
-        </div>
-      </div>
 
-      <div class="tabs-row">
-        <button class="tab-pill active" data-tab="home" onclick="setScreen('home')">🏠 الرئيسية والمواقيت</button>
-        <button class="tab-pill" data-tab="quran" onclick="setScreen('quran')">📖 المصحف والحفظ التفاعلي</button>
-        <button class="tab-pill" data-tab="learn" onclick="setScreen('learn')">🎓 مسارات التعلم (القراءة والتجويد)</button>
-        <button class="tab-pill" data-tab="library" onclick="setScreen('library')">📚 البخاري ومسلم والقصص المكتوبة</button>
-        <button class="tab-pill" data-tab="kids" onclick="setScreen('kids')">🎬 ريلز الأطفال التفاعلي</button>
-        <button class="tab-pill" data-tab="qibla" onclick="setScreen('qibla')">🧭 القبلة والمواقيت</button>
+  <!-- Frosted-Glass Sanctuary Header -->
+  <header class="site-header">
+    <div class="header-inner">
+      <button class="brand" id="brand-home" aria-label="العودة للرئيسية">
+        <span class="brand-mark" id="brand-logo-slot"></span>
+        <span>
+          <span class="brand-name">المسلم</span>
+          <span class="brand-domain" dir="ltr">elmuslim.app</span>
+        </span>
+      </button>
+
+      <nav class="nav-pills" aria-label="التنقل الرئيسي">
+        <button class="nav-pill active" data-nav="home"><span data-icon="home"></span><span>الرئيسية</span></button>
+        <button class="nav-pill" data-nav="quran"><span data-icon="mushaf"></span><span>المصحف والحفظ</span></button>
+        <button class="nav-pill" data-nav="academy"><span data-icon="academy"></span><span>أكاديمية التعلم</span></button>
+        <button class="nav-pill" data-nav="library"><span data-icon="library"></span><span>المكتبة والقصص</span></button>
+        <button class="nav-pill" data-nav="kids"><span data-icon="reels"></span><span>عالم الأطفال</span></button>
+        <button class="nav-pill" data-nav="qibla"><span data-icon="compass"></span><span>القبلة</span></button>
+      </nav>
+
+      <div class="header-actions">
+        <button class="live-prayer-chip" id="btn-live-chip" title="انقر لتجربة الأذان التفاعلي">
+          <span style="width:15px;height:15px;display:inline-flex;color:var(--emerald);" data-icon="adhan"></span>
+          <span id="chip-next-name">العصر</span>
+          <span class="chip-time tabular" id="chip-countdown" dir="ltr">--:--:--</span>
+        </button>
+
+        <button class="icon-btn btn-phone-preview" id="btn-phone-preview" title="معاينة شكل التطبيق على الهاتف" aria-label="معاينة الهاتف">
+          <span data-icon="smartphone"></span>
+        </button>
+
+        <button class="icon-btn" id="btn-senior" title="وضع كبار السن — خط أكبر وأوضح" aria-label="وضع كبار السن" style="font-size:13px;font-weight:700;">
+          أ+
+        </button>
+
+        <button class="icon-btn" id="btn-theme" title="التبديل بين النهاري والليلي" aria-label="تبديل المظهر"></button>
       </div>
     </div>
   </header>
 
-  <main id="stage" class="stage">
-    <!-- DESKTOP -->
-    <section id="desktop-pane">
-      <div class="pane-head">
-        <strong>🖥️ تصور الموقع على الويب والديسكتوب (Web & Desktop)</strong>
-        <span style="color:var(--muted-page);font-size:12px;">Windows • macOS • Linux • المتصفح</span>
-      </div>
-      <div class="el-desktop-shell">
-        <div class="browser-bar">
-          <div class="dots">
-            <span class="dot" style="background:#f87171;"></span>
-            <span class="dot" style="background:#fbbf24;"></span>
-            <span class="dot" style="background:#34d399;"></span>
-          </div>
-          <div class="url-bar" id="browser-url">🔒 https://elmuslim.app</div>
-          <span style="font-size:12px;color:#556660;">تثبيت الديسكتوب ⬇</span>
-        </div>
+  <!-- Dynamic Application Content -->
+  <main class="app-main" id="app-root" aria-live="polite"></main>
 
-        <div id="desktop-surface" class="el-app el-surface-light el-pattern">
-          <nav class="app-nav">
-            <div class="flex-row" style="gap:8px;">
-              <div style="width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;" class="el-hero-grad">م</div>
-              <div>
-                <div style="font-weight:800;font-size:14px;">المسلم <span style="font-size:11px;opacity:.65;" dir="ltr">elmuslim.app</span></div>
-              </div>
-            </div>
-            <div class="flex-row" style="gap:4px;">
-              <button class="dnav-btn active" data-dnav="home" onclick="setScreen('home')">الرئيسية</button>
-              <button class="dnav-btn" data-dnav="quran" onclick="setScreen('quran')">القرآن والحفظ</button>
-              <button class="dnav-btn" data-dnav="learn" onclick="setScreen('learn')">مسارات التعلم</button>
-              <button class="dnav-btn" data-dnav="library" onclick="setScreen('library')">الحديث والقصص</button>
-              <button class="dnav-btn" data-dnav="kids" onclick="setScreen('kids')">عالم الأطفال</button>
-              <button class="dnav-btn" data-dnav="qibla" onclick="setScreen('qibla')">القبلة</button>
-            </div>
-            <div class="flex-row" style="gap:8px;">
-              <button class="btn" id="btn-senior" onclick="toggleSeniorMode()" style="font-size:12px;">أ+ كبار السن</button>
-              <div style="padding:5px 10px;border-radius:10px;font-size:12px;font-weight:700;background:var(--el-emerald-soft);color:var(--el-emerald);">
-                🕌 العصر بعد <span class="live-countdown" dir="ltr">00:42:18</span>
-              </div>
-            </div>
-          </nav>
+  <!-- Minimal Editorial Footer -->
+  <footer class="site-footer">
+    <div>
+      <strong style="color:var(--ink-primary);">المسلم — elmuslim.app</strong>
+      <span> • مصمّمة لتعمل على الويب، Android، iOS، AppGallery، والديسكتوب</span>
+    </div>
+    <div>النصوص القرآنية بالرسم العثماني الموثّق • التلاوات من EveryAyah</div>
+  </footer>
 
-          <div id="desktop-content" class="desktop-body"></div>
-        </div>
-      </div>
-    </section>
+  <!-- Floating Mobile Native-Style Bottom Dock -->
+  <nav class="mobile-dock" aria-label="التنقل السفلي للهاتف">
+    <button class="dock-btn active" data-nav="home"><span data-icon="home"></span><span>الرئيسية</span></button>
+    <button class="dock-btn" data-nav="quran"><span data-icon="mushaf"></span><span>المصحف</span></button>
+    <button class="dock-btn" data-nav="academy"><span data-icon="academy"></span><span>التعلم</span></button>
+    <button class="dock-btn" data-nav="library"><span data-icon="library"></span><span>المكتبة</span></button>
+    <button class="dock-btn" data-nav="kids"><span data-icon="reels"></span><span>الأطفال</span></button>
+  </nav>
 
-    <!-- MOBILE -->
-    <section id="mobile-pane">
-      <div class="pane-head" style="width:350px;max-width:100%;">
-        <strong>📱 شكل التطبيق على الهاتف أثناء الفتح</strong>
-        <span style="color:var(--muted-page);font-size:12px;">Android • iOS • AppGallery</span>
+  <!-- Full-Screen Interactive Adhan Sanctuary Modal -->
+  <div class="modal-backdrop" id="adhan-modal" role="dialog" aria-modal="true" aria-label="الأذان التفاعلي">
+    <div class="adhan-sanctuary">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+        <span style="font-size:12px;padding:5px 12px;border-radius:99px;background:rgba(255,255,255,0.12);color:#ECC471;font-weight:600;">الأذان التفاعلي</span>
+        <button class="icon-btn" id="adhan-close" style="background:rgba(255,255,255,0.12);border-color:transparent;color:#fff;" aria-label="إغلاق">
+          <span data-icon="close"></span>
+        </button>
       </div>
 
-      <div class="el-phone-shell">
-        <div id="mobile-surface" class="el-phone-screen el-app el-surface-light">
-          <div class="phone-status">
-            <span style="font-weight:700;" dir="ltr">14:42</span>
-            <div class="dynamic-island"><span style="width:7px;height:7px;border-radius:50%;background:#10b981;"></span></div>
-            <span dir="ltr">5G 🔋</span>
-          </div>
-
-          <div class="phone-header">
-            <div class="flex-row" style="gap:8px;">
-              <div style="width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;" class="el-hero-grad">م</div>
-              <strong id="mobile-header-title" style="font-size:14px;">المسلم</strong>
-            </div>
-            <div class="flex-row" style="gap:6px;">
-              <button onclick="openAdhanModal()" style="border:none;width:30px;height:30px;border-radius:50%;cursor:pointer;background:var(--el-gold-soft);">🔔</button>
-              <button onclick="setScreen('qibla')" style="border:none;width:30px;height:30px;border-radius:50%;cursor:pointer;background:var(--el-emerald-soft);">🧭</button>
-            </div>
-          </div>
-
-          <div id="mobile-content" class="phone-body el-pattern"></div>
-
-          <div class="phone-nav">
-            <button class="mnav-btn active" data-mnav="home" onclick="setScreen('home')"><span style="font-size:16px;">🏠</span><span>الرئيسية</span></button>
-            <button class="mnav-btn" data-mnav="quran" onclick="setScreen('quran')"><span style="font-size:16px;">📖</span><span>القرآن</span></button>
-            <button class="mnav-btn" data-mnav="learn" onclick="setScreen('learn')"><span style="font-size:16px;">🎓</span><span>التعلم</span></button>
-            <button class="mnav-btn" data-mnav="library" onclick="setScreen('library')"><span style="font-size:16px;">📚</span><span>المكتبة</span></button>
-            <button class="mnav-btn" data-mnav="kids" onclick="setScreen('kids')"><span style="font-size:16px;">🎬</span><span>الأطفال</span></button>
-          </div>
-
-          <!-- Interactive Adhan Overlay -->
-          <div id="mobile-adhan-overlay" class="adhan-overlay">
-            <div class="flex-between" style="padding-top:16px;">
-              <span style="font-size:12px;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,0.16);">أذان تفاعلي • مكة المكرمة</span>
-              <button onclick="closeAdhanModal()" style="border:none;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,0.18);color:#fff;cursor:pointer;">✕</button>
-            </div>
-            <div style="text-align:center;">
-              <div style="width:74px;height:74px;margin:0 auto 12px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:36px;background:rgba(226,178,84,0.18);border:1px solid rgba(226,178,84,0.5);">🕌</div>
-              <div style="font-size:12px;color:#fcd34d;font-weight:700;">حان الآن موعد صلاة</div>
-              <div style="font-size:30px;font-weight:800;margin:4px 0;">العصر</div>
-              <div style="font-size:12px;opacity:.8;margin-bottom:16px;">القاهرة • ٣:٢٥ مساءً</div>
-              <div style="padding:14px;border-radius:16px;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.18);">
-                <div id="adhan-prompt-mobile" style="font-size:12px;color:#fde68a;margin-bottom:6px;">ردّد خلف المؤذن:</div>
-                <div id="adhan-line-mobile" class="el-quran-font" style="font-size:21px;font-weight:700;">اللَّهُ أَكْبَرُ ، اللَّهُ أَكْبَرُ</div>
-              </div>
-              <div style="display:flex;align-items:flex-end;justify-content:center;gap:6px;margin-top:18px;height:30px;">
-                <span class="wave-bar" style="background:#fcd34d;animation-delay:0s;"></span>
-                <span class="wave-bar" style="background:#6ee7b7;animation-delay:0.15s;"></span>
-                <span class="wave-bar" style="background:#fcd34d;animation-delay:0.3s;"></span>
-                <span class="wave-bar" style="background:#6ee7b7;animation-delay:0.45s;"></span>
-                <span class="wave-bar" style="background:#fcd34d;animation-delay:0.6s;"></span>
-              </div>
-            </div>
-            <div style="display:flex;flex-direction:column;gap:8px;">
-              <button onclick="nextAdhanStep()" class="el-gold-grad" style="border:none;padding:11px;border-radius:12px;font-weight:800;font-size:12px;cursor:pointer;font-family:inherit;">العبارة التالية / دعاء ما بعد الأذان ←</button>
-              <button onclick="closeAdhanModal()" style="border:none;padding:9px;border-radius:12px;background:rgba(255,255,255,0.16);color:#fff;font-size:12px;cursor:pointer;font-family:inherit;">إيقاف الأذان والعودة للتطبيق</button>
-            </div>
-          </div>
-        </div>
+      <div class="adhan-core">
+        <span class="adhan-ring"></span>
+        <span class="adhan-ring" style="animation-delay:1.2s;"></span>
+        <div class="adhan-emblem" style="padding:18px;" data-icon="adhan"></div>
       </div>
-    </section>
-  </main>
 
-  <div id="toast" class="toast"></div>
+      <div style="font-size:13px;color:#ECC471;font-weight:600;">حان الآن موعد صلاة</div>
+      <div id="adhan-prayer-name" style="font-size:36px;font-weight:800;margin:4px 0;">العصر</div>
+      <div id="adhan-city-meta" style="font-size:13px;color:rgba(255,255,255,0.75);margin-bottom:24px;"></div>
 
-  <script>
-    const state = {
-      viewMode: 'split',
-      appTheme: 'light',
-      screen: 'home',
-      seniorMode: false,
-      surahKey: 'fatihah',
-      hiddenAyat: { fatihah: [3, 5], ikhlas: [2], asr: [2] },
-      hintMode: false,
-      tajweedColors: false,
-      reciter: 'الحصري (المعلم)',
-      isPlayingAudio: false,
-      memorizedPages: 18,
-      memorizedSurahs: { fatihah: false, ikhlas: true, asr: false },
-      learnTab: 'kids-rw',
-      selectedLetterIdx: 0,
-      selectedHarakah: 'فَتْحَة',
-      selectedTajweedIdx: 0,
-      libraryTab: 'stories',
-      selectedStoryIdx: 0,
-      reelStep: 'playing',
-      reelStars: 24,
-      qiblaHeading: 136,
-      adhanStep: 0,
-      countdownSec: 42 * 60 + 18
-    };
+      <div style="padding:22px;border-radius:20px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);margin-bottom:24px;">
+        <div id="adhan-prompt" style="font-size:12.5px;color:#ECC471;margin-bottom:8px;">ردّد خلف المؤذن بخشوع:</div>
+        <div id="adhan-line" class="quran-text" style="font-size:26px;line-height:1.9;">اللَّهُ أَكْبَرُ ، اللَّهُ أَكْبَرُ</div>
+      </div>
 
-    const SURAHS = {
-      fatihah: {
-        name: 'سورة الفاتحة', type: 'مكية', page: 1,
-        ayat: [
-          { n: 1, text: 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ', tj: 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِ<span class="tj-madd">ي</span>مِ' },
-          { n: 2, text: 'الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ', tj: 'الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِ<span class="tj-madd">ي</span>نَ' },
-          { n: 3, text: 'الرَّحْمَٰنِ الرَّحِيمِ', tj: 'الرَّحْمَٰنِ الرَّحِ<span class="tj-madd">ي</span>مِ' },
-          { n: 4, text: 'مَالِكِ يَوْمِ الدِّينِ', tj: 'مَالِكِ يَوْمِ الدِّ<span class="tj-madd">ي</span>نِ' },
-          { n: 5, text: 'إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ', tj: 'إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِ<span class="tj-madd">ي</span>نُ' },
-          { n: 6, text: 'اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ', tj: 'اهْدِنَا الصِّرَاطَ الْمُسْتَقِ<span class="tj-madd">ي</span>مَ' },
-          { n: 7, text: 'صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ', tj: 'صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّ<span class="tj-madd">آ</span>لِّينَ' }
-        ]
-      },
-      ikhlas: {
-        name: 'سورة الإخلاص', type: 'مكية', page: 604,
-        ayat: [
-          { n: 1, text: 'قُلْ هُوَ اللَّهُ أَحَدٌ', tj: 'قُلْ هُوَ اللَّهُ أَحَ<span class="tj-qalqalah">دٌ</span>' },
-          { n: 2, text: 'اللَّهُ الصَّمَدُ', tj: 'اللَّهُ الصَّمَ<span class="tj-qalqalah">دُ</span>' },
-          { n: 3, text: 'لَمْ يَلِدْ وَلَمْ يُولَدْ', tj: 'لَمْ يَلِ<span class="tj-qalqalah">دْ</span> وَلَمْ يُولَ<span class="tj-qalqalah">دْ</span>' },
-          { n: 4, text: 'وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ', tj: 'وَلَمْ يَكُ<span class="tj-idgham">ن لَّ</span>هُ كُفُوًا أَحَ<span class="tj-qalqalah">دٌ</span>' }
-        ]
-      },
-      asr: {
-        name: 'سورة العصر', type: 'مكية', page: 601,
-        ayat: [
-          { n: 1, text: 'وَالْعَصْرِ', tj: 'وَالْعَصْرِ' },
-          { n: 2, text: 'إِنَّ الْإِنسَانَ لَفِي خُسْرٍ', tj: 'إِ<span class="tj-idgham">نَّ</span> الْإِنسَانَ لَفِ<span class="tj-madd">ي</span> خُسْرٍ' },
-          { n: 3, text: 'إِلَّا الَّذِينَ آمَنُوا وَعَمِلُوا الصَّالِحَاتِ وَتَوَاصَوْا بِالْحَقِّ وَتَوَاصَوْا بِالصَّبْرِ', tj: 'إِلَّا الَّذِينَ <span class="tj-madd">آ</span>مَنُوا وَعَمِلُوا الصَّالِحَاتِ وَتَوَاصَوْا بِالْحَقِّ وَتَوَاصَوْا بِالصَّ<span class="tj-qalqalah">بْ</span>رِ' }
-        ]
-      }
-    };
+      <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px;">
+        <button class="btn btn-gold" id="adhan-next">العبارة التالية / دعاء ما بعد الأذان</button>
+        <button class="btn btn-glass" id="adhan-stop">إغلاق والعودة للتطبيق</button>
+      </div>
+    </div>
+  </div>
 
-    const PRAYERS = [
-      { name: 'الفجر', time: '04:52 ص', done: true },
-      { name: 'الظهر', time: '12:08 م', done: true },
-      { name: 'العصر', time: '03:25 م', next: true },
-      { name: 'المغرب', time: '05:51 م', done: false },
-      { name: 'العشاء', time: '07:10 م', done: false }
-    ];
+  <!-- Optional Desktop Phone Preview Drawer -->
+  <div class="modal-backdrop" id="phone-modal" role="dialog" aria-modal="true" aria-label="معاينة تطبيق الهاتف">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:12px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;width:390px;max-width:94vw;color:#fff;">
+        <strong style="font-size:14px;">معاينة تطبيق الهاتف الحية (elmuslim.app)</strong>
+        <button class="icon-btn" id="phone-close" style="background:rgba(255,255,255,0.14);border-color:transparent;color:#fff;" aria-label="إغلاق المعاينة">
+          <span data-icon="close"></span>
+        </button>
+      </div>
+      <div class="phone-preview-frame">
+        <iframe id="phone-iframe" class="phone-preview-iframe" title="معاينة الهاتف"></iframe>
+      </div>
+    </div>
+  </div>
 
-    const LETTERS = [
-      { char: 'أ', name: 'ألف', forms: 'أ — ـأ', word: 'أَسَدٌ', harakah: { 'فَتْحَة': 'أَ', 'كَسْرَة': 'إِ', 'ضَمَّة': 'أُ' } },
-      { char: 'ب', name: 'باء', forms: 'بـ ـبـ ـب', word: 'بَيْتٌ', harakah: { 'فَتْحَة': 'بَ', 'كَسْرَة': 'بِ', 'ضَمَّة': 'بُ' } },
-      { char: 'ت', name: 'تاء', forms: 'تـ ـتـ ـت', word: 'تَمْرٌ', harakah: { 'فَتْحَة': 'تَ', 'كَسْرَة': 'تِ', 'ضَمَّة': 'تُ' } },
-      { char: 'ج', name: 'جيم', forms: 'جـ ـجـ ـج', word: 'جَمَلٌ', harakah: { 'فَتْحَة': 'جَ', 'كَسْرَة': 'جِ', 'ضَمَّة': 'جُ' } }
-    ];
+  <!-- Toast Feedback -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-    const TAJWEED_LESSONS = [
-      { title: 'حكم القلقلة (قُطْبُ جَدٍّ)', level: 'المستوى ١ — مبتدئ', desc: 'اضطراب الصوت عند النطق بأحد حروف (ق ط ب ج د) الساكنة حتى يُسمع لها نبرة واضحة.', example: 'لَمْ يَلِ<span class="tj-qalqalah">دْ</span> وَلَمْ يُولَ<span class="tj-qalqalah">دْ</span>', tip: 'تكون القلقلة كبرى عند الوقف على آخر الآية، وصغرى في وسط الكلمة أو الآية.' },
-      { title: 'الإدغام بغير غنة (ل — ر)', level: 'المستوى ٢ — النون الساكنة', desc: 'إدخال النون الساكنة أو التنوين في اللام أو الراء بحيث يصيران حرفاً واحداً مشدداً بدون غنة.', example: 'وَلَمْ يَكُ<span class="tj-idgham">ن لَّ</span>هُ كُفُوًا أَحَدٌ', tip: 'انتقل مباشرة من الكاف المضمومة إلى اللام المشددة بسلاسة دون إظهار النون.' },
-      { title: 'المد اللازم والعارض للسكون', level: 'المستوى ٣ — أحكام المدود', desc: 'إطالة الصوت بحرف المد (الألف، الواو، الياء) بمقدار حركتين إلى ٦ حركات حسب نوع المد.', example: 'وَلَا الضَّ<span class="tj-madd">آ</span>لِّينَ', tip: 'في «الضالين» يُمد الألف ٦ حركات لزوماً لوجود الشدة بعده مباشرة.' }
-    ];
-
-    const STORIES = [
-      { cat: 'قصص الأنبياء', title: 'سيدنا إبراهيم عليه السلام والبحث عن الحق', readTime: '4 دقائق', source: 'البداية والنهاية — ابن كثير', excerpt: 'نشأ إبراهيم عليه السلام في قوم يعبدون الكواكب والأصنام، لكنه أعمل فطرته وعقله في تأمل السماء والقمر والشمس، حتى أعلن توحيده الخالص لرب العالمين بثبات وشجاعة...', lesson: 'العبرة: التفكّر الصادق في آيات الله يقود إلى اليقين، والثبات على الحق يصنع البركة.' },
-      { cat: 'قصص الصحابة', title: 'أمانة أبي عبيدة بن الجراح أمين هذه الأمة', readTime: '3 دقائق', source: 'صور من حياة الصحابة', excerpt: 'لما قدم أهل نجران يسألون النبي ﷺ أن يبعث معهم رجلاً أميناً يحكم بينهم، قال ﷺ: «لأبعثن معكم رجلاً أميناً حق أمين»، فاستشرف لها الصحابة حتى نادى أبا عبيدة رضي الله عنه...', lesson: 'العبرة: الأمانة والتواضع والزهد هي معيار الرفعة الحقيقية في الإسلام.' },
-      { cat: 'التراث الإسلامي', title: 'دار الحكمة وعناية المسلمين بالعلم', readTime: '4 دقائق', source: 'تاريخ الحضارة الإسلامية', excerpt: 'أسهم العلماء المسلمون في تأسيس أولى المكتبات العامة الكبرى التي استقبلت الباحثين بالمجان، فجمعوا بين علوم الشرع والطب والفلك والرياضيات لخدمة الإنسانية...', lesson: 'العبرة: طلب العلم النافع عبادة وبناء للحضارة ورسالة رحمة للعالمين.' }
-    ];
-
-    const HADITHS = [
-      { book: 'صحيح البخاري • حديث رقم 1', chapter: 'باب بدء الوحي', narrator: 'عن عمر بن الخطاب رضي الله عنه', text: '«إِنَّمَا الأَعْمَالُ بِالنِّيَّاتِ، وَإِنَّمَا لِكُلِّ امْرِئٍ مَا نَوَى...»', benefit: 'إخلاص النية لله تعالى أساس قبول كل عمل صالح.' },
-      { book: 'صحيح البخاري • حديث رقم 5027', chapter: 'باب خيركم من تعلم القرآن وعلمه', narrator: 'عن عثمان بن عفان رضي الله عنه', text: '«خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ»', benefit: 'فضل تعلم تلاوة القرآن وحفظه وتجويده وتعليمه.' },
-      { book: 'صحيح مسلم • حديث رقم 2699', chapter: 'كتاب الذكر والدعاء', narrator: 'عن أبي هريرة رضي الله عنه', text: '«مَنْ سَلَكَ طَرِيقًا يَلْتَمِسُ فِيهِ عِلْمًا، سَهَّلَ اللَّهُ لَهُ بِهِ طَرِيقًا إِلَى الْجَنَّةِ»', benefit: 'بشارة لكل من يخصص وقتاً يومياً للتعلم الشرعي النافع.' }
-    ];
-
-    const ADHAN_STEPS = [
-      { prompt: 'ردّد خلف المؤذن:', line: 'اللَّهُ أَكْبَرُ ، اللَّهُ أَكْبَرُ' },
-      { prompt: 'ردّد خلف المؤذن:', line: 'أَشْهَدُ أَنْ لَا إِلَٰهَ إِلَّا اللَّهُ' },
-      { prompt: 'ردّد خلف المؤذن:', line: 'أَشْهَدُ أَنَّ مُحَمَّدًا رَسُولُ اللَّهِ' },
-      { prompt: 'قل عند سماعها: لا حول ولا قوة إلا بالله', line: 'حَيَّ عَلَى الصَّلَاةِ • حَيَّ عَلَى الْفَلَاحِ' },
-      { prompt: 'دعاء ما بعد الأذان:', line: 'اللَّهُمَّ رَبَّ هَٰذِهِ الدَّعْوَةِ التَّامَّةِ وَالصَّلَاةِ الْقَائِمَةِ...' }
-    ];
-
-    const SCREEN_META = {
-      home:    { title: 'المسلم', url: '🔒 https://elmuslim.app' },
-      quran:   { title: 'المصحف والحفظ', url: '🔒 https://elmuslim.app/quran/memorize' },
-      learn:   { title: 'مسارات التعلم', url: '🔒 https://elmuslim.app/learn' },
-      library: { title: 'المكتبة الإسلامية', url: '🔒 https://elmuslim.app/library' },
-      kids:    { title: 'ريلز الأطفال', url: '🔒 https://elmuslim.app/kids/reels' },
-      qibla:   { title: 'القبلة والمواقيت', url: '🔒 https://elmuslim.app/qibla' }
-    };
-
-    function showToast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.add('show');
-      clearTimeout(el._t);
-      el._t = setTimeout(() => el.classList.remove('show'), 2500);
-    }
-
-    function setViewMode(mode) {
-      state.viewMode = mode;
-      const stage = document.getElementById('stage');
-      const d = document.getElementById('desktop-pane');
-      const m = document.getElementById('mobile-pane');
-      stage.classList.remove('only-desktop', 'only-mobile');
-      ['split', 'desktop', 'mobile'].forEach(k => document.getElementById('btn-view-' + k).classList.toggle('btn-primary', k === mode));
-      if (mode === 'split') { d.style.display = ''; m.style.display = ''; }
-      else if (mode === 'desktop') { d.style.display = ''; m.style.display = 'none'; stage.classList.add('only-desktop'); }
-      else { d.style.display = 'none'; m.style.display = ''; stage.classList.add('only-mobile'); }
-      setTimeout(initTracingCanvases, 30);
-    }
-
-    function toggleAppTheme() {
-      state.appTheme = state.appTheme === 'light' ? 'dark' : 'light';
-      ['desktop-surface', 'mobile-surface'].forEach(id => {
-        const el = document.getElementById(id);
-        el.classList.toggle('el-surface-light', state.appTheme === 'light');
-        el.classList.toggle('el-surface-dark', state.appTheme === 'dark');
-      });
-      document.getElementById('btn-app-theme').textContent = state.appTheme === 'dark' ? '☀️ مظهر التطبيق: ليلي' : '🌙 مظهر التطبيق: نهاري';
-    }
-
-    function toggleSeniorMode() {
-      state.seniorMode = !state.seniorMode;
-      showToast(state.seniorMode ? 'تم تفعيل وضع كبار السن (خط أكبر وأوضح)' : 'تم العودة للخط العادي');
-      render();
-    }
-
-    function setScreen(s) {
-      state.screen = s;
-      document.getElementById('browser-url').textContent = SCREEN_META[s].url;
-      document.getElementById('mobile-header-title').textContent = SCREEN_META[s].title;
-      render();
-    }
-
-    function toggleAyah(n) {
-      const arr = state.hiddenAyat[state.surahKey] || [];
-      const i = arr.indexOf(n);
-      if (i >= 0) arr.splice(i, 1); else arr.push(n);
-      state.hiddenAyat[state.surahKey] = arr;
-      render();
-    }
-
-    function setHidePreset(mode) {
-      const ayat = SURAHS[state.surahKey].ayat;
-      state.hintMode = false;
-      if (mode === 'none') state.hiddenAyat[state.surahKey] = [];
-      else if (mode === 'all') state.hiddenAyat[state.surahKey] = ayat.map(a => a.n);
-      else if (mode === 'half') state.hiddenAyat[state.surahKey] = ayat.filter((_, i) => i % 2 === 1).map(a => a.n);
-      else if (mode === 'hint') { state.hiddenAyat[state.surahKey] = ayat.map(a => a.n); state.hintMode = true; }
-      render();
-    }
-
-    function selectSurah(k) { state.surahKey = k; render(); }
-    function toggleTajweedColors() { state.tajweedColors = !state.tajweedColors; render(); }
-    function toggleAudioPlay() { state.isPlayingAudio = !state.isPlayingAudio; render(); }
-    function markPageMemorized() {
-      if (!state.memorizedSurahs[state.surahKey]) {
-        state.memorizedSurahs[state.surahKey] = true;
-        state.memorizedPages += 1;
-        showToast('ما شاء الله! تم تسجيل حفظ الصفحة وزيادة مستوى التقدم 🌟');
-      } else {
-        showToast('تم تأكيد المراجعة الذكية لهذه الصفحة ✓');
-      }
-      render();
-    }
-    function setLearnTab(t) { state.learnTab = t; render(); }
-    function selectLetter(i) { state.selectedLetterIdx = i; render(); }
-    function selectHarakah(h) { state.selectedHarakah = h; render(); }
-    function selectTajweed(i) { state.selectedTajweedIdx = i; render(); }
-    function setLibraryTab(t) { state.libraryTab = t; render(); }
-    function selectStory(i) { state.selectedStoryIdx = i; render(); }
-    function triggerReelQuiz() { state.reelStep = 'quiz'; render(); }
-    function answerReelQuiz(ok) {
-      if (ok) { state.reelStep = 'reward'; state.reelStars += 5; showToast('أحسنت يا بطل! +5 نجوم لشجرة الحسنات 🌟'); }
-      else { showToast('حاول مرة أخرى يا بطل! ماذا نقول قبل الأكل؟'); }
-      render();
-    }
-    function resetReel() { state.reelStep = 'playing'; render(); }
-
-    function updateQiblaHeading(v) {
-      state.qiblaHeading = Number(v);
-      const diff = Math.abs(136 - state.qiblaHeading);
-      document.querySelectorAll('.qibla-dial').forEach(el => el.style.transform = `rotate(${136 - state.qiblaHeading}deg)`);
-      document.querySelectorAll('.qibla-badge').forEach(el => {
-        el.textContent = diff <= 6 ? '✓ أنت متجه نحو القبلة تماماً' : `أدر الهاتف (${diff}°)`;
-      });
-    }
-
-    function openAdhanModal() {
-      state.adhanStep = 0;
-      document.getElementById('mobile-adhan-overlay').classList.add('open');
-      updateAdhanUI();
-    }
-    function closeAdhanModal() { document.getElementById('mobile-adhan-overlay').classList.remove('open'); }
-    function nextAdhanStep() { state.adhanStep = (state.adhanStep + 1) % ADHAN_STEPS.length; updateAdhanUI(); }
-    function updateAdhanUI() {
-      document.getElementById('adhan-prompt-mobile').textContent = ADHAN_STEPS[state.adhanStep].prompt;
-      document.getElementById('adhan-line-mobile').textContent = ADHAN_STEPS[state.adhanStep].line;
-    }
-
-    function renderMushafAyatHTML(isMobile) {
-      const surah = SURAHS[state.surahKey];
-      const hidden = state.hiddenAyat[state.surahKey] || [];
-      const fs = state.seniorMode ? (isMobile ? '25px' : '32px') : (isMobile ? '20px' : '26px');
-      return surah.ayat.map(a => {
-        if (hidden.includes(a.n)) {
-          const first = a.text.split(' ')[0];
-          return `<span onclick="toggleAyah(${a.n})" class="ayah-hidden-pill">${state.hintMode ? first + ' ...' : '👁 إظهار الآية ' + a.n}</span>`;
-        }
-        return `<span onclick="toggleAyah(${a.n})" class="ayah-interactive" style="font-size:${fs};">${state.tajweedColors ? a.tj : a.text}<span class="ayah-num">${a.n}</span></span>`;
-      }).join(' ');
-    }
-
-    function renderQiblaSVG() {
-      return `
-        <div style="position:relative;width:168px;height:168px;margin:10px auto;">
-          <svg viewBox="0 0 200 200" width="168" height="168">
-            <circle cx="100" cy="100" r="90" fill="none" stroke="var(--el-border)" stroke-width="6"/>
-            <circle cx="100" cy="100" r="76" fill="var(--el-card-soft)" stroke="var(--el-mushaf-border)" stroke-width="1.5" stroke-dasharray="4 4"/>
-            <text x="100" y="24" text-anchor="middle" font-size="12" fill="var(--el-ink-muted)" font-weight="bold">ش</text>
-            <text x="100" y="186" text-anchor="middle" font-size="12" fill="var(--el-ink-muted)" font-weight="bold">ج</text>
-          </svg>
-          <div class="qibla-dial" style="position:absolute;inset:0;transition:transform 0.15s;transform:rotate(${136 - state.qiblaHeading}deg);">
-            <svg viewBox="0 0 200 200" width="168" height="168">
-              <polygon points="100,28 110,100 100,88 90,100" fill="#0d6e52"/>
-              <polygon points="100,172 108,100 100,110 92,100" fill="#94a3b8" opacity="0.6"/>
-              <rect x="91" y="34" width="18" height="18" rx="3" fill="#18181b" stroke="#e2b254" stroke-width="2"/>
-              <line x1="91" y1="40" x2="109" y2="40" stroke="#e2b254" stroke-width="2"/>
-              <circle cx="100" cy="100" r="7" fill="#e2b254"/>
-            </svg>
-          </div>
-        </div>
-      `;
-    }
-
-    function renderKidsReel(isMobile) {
-      return `
-        <div style="border-radius:24px;padding:16px;min-height:475px;color:#fff;display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(180deg,#0d5c48 0%,#167a63 50%,#09352b 100%);${isMobile ? '' : 'width:300px;margin:0 auto;'}">
-          <div class="flex-between" style="font-size:12px;">
-            <span style="padding:4px 10px;border-radius:99px;background:rgba(0,0,0,0.3);font-weight:700;">🎬 موشن تفاعلي • آداب الطعام</span>
-            <span style="padding:4px 9px;border-radius:99px;background:rgba(251,191,36,0.25);color:#fde68a;font-weight:700;">⭐ ${state.reelStars}</span>
-          </div>
-          <div style="text-align:center;margin:auto 0;">
-            <svg viewBox="0 0 240 160" width="215" class="el-float" style="margin:0 auto;display:block;">
-              <circle cx="42" cy="30" r="14" fill="#fde68a" opacity="0.9"/>
-              <circle cx="48" cy="26" r="12" fill="#136a54"/>
-              <path d="M55 148 L55 80 Q120 24 185 80 L185 148 Z" fill="rgba(255,255,255,0.12)" stroke="#f6c967" stroke-width="2"/>
-              <circle cx="120" cy="76" r="22" fill="#fbd3b6"/>
-              <path d="M99 68 Q120 48 141 68 Z" fill="#fff"/>
-              <rect x="100" y="65" width="40" height="5" rx="2" fill="#e2b254"/>
-              <circle cx="112" cy="76" r="2.5" fill="#1e293b"/>
-              <circle cx="128" cy="76" r="2.5" fill="#1e293b"/>
-              <path d="M113 85 Q120 92 127 85" fill="none" stroke="#9a3412" stroke-width="2.2" stroke-linecap="round"/>
-              <path d="M96 144 L104 100 L136 100 L144 144 Z" fill="#fff"/>
-              <ellipse cx="120" cy="142" rx="34" ry="9" fill="#e2b254"/>
-            </svg>
-            ${state.reelStep === 'playing' ? `
-              <div style="font-size:14px;font-weight:700;margin:10px 0;">بلال يستعد لتناول التمر اللذيذ!</div>
-              <button onclick="triggerReelQuiz()" class="el-gold-grad" style="border:none;padding:9px 16px;border-radius:12px;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit;">⏸ جرّب نقطة التوقف والسؤال التفاعلي!</button>
-            ` : state.reelStep === 'quiz' ? `
-              <div style="margin-top:10px;padding:12px;border-radius:16px;background:rgba(0,0,0,0.45);border:1px solid rgba(252,211,77,0.45);">
-                <div style="font-size:12px;color:#fde68a;font-weight:700;">🤔 سؤال تفاعلي (توقف الفيديو):</div>
-                <div style="font-size:14px;font-weight:800;margin:6px 0 10px;">ماذا يقول بلال قبل أن يبدأ الأكل؟</div>
-                <div style="display:flex;flex-direction:column;gap:7px;">
-                  <button onclick="answerReelQuiz(true)" style="border:none;padding:9px;border-radius:10px;background:rgba(255,255,255,0.18);color:#fff;font-weight:700;cursor:pointer;font-family:inherit;">🍽️ بسم الله</button>
-                  <button onclick="answerReelQuiz(false)" style="border:none;padding:9px;border-radius:10px;background:rgba(255,255,255,0.12);color:#fff;font-weight:700;cursor:pointer;font-family:inherit;">🌙 تصبحون على خير</button>
-                </div>
-              </div>
-            ` : `
-              <div style="margin-top:10px;padding:12px;border-radius:16px;background:rgba(6,78,59,0.88);border:1px solid #fcd34d;">
-                <div style="font-size:22px;">🌟🎉🌟</div>
-                <div style="font-size:14px;font-weight:800;color:#fde68a;margin:4px 0;">أحسنت يا بطل! «بسم الله»</div>
-                <div style="font-size:12px;margin-bottom:8px;">+5 نجوم لشجرة الحسنات</div>
-                <button onclick="resetReel()" style="border:none;padding:7px 14px;border-radius:10px;background:rgba(255,255,255,0.2);color:#fff;font-weight:700;cursor:pointer;font-family:inherit;">▶ الحلقة التالية</button>
-              </div>
-            `}
-          </div>
-          <div class="flex-between" style="font-size:11px;opacity:.85;border-top:1px solid rgba(255,255,255,0.15);padding-top:8px;">
-            <span>اسحب لأعلى للحلقة التالية ⬆</span><span>آمن 100% للأطفال</span>
-          </div>
-        </div>
-      `;
-    }
-
-    function renderDesktop() {
-      const el = document.getElementById('desktop-content');
-      if (state.screen === 'home') {
-        el.innerHTML = `
-          <div style="display:flex;flex-direction:column;gap:16px;">
-            <div class="el-hero-grad" style="border-radius:18px;padding:22px;">
-              <div class="flex-between">
-                <div>
-                  <div style="font-size:12px;opacity:.85;">📍 القاهرة، مصر • الأحد ٢٩ جمادى الأولى</div>
-                  <div style="font-size:13px;margin-top:8px;opacity:.9;">الصلاة القادمة (محدّثة لحظياً)</div>
-                  <div class="flex-row" style="align-items:baseline;margin:4px 0 12px;">
-                    <span style="font-size:32px;font-weight:800;">العصر</span>
-                    <span class="live-countdown" dir="ltr" style="font-size:24px;font-weight:800;color:#fcd34d;font-family:monospace;">00:42:18</span>
-                  </div>
-                  <div class="flex-row">
-                    <button onclick="openAdhanModal()" class="el-gold-grad" style="border:none;padding:8px 14px;border-radius:10px;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit;">🕌 تجربة الأذان التفاعلي</button>
-                    <button onclick="setScreen('qibla')" style="border:1px solid rgba(255,255,255,0.25);background:rgba(255,255,255,0.14);color:#fff;padding:8px 14px;border-radius:10px;font-size:12px;cursor:pointer;font-family:inherit;">🧭 اتجاه القبلة 136°</button>
-                  </div>
-                </div>
-                <div class="grid-5" style="min-width:340px;">
-                  ${PRAYERS.map(p => `
-                    <div style="text-align:center;padding:10px 6px;border-radius:12px;border:1px solid ${p.next ? '#fcd34d' : 'rgba(255,255,255,0.18)'};background:${p.next ? 'rgba(255,255,255,0.22)' : 'rgba(255,255,255,0.1)'};">
-                      <div style="font-size:12px;font-weight:700;">${p.name}</div>
-                      <div style="font-size:11px;margin-top:4px;" dir="ltr">${p.time}</div>
-                    </div>
-                  `).join('')}
-                </div>
-              </div>
-            </div>
-
-            <div class="grid-2">
-              <div class="card">
-                <div class="flex-between">
-                  <div>
-                    <div style="font-size:12px;color:var(--el-ink-muted);">رحلة حفظ القرآن الكريم</div>
-                    <strong style="font-size:15px;">المستوى 3 — جزء عمّ (${state.memorizedPages} / 604 صفحة)</strong>
-                  </div>
-                  <button onclick="setScreen('quran')" class="btn btn-primary">ابدأ التسميع ←</button>
-                </div>
-                <div style="height:10px;border-radius:99px;background:var(--el-card-soft);margin:12px 0;overflow:hidden;">
-                  <div style="height:100%;width:72%;background:linear-gradient(90deg,var(--el-emerald),var(--el-gold));"></div>
-                </div>
-                <div style="font-size:12px;color:var(--el-ink-muted);">اضغط على أي آية لإخفائها واختبر حفظك مع نظام المراجعة الذكية.</div>
-              </div>
-
-              <div class="card">
-                <div class="flex-between">
-                  <strong style="font-size:14px;">عالم المسلم الصغير (آمن 100%)</strong>
-                  <span style="font-size:12px;font-weight:700;color:var(--el-gold);">⭐ ${state.reelStars} نجمة</span>
-                </div>
-                <p style="font-size:12px;color:var(--el-ink-muted);margin:10px 0;">فيديوهات موشن جرافيك تفاعلية بأسئلة داخل الحلقة + منهج نور البيان لتعليم القراءة والكتابة.</p>
-                <div class="flex-row">
-                  <button onclick="setScreen('kids')" class="btn btn-primary" style="flex:1;">🎬 ريلز الأطفال</button>
-                  <button onclick="setScreen('learn')" class="btn" style="flex:1;">✏️ القراءة والكتابة</button>
-                </div>
-              </div>
-            </div>
-
-            <div class="grid-4">
-              ${[
-                ['📖', 'المصحف والحفظ', 'إخفاء ذاتي + القراء', 'quran'],
-                ['🎓', 'التجويد والترتيل', 'مسارات أطفال وكبار', 'learn'],
-                ['📚', 'البخاري ومسلم', 'والقصص المكتوبة', 'library'],
-                ['🧭', 'القبلة والأذان', 'مواقيت محدثة لحظياً', 'qibla']
-              ].map(t => `
-                <button onclick="setScreen('${t[3]}')" class="card" style="text-align:right;cursor:pointer;font-family:inherit;color:var(--el-ink);">
-                  <div style="font-size:24px;margin-bottom:6px;">${t[0]}</div>
-                  <div style="font-weight:800;font-size:14px;">${t[1]}</div>
-                  <div style="font-size:12px;color:var(--el-ink-muted);margin-top:3px;">${t[2]}</div>
-                </button>
-              `).join('')}
-            </div>
-          </div>
-        `;
-      } else if (state.screen === 'quran') {
-        const s = SURAHS[state.surahKey];
-        const isMem = state.memorizedSurahs[state.surahKey];
-        el.innerHTML = `
-          <div class="grid-split">
-            <div style="display:flex;flex-direction:column;gap:12px;">
-              <div class="card">
-                <strong style="font-size:14px;">🎯 التحكم الذاتي في إخفاء الآيات</strong>
-                <p style="font-size:12px;color:var(--el-ink-muted);margin:6px 0 10px;">اضغط على أي آية في الصفحة لإخفائها أو إظهارها بنفسك.</p>
-                <div class="grid-2" style="gap:8px;">
-                  <button class="btn" onclick="setHidePreset('half')">إخفاء 50%</button>
-                  <button class="btn" onclick="setHidePreset('hint')">أول كلمة فقط</button>
-                  <button class="btn" onclick="setHidePreset('all')">إخفاء الكل</button>
-                  <button class="btn" onclick="setHidePreset('none')">إظهار الكل</button>
-                </div>
-                <div class="flex-between" style="margin-top:12px;padding-top:10px;border-top:1px solid var(--el-border);font-size:12px;">
-                  <span>التجويد الملوّن</span>
-                  <button class="btn ${state.tajweedColors ? 'btn-primary' : ''}" onclick="toggleTajweedColors()">${state.tajweedColors ? 'مُفعّل ✓' : 'مُغلق'}</button>
-                </div>
-              </div>
-
-              <div class="card">
-                <strong style="font-size:13px;">🎧 الاستماع بأصوات الشيوخ</strong>
-                <select onchange="state.reciter=this.value;render();" style="width:100%;margin:8px 0;padding:8px;border-radius:10px;border:1px solid var(--el-border);background:var(--el-card-soft);color:var(--el-ink);font-family:inherit;">
-                  ${['الحصري (المعلم)', 'مشاري العفاسي', 'المنشاوي', 'عبد الباسط'].map(r => `<option ${state.reciter===r?'selected':''}>${r}</option>`).join('')}
-                </select>
-                <button onclick="toggleAudioPlay()" class="btn btn-primary" style="width:100%;">${state.isPlayingAudio ? '⏸ إيقاف التلاوة' : '▶ تشغيل التلاوة مع التكرار ×3'}</button>
-              </div>
-
-              <div class="card">
-                <div class="flex-between" style="font-size:12px;margin-bottom:8px;">
-                  <strong>مستوى التقدم</strong>
-                  <strong style="color:var(--el-emerald);">${state.memorizedPages} / 604</strong>
-                </div>
-                <button onclick="markPageMemorized()" class="btn ${isMem ? 'btn-primary' : 'btn-gold'}" style="width:100%;padding:10px;">
-                  ${isMem ? '✓ تم حفظ الصفحة (مجدولة للمراجعة)' : '★ تم حفظ الصفحة — سجّل إنجازي'}
-                </button>
-              </div>
-            </div>
-
-            <div style="display:flex;flex-direction:column;gap:12px;">
-              <div class="flex-between">
-                <div class="flex-row">
-                  ${Object.entries(SURAHS).map(([k, v]) => `<button onclick="selectSurah('${k}')" class="btn ${state.surahKey===k?'btn-primary':''}">${v.name}</button>`).join('')}
-                </div>
-                <span style="font-size:12px;color:var(--el-ink-muted);">صفحة ${s.page} • ${s.type}</span>
-              </div>
-
-              <div style="flex:1;background:var(--el-mushaf);border:2px solid var(--el-mushaf-border);border-radius:18px;padding:28px;text-align:center;">
-                <div style="display:inline-block;padding:6px 24px;border-radius:99px;background:var(--el-gold-soft);border:1px solid var(--el-mushaf-border);font-weight:800;margin-bottom:16px;">۞ ${s.name} ۞</div>
-                ${state.surahKey !== 'fatihah' ? `<div class="el-quran-font" style="font-size:20px;margin-bottom:10px;">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>` : ''}
-                <div class="el-quran-font">${renderMushafAyatHTML(false)}</div>
-              </div>
-            </div>
-          </div>
-        `;
-      } else if (state.screen === 'learn') {
-        const L = LETTERS[state.selectedLetterIdx];
-        const tj = TAJWEED_LESSONS[state.selectedTajweedIdx];
-        el.innerHTML = `
-          <div style="display:flex;flex-direction:column;gap:14px;">
-            <div class="flex-row">
-              <button class="btn ${state.learnTab==='kids-rw'?'btn-primary':''}" onclick="setLearnTab('kids-rw')">✏️ القراءة والكتابة للأطفال (نور البيان)</button>
-              <button class="btn ${state.learnTab==='tajweed'?'btn-primary':''}" onclick="setLearnTab('tajweed')">🎙️ التجويد والترتيل العملي</button>
-              <button class="btn ${state.learnTab==='paths'?'btn-primary':''}" onclick="setLearnTab('paths')">🗺️ مسارات الأطفال والكبار</button>
-            </div>
-            ${state.learnTab === 'kids-rw' ? `
-              <div class="grid-2">
-                <div class="card">
-                  <strong style="font-size:14px;">اختر الحرف والحركة</strong>
-                  <div class="grid-4" style="margin:12px 0;">
-                    ${LETTERS.map((x, i) => `<button onclick="selectLetter(${i})" class="btn ${state.selectedLetterIdx===i?'btn-primary':''}" style="font-size:22px;padding:12px;">${x.char}</button>`).join('')}
-                  </div>
-                  <div class="grid-3" style="margin-bottom:12px;">
-                    ${['فَتْحَة', 'كَسْرَة', 'ضَمَّة'].map(h => `<button onclick="selectHarakah('${h}')" class="btn ${state.selectedHarakah===h?'btn-gold':''}">${L.harakah[h]} (${h})</button>`).join('')}
-                  </div>
-                  <div class="flex-between" style="padding:12px;border-radius:12px;background:var(--el-card-soft);">
-                    <div><div style="font-size:12px;color:var(--el-ink-muted);">أشكال الحرف: ${L.forms}</div><strong style="font-size:20px;">مثال: ${L.word}</strong></div>
-                    <button class="btn btn-primary" onclick="showToast('🔊 نُطق الحرف: ${L.harakah[state.selectedHarakah]} — ${L.word}')">🔊 استمع</button>
-                  </div>
-                </div>
-                <div class="card">
-                  <div class="flex-between" style="margin-bottom:8px;">
-                    <strong style="font-size:14px;">لوحة التدريب على الكتابة (ارسم فوق الحرف)</strong>
-                    <button class="btn" onclick="clearTracing('desktop-trace')">مسح ↺</button>
-                  </div>
-                  <div style="position:relative;height:240px;border-radius:14px;border:2px dashed var(--el-gold);background:var(--el-mushaf);display:flex;align-items:center;justify-content:center;overflow:hidden;">
-                    <div style="position:absolute;font-size:145px;font-weight:800;opacity:.15;color:var(--el-emerald);pointer-events:none;user-select:none;">${L.harakah[state.selectedHarakah]}</div>
-                    <canvas id="desktop-trace" width="440" height="240" style="width:100%;height:100%;position:relative;z-index:2;cursor:crosshair;touch-action:none;"></canvas>
-                  </div>
-                </div>
-              </div>
-            ` : state.learnTab === 'tajweed' ? `
-              <div class="grid-2">
-                <div style="display:flex;flex-direction:column;gap:10px;">
-                  ${TAJWEED_LESSONS.map((x, i) => `
-                    <button onclick="selectTajweed(${i})" class="card" style="text-align:right;cursor:pointer;font-family:inherit;color:var(--el-ink);background:${state.selectedTajweedIdx===i?'var(--el-emerald-soft)':'var(--el-card)'};">
-                      <div style="font-size:12px;color:var(--el-ink-muted);">${x.level}</div>
-                      <strong style="font-size:14px;">${x.title}</strong>
-                    </button>
-                  `).join('')}
-                </div>
-                <div class="card">
-                  <strong style="font-size:16px;">${tj.title}</strong>
-                  <p style="font-size:13px;color:var(--el-ink-muted);line-height:1.8;">${tj.desc}</p>
-                  <div style="padding:18px;border-radius:14px;background:var(--el-mushaf);border:1px solid var(--el-mushaf-border);text-align:center;margin:12px 0;">
-                    <div class="el-quran-font" style="font-size:30px;">${tj.example}</div>
-                  </div>
-                  <div style="font-size:12px;padding:10px;border-radius:10px;background:var(--el-card-soft);">💡 ${tj.tip}</div>
-                </div>
-              </div>
-            ` : `
-              <div class="grid-2">
-                <div class="card">
-                  <strong style="color:var(--el-gold);">مسارات الأطفال (4–12 سنة)</strong>
-                  <ul style="font-size:13px;line-height:2;padding-right:18px;">
-                    <li>منهج نور البيان لتعليم القراءة والكتابة</li>
-                    <li>فقه المسلم الصغير (الوضوء والصلاة خطوة بخطوة)</li>
-                    <li>التجويد المبسط وحفظ جزء عمّ</li>
-                    <li>قصص الأنبياء والآداب الإسلامية المصورة</li>
-                  </ul>
-                </div>
-                <div class="card">
-                  <strong style="color:var(--el-emerald);">مسارات الكبار والناشئة</strong>
-                  <ul style="font-size:13px;line-height:2;padding-right:18px;">
-                    <li>إتقان التجويد والترتيل العملي بالمخارج</li>
-                    <li>ما لا يسع المسلم جهله (فقه العبادات الميسّر)</li>
-                    <li>شرح وحفظ الأربعين النووية</li>
-                    <li>السيرة النبوية بالخط الزمني</li>
-                  </ul>
-                </div>
-              </div>
-            `}
-          </div>
-        `;
-      } else if (state.screen === 'library') {
-        const st = STORIES[state.selectedStoryIdx];
-        el.innerHTML = `
-          <div style="display:flex;flex-direction:column;gap:14px;">
-            <div class="flex-row">
-              <button class="btn ${state.libraryTab==='stories'?'btn-primary':''}" onclick="setLibraryTab('stories')">📜 القصص المكتوبة (أنبياء • صحابة • تراث)</button>
-              <button class="btn ${state.libraryTab==='hadith'?'btn-primary':''}" onclick="setLibraryTab('hadith')">📗 صحيح البخاري ومسلم</button>
-            </div>
-            ${state.libraryTab === 'stories' ? `
-              <div class="grid-2">
-                <div style="display:flex;flex-direction:column;gap:10px;">
-                  ${STORIES.map((s, i) => `
-                    <button onclick="selectStory(${i})" class="card" style="text-align:right;cursor:pointer;font-family:inherit;color:var(--el-ink);background:${state.selectedStoryIdx===i?'var(--el-emerald-soft)':'var(--el-card)'};">
-                      <div class="flex-between" style="font-size:12px;"><strong style="color:var(--el-gold);">${s.cat}</strong><span>${s.readTime}</span></div>
-                      <div style="font-weight:800;font-size:14px;margin-top:4px;">${s.title}</div>
-                    </button>
-                  `).join('')}
-                </div>
-                <div class="card">
-                  <div class="flex-between" style="font-size:12px;color:var(--el-ink-muted);"><span>${st.cat}</span><span>المصدر: ${st.source}</span></div>
-                  <h3 style="margin:10px 0;font-size:${state.seniorMode?'22px':'17px'};">${st.title}</h3>
-                  <p style="font-size:${state.seniorMode?'18px':'14px'};line-height:1.9;">${st.excerpt}</p>
-                  <div style="padding:12px;border-radius:12px;background:var(--el-emerald-soft);font-size:13px;">✨ ${st.lesson}</div>
-                </div>
-              </div>
-            ` : `
-              <div class="grid-3">
-                ${HADITHS.map(h => `
-                  <div class="card">
-                    <div style="font-size:12px;font-weight:700;color:var(--el-emerald);">${h.book}</div>
-                    <div style="font-size:11px;color:var(--el-ink-muted);margin:4px 0 8px;">${h.chapter} • ${h.narrator}</div>
-                    <div class="el-quran-font" style="padding:12px;border-radius:12px;background:var(--el-mushaf);border:1px solid var(--el-mushaf-border);font-size:${state.seniorMode?'20px':'16px'};font-weight:700;">${h.text}</div>
-                    <div style="font-size:12px;color:var(--el-ink-muted);margin-top:8px;">💡 ${h.benefit}</div>
-                  </div>
-                `).join('')}
-              </div>
-            `}
-          </div>
-        `;
-      } else if (state.screen === 'kids') {
-        el.innerHTML = `
-          <div class="grid-2" style="align-items:center;">
-            <div>${renderKidsReel(false)}</div>
-            <div class="card">
-              <h3 style="margin-top:0;">🎬 ريلز الموشن جرافيك التفاعلي للأطفال</h3>
-              <p style="font-size:13px;color:var(--el-ink-muted);line-height:1.8;">حلقات أصلية قصيرة تتوقف تلقائياً عند موقف تربوي ليسأل البرنامج الطفل ويكافئه بالنجوم في «شجرة الحسنات» بدون أي إعلانات أو تعليقات.</p>
-              <div class="grid-3" style="text-align:center;margin-top:12px;">
-                <div style="padding:12px;border-radius:12px;background:var(--el-card-soft);"><strong>3–6 سنوات</strong><div style="font-size:12px;">آداب وأذكار</div></div>
-                <div style="padding:12px;border-radius:12px;background:var(--el-card-soft);"><strong>7–10 سنوات</strong><div style="font-size:12px;">قصص الأنبياء</div></div>
-                <div style="padding:12px;border-radius:12px;background:var(--el-card-soft);"><strong>🔒 قفل أبوي</strong><div style="font-size:12px;">مؤقت يومي</div></div>
-              </div>
-            </div>
-          </div>
-        `;
-      } else if (state.screen === 'qibla') {
-        el.innerHTML = `
-          <div class="grid-2">
-            <div class="card" style="text-align:center;">
-              <strong style="font-size:15px;">🧭 بوصلة اتجاه القبلة</strong>
-              ${renderQiblaSVG()}
-              <div class="qibla-badge" style="display:inline-block;padding:6px 14px;border-radius:99px;font-size:12px;font-weight:700;background:var(--el-emerald-soft);color:var(--el-emerald);">✓ أنت متجه نحو القبلة تماماً</div>
-              <div style="margin-top:12px;"><input type="range" min="60" max="220" value="${state.qiblaHeading}" oninput="updateQiblaHeading(this.value)" style="width:80%;"></div>
-            </div>
-            <div class="card">
-              <strong style="font-size:15px;">🗺️ مسار القبلة للويب والديسكتوب</strong>
-              <p style="font-size:12px;color:var(--el-ink-muted);line-height:1.7;">عرض خط مباشر على الخريطة من موقعك إلى الكعبة المشرفة (136° جنوب شرق — 1,286 كم).</p>
-              <button onclick="openAdhanModal()" class="btn btn-primary" style="width:100%;margin-top:12px;">🕌 معاينة شاشة الأذان التفاعلي</button>
-            </div>
-          </div>
-        `;
-      }
-    }
-
-    function renderMobile() {
-      const el = document.getElementById('mobile-content');
-      if (state.screen === 'home') {
-        el.innerHTML = `
-          <div style="display:flex;flex-direction:column;gap:11px;">
-            <div class="el-hero-grad" style="border-radius:18px;padding:14px;">
-              <div class="flex-between" style="font-size:11px;opacity:.85;"><span>📍 القاهرة</span><span>٢٩ جمادى الأولى</span></div>
-              <div class="flex-between" style="margin:10px 0;">
-                <div><div style="font-size:11px;opacity:.85;">الصلاة القادمة</div><div style="font-size:24px;font-weight:800;">العصر</div></div>
-                <div style="text-align:left;"><div style="font-size:11px;color:#fde68a;">متبقي لحظياً</div><div class="live-countdown" dir="ltr" style="font-family:monospace;font-size:20px;font-weight:800;color:#fcd34d;">00:42:18</div></div>
-              </div>
-              <div class="grid-5" style="gap:4px;border-top:1px solid rgba(255,255,255,0.16);padding-top:8px;text-align:center;font-size:11px;">
-                ${PRAYERS.map(p => `<div style="padding:4px 2px;border-radius:8px;background:${p.next?'rgba(255,255,255,0.2)':'transparent'};">${p.name}<br>${p.time.split(' ')[0]}</div>`).join('')}
-              </div>
-            </div>
-
-            <div class="card" style="padding:12px;">
-              <div class="flex-between" style="font-size:12px;"><strong>📖 أكمل حفظك — المستوى 3</strong><strong style="color:var(--el-emerald);">${state.memorizedPages}/604</strong></div>
-              <div style="height:7px;border-radius:99px;background:var(--el-card-soft);margin:8px 0;overflow:hidden;"><div style="height:100%;width:72%;background:linear-gradient(90deg,var(--el-emerald),var(--el-gold));"></div></div>
-              <button onclick="setScreen('quran')" class="btn btn-primary" style="width:100%;">متابعة التسميع بإخفاء الآيات ←</button>
-            </div>
-
-            <div class="grid-2" style="gap:9px;">
-              <button onclick="setScreen('kids')" class="card" style="padding:12px;text-align:right;cursor:pointer;font-family:inherit;color:var(--el-ink);">🎬<div style="font-weight:800;font-size:12px;margin-top:4px;">ريلز الأطفال</div></button>
-              <button onclick="setScreen('learn')" class="card" style="padding:12px;text-align:right;cursor:pointer;font-family:inherit;color:var(--el-ink);">✏️<div style="font-weight:800;font-size:12px;margin-top:4px;">القراءة والتجويد</div></button>
-              <button onclick="setScreen('library')" class="card" style="padding:12px;text-align:right;cursor:pointer;font-family:inherit;color:var(--el-ink);">📚<div style="font-weight:800;font-size:12px;margin-top:4px;">البخاري والقصص</div></button>
-              <button onclick="openAdhanModal()" class="card" style="padding:12px;text-align:right;cursor:pointer;font-family:inherit;color:var(--el-ink);background:var(--el-gold-soft);border-color:var(--el-gold);">🕌<div style="font-weight:800;font-size:12px;margin-top:4px;">الأذان التفاعلي</div></button>
-            </div>
-          </div>
-        `;
-      } else if (state.screen === 'quran') {
-        const s = SURAHS[state.surahKey];
-        el.innerHTML = `
-          <div style="display:flex;flex-direction:column;gap:10px;">
-            <div class="flex-row" style="gap:6px;">
-              ${Object.entries(SURAHS).map(([k, v]) => `<button onclick="selectSurah('${k}')" class="btn ${state.surahKey===k?'btn-primary':''}" style="padding:5px 9px;">${v.name}</button>`).join('')}
-            </div>
-            <div class="grid-3" style="gap:6px;">
-              <button class="btn" style="padding:5px;" onclick="setHidePreset('half')">إخفاء 50%</button>
-              <button class="btn" style="padding:5px;" onclick="setHidePreset('hint')">أول كلمة</button>
-              <button class="btn" style="padding:5px;" onclick="setHidePreset('none')">إظهار الكل</button>
-            </div>
-            <div style="background:var(--el-mushaf);border:2px solid var(--el-mushaf-border);border-radius:16px;padding:14px;text-align:center;">
-              <div style="font-size:12px;font-weight:700;color:var(--el-gold);margin-bottom:8px;">۞ ${s.name} — اضغط على الآية لإخفائها ۞</div>
-              <div class="el-quran-font">${renderMushafAyatHTML(true)}</div>
-            </div>
-            <button onclick="markPageMemorized()" class="btn btn-gold" style="width:100%;padding:9px;">★ تم حفظ الصفحة</button>
-          </div>
-        `;
-      } else if (state.screen === 'learn') {
-        const L = LETTERS[state.selectedLetterIdx];
-        el.innerHTML = `
-          <div class="card" style="padding:12px;">
-            <div class="grid-4" style="gap:6px;margin-bottom:10px;">
-              ${LETTERS.map((x, i) => `<button onclick="selectLetter(${i})" class="btn ${state.selectedLetterIdx===i?'btn-primary':''}" style="font-size:18px;padding:7px;">${x.char}</button>`).join('')}
-            </div>
-            <div style="position:relative;height:180px;border-radius:12px;border:2px dashed var(--el-gold);background:var(--el-mushaf);display:flex;align-items:center;justify-content:center;overflow:hidden;">
-              <div style="position:absolute;font-size:110px;font-weight:800;opacity:.15;color:var(--el-emerald);pointer-events:none;">${L.harakah[state.selectedHarakah]}</div>
-              <canvas id="mobile-trace" width="280" height="180" style="width:100%;height:100%;position:relative;z-index:2;cursor:crosshair;touch-action:none;"></canvas>
-            </div>
-            <div class="flex-between" style="margin-top:10px;">
-              <button class="btn" onclick="clearTracing('mobile-trace')">مسح</button>
-              <button class="btn btn-primary" onclick="showToast('🔊 ${L.harakah[state.selectedHarakah]} — ${L.word}')">🔊 انطق (${L.word})</button>
-            </div>
-          </div>
-        `;
-      } else if (state.screen === 'library') {
-        const st = STORIES[state.selectedStoryIdx];
-        el.innerHTML = `
-          <div class="card" style="padding:13px;">
-            <div style="font-size:12px;font-weight:700;color:var(--el-gold);">${st.cat} • ${st.readTime}</div>
-            <h4 style="margin:6px 0;">${st.title}</h4>
-            <p style="font-size:12px;line-height:1.8;">${st.excerpt}</p>
-            <div style="padding:9px;border-radius:10px;background:var(--el-emerald-soft);font-size:12px;margin-bottom:10px;">✨ ${st.lesson}</div>
-            <div class="grid-3" style="gap:6px;">
-              ${STORIES.map((_, i) => `<button onclick="selectStory(${i})" class="btn ${state.selectedStoryIdx===i?'btn-primary':''}">قصة ${i+1}</button>`).join('')}
-            </div>
-          </div>
-        `;
-      } else if (state.screen === 'kids') {
-        el.innerHTML = renderKidsReel(true);
-      } else if (state.screen === 'qibla') {
-        el.innerHTML = `
-          <div class="card" style="text-align:center;">
-            <strong>🧭 اتجاه القبلة المباشر</strong>
-            ${renderQiblaSVG()}
-            <div class="qibla-badge" style="display:inline-block;padding:5px 12px;border-radius:99px;font-size:12px;font-weight:700;background:var(--el-emerald-soft);color:var(--el-emerald);">✓ أنت متجه نحو القبلة تماماً</div>
-            <input type="range" min="60" max="220" value="${state.qiblaHeading}" oninput="updateQiblaHeading(this.value)" style="width:100%;margin-top:12px;">
-          </div>
-        `;
-      }
-    }
-
-    function setupCanvas(id) {
-      const c = document.getElementById(id);
-      if (!c) return;
-      const ctx = c.getContext('2d');
-      let down = false;
-      function pos(e) {
-        const r = c.getBoundingClientRect();
-        const cx = e.touches ? e.touches[0].clientX : e.clientX;
-        const cy = e.touches ? e.touches[0].clientY : e.clientY;
-        return { x: (cx - r.left) * (c.width / r.width), y: (cy - r.top) * (c.height / r.height) };
-      }
-      c.onmousedown = c.ontouchstart = (e) => { e.preventDefault(); down = true; const p = pos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); };
-      c.onmousemove = c.ontouchmove = (e) => {
-        if (!down) return; e.preventDefault();
-        const p = pos(e);
-        ctx.lineWidth = 9; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-        ctx.strokeStyle = state.appTheme === 'dark' ? '#e2b254' : '#0d6e52';
-        ctx.lineTo(p.x, p.y); ctx.stroke();
-      };
-      window.addEventListener('mouseup', () => down = false);
-      c.ontouchend = () => down = false;
-    }
-
-    function clearTracing(id) { const c = document.getElementById(id); if (c) c.getContext('2d').clearRect(0, 0, c.width, c.height); }
-    function initTracingCanvases() { setupCanvas('desktop-trace'); setupCanvas('mobile-trace'); }
-
-    function render() {
-      renderDesktop();
-      renderMobile();
-      document.querySelectorAll('.tab-pill').forEach(b => b.classList.toggle('active', b.dataset.tab === state.screen));
-      document.querySelectorAll('.dnav-btn').forEach(b => b.classList.toggle('active', b.dataset.dnav === state.screen));
-      document.querySelectorAll('.mnav-btn').forEach(b => b.classList.toggle('active', b.dataset.mnav === state.screen));
-      initTracingCanvases();
-      updateCountdown();
-    }
-
-    function updateCountdown() {
-      const h = String(Math.floor(state.countdownSec / 3600)).padStart(2, '0');
-      const m = String(Math.floor((state.countdownSec % 3600) / 60)).padStart(2, '0');
-      const s = String(state.countdownSec % 60).padStart(2, '0');
-      document.querySelectorAll('.live-countdown').forEach(el => el.textContent = `${h}:${m}:${s}`);
-    }
-    setInterval(() => { state.countdownSec = state.countdownSec > 0 ? state.countdownSec - 1 : 2538; updateCountdown(); }, 1000);
-    render();
-  </script>
+  <script src="js/icons.js"></script>
+  <script src="js/prayer.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
 </body>
 </html>

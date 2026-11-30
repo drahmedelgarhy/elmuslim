@@ -42,12 +42,25 @@ elmuslim/
 │   ├── icons.js             # مكتبة الأيقونات المتجهة المصمّمة خصيصاً (SVG)
 │   ├── prayer.js            # محرك حساب مواقيت الصلاة الفلكية والقبلة أوفلاين
 │   ├── data.js              # فهرس الـ 114 سورة، القراء، الأحاديث، القصص، ومسارات التعلم
-│   └── app.js               # منطق التطبيق، التلاوة الحية، الحفظ الذاتي، ولوحة الكتابة
+│   ├── firebase-service.js  # خدمة Firebase Auth (Email/Google/Phone) ومزامنة Cloud Firestore
+│   └── app.js               # منطق التطبيق، المصحف المتتابع (604 صفحات)، الحفظ الذاتي، والمزامنة
+├── firebase.json            # إعدادات Firebase Auth وCloud Firestore (me-central2)
+├── firestore.rules          # قواعد أمان Cloud Firestore (Prototype Security Rules)
+├── firestore.indexes.json   # فهارس Cloud Firestore
+├── .firebaserc              # ربط مشروع Firebase (elmuslim-de038)
 ├── docs/
 │   └── PRODUCT_ROADMAP.md   # خارطة الطريق والمعمارية المقترحة لكل المنصات
 ├── .gitignore
 └── README.md
 ```
+
+---
+
+## ☁️ الخلفية السحابية (Firebase Backend)
+
+- **المشروع:** `elmuslim-de038` | **معرّف تطبيق الويب:** `1:679122689369:web:19689cc51d9bc5baeac048`
+- **Firebase Authentication:** يدعم تسجيل الدخول عبر البريد الإلكتروني وكلمة المرور، وحساب Google، ورقم الهاتف (SMS OTP عبر `RecaptchaVerifier`).
+- **Cloud Firestore (`(default)` — Standard Edition في `me-central2` الدمام):** مزامنة لحظية آمنة لصفحة المصحف، الصفحات المحفوظة، الآيات المخفية، عدّاد الأذكار والمسبحة، نجوم الأطفال، ودفتر التدبّر (`users/{uid}` و`users/{uid}/journal/{entryId}`) مع قواعد أمان مالك-فقط (`firestore.rules`).
 
 ---
 

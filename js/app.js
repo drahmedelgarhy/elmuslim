@@ -92,7 +92,21 @@
     // Qibla & Adhan
     compassHeading: 0,
     adhanStep: 0,
-    adhanTimer: null
+    adhanTimer: null,
+
+    // Firebase Auth & Cloud Firestore Sync
+    authUser: null,
+    authTab: 'email', // email | phone
+    authEmailMode: 'signin', // signin | signup
+    authPhoneStep: 'input', // input | otp
+    authPhoneCountry: '+20',
+    authPhoneRaw: '',
+    authEmailRaw: '',
+    authNameRaw: '',
+    authBusy: false,
+    authError: '',
+    authSuccess: '',
+    cloudSyncStatus: 'guest' // guest | syncing | synced | offline
   };
 
   let audioEl = new Audio();
@@ -102,6 +116,34 @@
   let focusInterval = null;
   let ambientNodes = null;
   let sharedAudioCtx = null;
+  let cloudSyncTimer = null;
+  let applyingRemoteState = false;
+
+  function escapeHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function scheduleCloudSync() {
+    if (applyingRemoteState || !state.authUser || !window.EL_FIREBASE) return;
+    state.cloudSyncStatus = 'syncing';
+    clearTimeout(cloudSyncTimer);
+    cloudSyncTimer = setTimeout(async () => {
+      if (!state.authUser || !window.EL_FIREBASE) return;
+      try {
+        await window.EL_FIREBASE.saveUserState(state.authUser, state);
+        state.cloudSyncStatus = 'synced';
+        updateAuthChipInPlace();
+      } catch {
+        state.cloudSyncStatus = 'offline';
+        updateAuthChipInPlace();
+      }
+    }, 900);
+  }
 
   function persist() {
     try {
@@ -123,6 +165,7 @@
         kidsStars: state.kidsStars
       }));
     } catch { /* ignore */ }
+    scheduleCloudSync();
   }
 
   function getActiveCity() {
@@ -1072,17 +1115,29 @@
           </div>
         ` : `
           <div class="card" style="padding:28px;max-width:720px;margin:0 auto;">
-            <h2 style="margin:0 0 6px;font-size:20px;font-weight:700;">دفتر التدبّر والامتنان الشخصي</h2>
-            <p style="margin:0 0 18px;font-size:14px;color:var(--ink-secondary);">ملاحظاتك محفوظة على جهازك فقط — دوّن آية استوقفتك أو نعمة تشكر الله عليها.</p>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:6px;">
+              <h2 style="margin:0;font-size:20px;font-weight:700;">دفتر التدبّر والامتنان الشخصي</h2>
+              ${state.authUser
+                ? `<span class="pill-tag emerald">${ICONS.cloudCheck}<span>متزامن مع حسابك السحابي</span></span>`
+                : `<button class="btn btn-soft" id="btn-journal-signin" style="padding:6px 12px;font-size:12.5px;">${ICONS.user}<span>تسجيل الدخول للمزامنة</span></button>`
+              }
+            </div>
+            <p style="margin:0 0 18px;font-size:14px;color:var(--ink-secondary);">${state.authUser
+              ? 'ملاحظاتك خاصة بك وحدك ومُزامنة تلقائياً عبر أجهزتك على Cloud Firestore.'
+              : 'ملاحظاتك محفوظة محلياً على جهازك — دوّن آية استوقفتك أو نعمة تشكر الله عليها.'
+            }</p>
             <div style="display:flex;gap:10px;margin-bottom:22px;flex-wrap:wrap;">
-              <input type="text" id="journal-input" class="search-input" style="flex:1;padding:12px 16px;" placeholder="اكتب خاطرة تدبّر أو نعمة تشكر الله عليها اليوم..." />
+              <input type="text" id="journal-input" class="search-input" style="flex:1;padding:12px 16px;" maxlength="2000" placeholder="اكتب خاطرة تدبّر أو نعمة تشكر الله عليها اليوم..." />
               <button class="btn btn-primary" id="btn-journal-save">${ICONS.feather}<span>حفظ</span></button>
             </div>
             <div style="display:flex;flex-direction:column;gap:10px;">
-              ${state.journalEntries.map(e => `
+              ${state.journalEntries.map((e, idx) => `
                 <div style="padding:16px 20px;border-radius:16px;background:var(--bg-mushaf);border:1px solid var(--border-mushaf);">
-                  <div style="font-size:12px;font-weight:600;color:var(--gold);margin-bottom:4px;">${e.date}</div>
-                  <div style="font-size:15px;line-height:1.8;">${e.text}</div>
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;">
+                    <span style="font-size:12px;font-weight:600;color:var(--gold);">${escapeHtml(e.date)}</span>
+                    ${e.id ? `<button class="auth-link-btn" style="font-size:12px;color:var(--ink-tertiary);text-decoration:none;" data-del-journal="${escapeHtml(e.id)}" aria-label="حذف">حذف</button>` : (idx >= 0 && !state.authUser ? '' : '')}
+                  </div>
+                  <div style="font-size:15px;line-height:1.8;">${escapeHtml(e.text)}</div>
                 </div>
               `).join('')}
             </div>
@@ -1756,12 +1811,44 @@
       b.onclick = () => { state.focusSound = b.dataset.fsound; if (state.focusActive) startAmbientSound(); renderView(); };
     });
     document.getElementById('btn-focus-toggle')?.addEventListener('click', toggleFocusTimer);
-    document.getElementById('btn-journal-save')?.addEventListener('click', () => {
+    document.getElementById('btn-journal-signin')?.addEventListener('click', openAuthModal);
+    document.getElementById('btn-journal-save')?.addEventListener('click', async () => {
       const inp = document.getElementById('journal-input');
-      if (inp && inp.value.trim()) {
-        state.journalEntries.unshift({ date: new Date().toLocaleDateString('ar-EG'), text: inp.value.trim() });
-        persist(); showToast('تم الحفظ في دفتر التدبّر'); renderView();
+      const text = inp?.value.trim();
+      if (!text) return;
+      const dateLabel = new Date().toLocaleDateString('ar-EG');
+      if (state.authUser && window.EL_FIREBASE) {
+        try {
+          inp.disabled = true;
+          await window.EL_FIREBASE.addJournalEntry(state.authUser, text, dateLabel);
+          inp.value = '';
+          showToast('تم الحفظ والمزامنة في دفتر التدبّر');
+        } catch (err) {
+          state.journalEntries.unshift({ date: dateLabel, text });
+          persist();
+          showToast(window.EL_FIREBASE.mapAuthError(err));
+          renderView();
+        } finally {
+          if (inp) inp.disabled = false;
+        }
+      } else {
+        state.journalEntries.unshift({ date: dateLabel, text });
+        persist();
+        showToast('تم الحفظ في دفتر التدبّر');
+        renderView();
       }
+    });
+    document.querySelectorAll('[data-del-journal]').forEach(b => {
+      b.onclick = async () => {
+        const entryId = b.dataset.delJournal;
+        if (!entryId || !state.authUser || !window.EL_FIREBASE) return;
+        try {
+          await window.EL_FIREBASE.deleteJournalEntry(state.authUser, entryId);
+          showToast('تم حذف الخاطرة');
+        } catch (err) {
+          showToast(window.EL_FIREBASE.mapAuthError(err));
+        }
+      };
     });
 
     // Adult Tajweed Academy
@@ -1886,12 +1973,608 @@
     }
   }
 
+  // =========================================================================
+  // FIREBASE AUTHENTICATION & CLOUD FIRESTORE REAL-TIME SYNC CONTROLLER
+  // =========================================================================
+  const PHONE_COUNTRY_CODES = [
+    ['+20', 'مصر (+20)'],
+    ['+966', 'السعودية (+966)'],
+    ['+971', 'الإمارات (+971)'],
+    ['+965', 'الكويت (+965)'],
+    ['+974', 'قطر (+974)'],
+    ['+962', 'الأردن (+962)'],
+    ['+212', 'المغرب (+212)'],
+    ['+213', 'الجزائر (+213)'],
+    ['+216', 'تونس (+216)'],
+    ['+968', 'عُمان (+968)'],
+    ['+973', 'البحرين (+973)'],
+    ['+964', 'العراق (+964)'],
+    ['+961', 'لبنان (+961)'],
+    ['+963', 'سوريا (+963)'],
+    ['+967', 'اليمن (+967)'],
+    ['+249', 'السودان (+249)'],
+    ['+218', 'ليبيا (+218)'],
+    ['+90', 'تركيا (+90)'],
+    ['+44', 'بريطانيا (+44)'],
+    ['+1', 'أمريكا/كندا (+1)']
+  ];
+
+  function getUserDisplayLabel(user) {
+    if (!user) return 'حسابي';
+    if (user.displayName && user.displayName.trim()) {
+      return user.displayName.trim().split(/\s+/)[0];
+    }
+    if (user.email) return user.email.split('@')[0];
+    if (user.phoneNumber) return user.phoneNumber.slice(-4);
+    return 'حسابي';
+  }
+
+  function getProviderLabel(user) {
+    const pid = user?.providerData?.[0]?.providerId || '';
+    if (pid === 'google.com') return 'حساب Google';
+    if (pid === 'phone') return 'رقم الهاتف (SMS)';
+    if (pid === 'password') return 'البريد الإلكتروني';
+    return 'Firebase Auth';
+  }
+
+  function updateAuthChipInPlace() {
+    const chip = document.getElementById('btn-auth-account');
+    const iconEl = document.getElementById('auth-chip-icon');
+    const labelEl = document.getElementById('auth-chip-label');
+    if (!chip || !iconEl || !labelEl) return;
+
+    if (state.authUser) {
+      chip.classList.add('signed-in');
+      iconEl.innerHTML = ICONS.cloudCheck;
+      labelEl.textContent = getUserDisplayLabel(state.authUser);
+      chip.title = state.cloudSyncStatus === 'synced'
+        ? 'الحساب السحابي — متزامن مع Cloud Firestore'
+        : state.cloudSyncStatus === 'syncing'
+          ? 'جاري المزامنة السحابية...'
+          : 'الحساب السحابي';
+    } else {
+      chip.classList.remove('signed-in');
+      iconEl.innerHTML = ICONS.user;
+      labelEl.textContent = 'حسابي';
+      chip.title = 'تسجيل الدخول والمزامنة السحابية';
+    }
+  }
+
+  function openAuthModal() {
+    state.authError = '';
+    state.authSuccess = '';
+    renderAuthModal();
+    document.getElementById('auth-modal')?.classList.add('open');
+  }
+
+  function closeAuthModal() {
+    document.getElementById('auth-modal')?.classList.remove('open');
+    state.authError = '';
+    state.authSuccess = '';
+  }
+
+  function buildE164Phone(countryCode, rawNumber) {
+    const cleaned = String(rawNumber || '').replace(/[\s\-()]/g, '');
+    if (!cleaned) return '';
+    if (cleaned.startsWith('+')) return cleaned;
+    const localDigits = cleaned.replace(/^0+/, '');
+    return `${countryCode}${localDigits}`;
+  }
+
+  function renderAuthModal() {
+    const body = document.getElementById('auth-modal-body');
+    if (!body) return;
+
+    const fbReady = Boolean(window.EL_FIREBASE);
+    const user = state.authUser;
+    const feedbackHtml = state.authError
+      ? `<div class="auth-feedback error show" id="auth-feedback">${escapeHtml(state.authError)}</div>`
+      : state.authSuccess
+        ? `<div class="auth-feedback success show" id="auth-feedback">${escapeHtml(state.authSuccess)}</div>`
+        : `<div class="auth-feedback" id="auth-feedback"></div>`;
+
+    if (user) {
+      const memCount = getMemorizedPagesCount();
+      const initials = (user.displayName || user.email || user.phoneNumber || 'م').trim().charAt(0).toUpperCase();
+      const syncLabel = state.cloudSyncStatus === 'syncing'
+        ? 'جاري المزامنة...'
+        : state.cloudSyncStatus === 'offline'
+          ? 'حفظ محلي مؤقت (بانتظار الاتصال)'
+          : 'متزامن لحظياً مع السحابة';
+
+      body.innerHTML = `
+        <div class="auth-header">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <span class="auth-emblem">${ICONS.cloudCheck}</span>
+            <div>
+              <strong style="font-size:17px;display:block;line-height:1.25;">حساب المسلم السحابي</strong>
+              <span style="font-size:12.5px;color:var(--ink-secondary);">المزامنة الفورية مفعّلة عبر أجهزتك</span>
+            </div>
+          </div>
+          <button class="icon-btn" id="auth-close" aria-label="إغلاق">${ICONS.close}</button>
+        </div>
+
+        ${feedbackHtml}
+
+        <div class="auth-profile-hero">
+          <div class="auth-avatar">
+            ${user.photoURL
+              ? `<img src="${escapeHtml(user.photoURL)}" alt="" referrerpolicy="no-referrer" />`
+              : escapeHtml(initials)
+            }
+          </div>
+          <div style="min-width:0;flex:1;">
+            <div style="font-size:16px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+              ${escapeHtml(user.displayName || 'مستخدم المسلم')}
+            </div>
+            <div style="font-size:13px;color:var(--ink-secondary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right;">
+              <span dir="ltr">${escapeHtml(user.email || user.phoneNumber || user.uid)}</span>
+            </div>
+            <span class="pill-tag emerald" style="margin-top:6px;">${escapeHtml(getProviderLabel(user))}</span>
+          </div>
+        </div>
+
+        <div class="auth-sync-box">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+            <strong style="font-size:13.5px;color:var(--emerald);display:inline-flex;align-items:center;gap:6px;">
+              ${ICONS.shield}<span>${syncLabel}</span>
+            </strong>
+            <span style="font-size:11.5px;color:var(--ink-tertiary);" dir="ltr">Cloud Firestore</span>
+          </div>
+          <div style="font-size:13px;color:var(--ink-secondary);line-height:1.8;">
+            • المصحف: صفحة <strong class="tabular">${state.mushafPage}</strong> • الحفظ: <strong class="tabular">${memCount} / ٦٠٤</strong><br/>
+            • تسبيحات اليوم: <strong class="tabular">${state.tasbihTotalToday}</strong> • خواطر التدبّر: <strong class="tabular">${state.journalEntries.length}</strong>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <button class="btn btn-primary" id="btn-auth-sync-now" ${state.authBusy ? 'disabled' : ''}>
+            ${ICONS.cloudCheck}<span>${state.authBusy ? 'جاري المزامنة...' : 'مزامنة الآن'}</span>
+          </button>
+          <button class="btn btn-soft" id="btn-auth-logout" ${state.authBusy ? 'disabled' : ''}>
+            ${ICONS.logout}<span>تسجيل الخروج</span>
+          </button>
+        </div>
+      `;
+    } else {
+      body.innerHTML = `
+        <div class="auth-header">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <span class="auth-emblem">${ICONS.user}</span>
+            <div>
+              <strong style="font-size:17px;display:block;line-height:1.25;">حساب المسلم السحابي</strong>
+              <span style="font-size:12.5px;color:var(--ink-secondary);">احفظ تقدّمك في المصحف والأذكار عبر جميع أجهزتك</span>
+            </div>
+          </div>
+          <button class="icon-btn" id="auth-close" aria-label="إغلاق">${ICONS.close}</button>
+        </div>
+
+        ${feedbackHtml}
+
+        <button class="btn-google" id="btn-google-signin" ${state.authBusy || !fbReady ? 'disabled' : ''}>
+          ${ICONS.google}
+          <span>${state.authBusy ? 'جاري الاتصال...' : 'المتابعة عبر حساب Google'}</span>
+        </button>
+
+        <div class="auth-divider"><span>أو باستخدام</span></div>
+
+        <div class="seg-rail" style="width:100%;margin-bottom:16px;">
+          <button class="seg-item ${state.authTab === 'email' ? 'active' : ''}" style="flex:1;justify-content:center;" data-authtab="email">
+            ${ICONS.mail}<span>البريد الإلكتروني</span>
+          </button>
+          <button class="seg-item ${state.authTab === 'phone' ? 'active' : ''}" style="flex:1;justify-content:center;" data-authtab="phone">
+            ${ICONS.phone}<span>رقم الهاتف (SMS)</span>
+          </button>
+        </div>
+
+        ${state.authTab === 'email' ? `
+          <form id="auth-email-form" novalidate>
+            ${state.authEmailMode === 'signup' ? `
+              <div class="auth-field-group">
+                <label class="auth-label" for="auth-name-input">الاسم الكريم (اختياري)</label>
+                <input class="auth-input" id="auth-name-input" type="text" maxlength="80" placeholder="مثال: أحمد" value="${escapeHtml(state.authNameRaw)}" autocomplete="name" />
+              </div>
+            ` : ''}
+            <div class="auth-field-group">
+              <label class="auth-label" for="auth-email-input">البريد الإلكتروني</label>
+              <input class="auth-input" id="auth-email-input" type="email" dir="ltr" placeholder="name@example.com" value="${escapeHtml(state.authEmailRaw)}" autocomplete="email" required />
+            </div>
+            <div class="auth-field-group">
+              <div style="display:flex;align-items:center;justify-content:space-between;">
+                <label class="auth-label" for="auth-pass-input">كلمة المرور</label>
+                ${state.authEmailMode === 'signin'
+                  ? `<button type="button" class="auth-link-btn" id="btn-auth-reset" style="font-size:12px;">نسيت كلمة المرور؟</button>`
+                  : ''
+                }
+              </div>
+              <input class="auth-input" id="auth-pass-input" type="password" dir="ltr" minlength="6" placeholder="••••••••" autocomplete="${state.authEmailMode === 'signup' ? 'new-password' : 'current-password'}" required />
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%;height:44px;margin-top:4px;" ${state.authBusy || !fbReady ? 'disabled' : ''}>
+              ${state.authBusy
+                ? 'يرجى الانتظار...'
+                : state.authEmailMode === 'signup'
+                  ? 'إنشاء الحساب وتفعيل المزامنة'
+                  : 'تسجيل الدخول'
+              }
+            </button>
+          </form>
+          <div style="text-align:center;margin-top:14px;font-size:13px;color:var(--ink-secondary);">
+            ${state.authEmailMode === 'signin'
+              ? `ليس لديك حساب بعد؟ <button type="button" class="auth-link-btn" id="btn-toggle-email-mode">إنشاء حساب جديد</button>`
+              : `لديك حساب بالفعل؟ <button type="button" class="auth-link-btn" id="btn-toggle-email-mode">تسجيل الدخول</button>`
+            }
+          </div>
+        ` : state.authPhoneStep === 'input' ? `
+          <form id="auth-phone-send-form" novalidate>
+            <div class="auth-field-group">
+              <label class="auth-label" for="auth-phone-input">رقم الجوال (مع رمز الدولة)</label>
+              <div class="auth-phone-row">
+                <select class="auth-select" id="auth-phone-country" aria-label="رمز الدولة">
+                  ${PHONE_COUNTRY_CODES.map(([code, lbl]) => `
+                    <option value="${code}" ${state.authPhoneCountry === code ? 'selected' : ''}>${lbl}</option>
+                  `).join('')}
+                </select>
+                <input class="auth-input" id="auth-phone-input" type="tel" inputmode="tel" dir="ltr" placeholder="1012345678" value="${escapeHtml(state.authPhoneRaw)}" autocomplete="tel-national" required />
+              </div>
+            </div>
+            <div id="phone-recaptcha-container" style="margin:6px 0;"></div>
+            <button type="submit" class="btn btn-primary" style="width:100%;height:44px;margin-top:4px;" ${state.authBusy || !fbReady ? 'disabled' : ''}>
+              ${ICONS.phone}<span>${state.authBusy ? 'جاري إرسال الرمز...' : 'إرسال رمز التحقق (SMS)'}</span>
+            </button>
+          </form>
+        ` : `
+          <form id="auth-phone-verify-form" novalidate>
+            <div style="font-size:13px;color:var(--ink-secondary);margin-bottom:12px;text-align:center;">
+              أدخل رمز التحقق المكوّن من ٦ أرقام المُرسل إلى <strong dir="ltr">${escapeHtml(buildE164Phone(state.authPhoneCountry, state.authPhoneRaw))}</strong>
+            </div>
+            <div class="auth-field-group">
+              <input class="auth-input auth-otp-input" id="auth-otp-input" type="text" inputmode="numeric" maxlength="6" dir="ltr" placeholder="000000" autocomplete="one-time-code" required />
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%;height:44px;" ${state.authBusy ? 'disabled' : ''}>
+              ${state.authBusy ? 'جاري التحقق...' : 'تأكيد الرمز وتسجيل الدخول'}
+            </button>
+            <div style="text-align:center;margin-top:12px;">
+              <button type="button" class="auth-link-btn" id="btn-phone-back">تعديل رقم الهاتف أو إعادة الإرسال</button>
+            </div>
+          </form>
+        `}
+
+        <div style="margin-top:16px;padding-top:12px;border-top:1px solid var(--border-hairline);font-size:12px;color:var(--ink-tertiary);text-align:center;line-height:1.65;">
+          يمكنك الاستمرار كضيف دون حساب، أو الدخول لمزامنة حفظك وأذكارك بأمان عبر Firebase.
+        </div>
+      `;
+    }
+
+    bindAuthModalEvents();
+  }
+
+  function bindAuthModalEvents() {
+    const FB = window.EL_FIREBASE;
+    document.getElementById('auth-close')?.addEventListener('click', closeAuthModal);
+
+    if (state.authUser) {
+      document.getElementById('btn-auth-sync-now')?.addEventListener('click', async () => {
+        if (!FB || !state.authUser) return;
+        state.authBusy = true; state.authError = ''; state.authSuccess = '';
+        renderAuthModal();
+        try {
+          await FB.saveUserState(state.authUser, state);
+          state.cloudSyncStatus = 'synced';
+          state.authSuccess = 'تمت مزامنة بياناتك مع السحابة بنجاح.';
+          updateAuthChipInPlace();
+          showToast('تمت المزامنة السحابية بنجاح');
+        } catch (err) {
+          state.cloudSyncStatus = 'offline';
+          state.authError = FB.mapAuthError(err);
+        } finally {
+          state.authBusy = false;
+          renderAuthModal();
+        }
+      });
+
+      document.getElementById('btn-auth-logout')?.addEventListener('click', async () => {
+        if (!FB) return;
+        state.authBusy = true;
+        renderAuthModal();
+        try {
+          await FB.logout();
+          showToast('تم تسجيل الخروج — بياناتك محفوظة محلياً');
+          closeAuthModal();
+        } catch (err) {
+          state.authError = FB.mapAuthError(err);
+          state.authBusy = false;
+          renderAuthModal();
+        }
+      });
+      return;
+    }
+
+    document.querySelectorAll('[data-authtab]').forEach(b => {
+      b.onclick = () => {
+        state.authTab = b.dataset.authtab;
+        state.authError = '';
+        state.authSuccess = '';
+        if (state.authTab !== 'phone') {
+          state.authPhoneStep = 'input';
+          FB?.cancelPhoneOtp();
+        }
+        renderAuthModal();
+      };
+    });
+
+    document.getElementById('btn-toggle-email-mode')?.addEventListener('click', () => {
+      state.authEmailMode = state.authEmailMode === 'signin' ? 'signup' : 'signin';
+      state.authError = ''; state.authSuccess = '';
+      renderAuthModal();
+    });
+
+    document.getElementById('btn-google-signin')?.addEventListener('click', async () => {
+      if (!FB) return;
+      state.authBusy = true; state.authError = ''; state.authSuccess = '';
+      renderAuthModal();
+      try {
+        const user = await FB.signInWithGoogle();
+        if (user) {
+          showToast(`أهلاً بك ${getUserDisplayLabel(user)} — تم تفعيل المزامنة`);
+          closeAuthModal();
+        }
+      } catch (err) {
+        state.authError = FB.mapAuthError(err);
+        state.authBusy = false;
+        renderAuthModal();
+      }
+    });
+
+    document.getElementById('auth-email-form')?.addEventListener('submit', async e => {
+      e.preventDefault();
+      if (!FB) return;
+      const email = document.getElementById('auth-email-input')?.value.trim() || '';
+      const pass = document.getElementById('auth-pass-input')?.value || '';
+      const name = document.getElementById('auth-name-input')?.value.trim() || '';
+      state.authEmailRaw = email;
+      state.authNameRaw = name;
+      if (!email || !pass) {
+        state.authError = 'يرجى إدخال البريد الإلكتروني وكلمة المرور.';
+        renderAuthModal();
+        return;
+      }
+      state.authBusy = true; state.authError = ''; state.authSuccess = '';
+      renderAuthModal();
+      try {
+        const user = state.authEmailMode === 'signup'
+          ? await FB.signUpWithEmail(name, email, pass)
+          : await FB.signInWithEmail(email, pass);
+        state.authEmailRaw = '';
+        state.authNameRaw = '';
+        showToast(`أهلاً بك ${getUserDisplayLabel(user)} — تم تفعيل المزامنة`);
+        closeAuthModal();
+      } catch (err) {
+        state.authError = FB.mapAuthError(err);
+        state.authBusy = false;
+        renderAuthModal();
+      }
+    });
+
+    document.getElementById('btn-auth-reset')?.addEventListener('click', async () => {
+      if (!FB) return;
+      const email = document.getElementById('auth-email-input')?.value.trim() || '';
+      state.authEmailRaw = email;
+      if (!email) {
+        state.authError = 'أدخل بريدك الإلكتروني أولاً لنرسل لك رابط استعادة كلمة المرور.';
+        renderAuthModal();
+        return;
+      }
+      state.authBusy = true; state.authError = ''; state.authSuccess = '';
+      renderAuthModal();
+      try {
+        await FB.resetPassword(email);
+        state.authSuccess = 'تم إرسال رابط إعادة تعيين كلمة المرور إلى بريدك الإلكتروني.';
+      } catch (err) {
+        state.authError = FB.mapAuthError(err);
+      } finally {
+        state.authBusy = false;
+        renderAuthModal();
+      }
+    });
+
+    document.getElementById('auth-phone-send-form')?.addEventListener('submit', async e => {
+      e.preventDefault();
+      if (!FB) return;
+      state.authPhoneCountry = document.getElementById('auth-phone-country')?.value || '+20';
+      state.authPhoneRaw = document.getElementById('auth-phone-input')?.value.trim() || '';
+      const fullPhone = buildE164Phone(state.authPhoneCountry, state.authPhoneRaw);
+      if (!fullPhone) {
+        state.authError = 'يرجى إدخال رقم الهاتف.';
+        renderAuthModal();
+        return;
+      }
+      state.authBusy = true; state.authError = ''; state.authSuccess = '';
+      const btn = e.target.querySelector('button[type="submit"]');
+      if (btn) btn.disabled = true;
+      try {
+        await FB.sendPhoneOtp(fullPhone, 'phone-recaptcha-container');
+        state.authPhoneStep = 'otp';
+        state.authSuccess = 'تم إرسال رمز التحقق برسالة نصية SMS.';
+      } catch (err) {
+        state.authError = FB.mapAuthError(err);
+      } finally {
+        state.authBusy = false;
+        renderAuthModal();
+      }
+    });
+
+    document.getElementById('auth-phone-verify-form')?.addEventListener('submit', async e => {
+      e.preventDefault();
+      if (!FB) return;
+      const code = document.getElementById('auth-otp-input')?.value.trim() || '';
+      state.authBusy = true; state.authError = ''; state.authSuccess = '';
+      renderAuthModal();
+      try {
+        const user = await FB.verifyPhoneOtp(code);
+        state.authPhoneStep = 'input';
+        showToast(`أهلاً بك ${getUserDisplayLabel(user)} — تم تسجيل الدخول بنجاح`);
+        closeAuthModal();
+      } catch (err) {
+        state.authError = FB.mapAuthError(err);
+        state.authBusy = false;
+        renderAuthModal();
+      }
+    });
+
+    document.getElementById('btn-phone-back')?.addEventListener('click', () => {
+      FB?.cancelPhoneOtp();
+      state.authPhoneStep = 'input';
+      state.authError = ''; state.authSuccess = '';
+      renderAuthModal();
+    });
+  }
+
+  function applyCloudProfile(cloud, isInitialMerge = false) {
+    if (!cloud) return;
+    applyingRemoteState = true;
+    try {
+      const themeChanged = state.theme !== cloud.theme || state.senior !== cloud.senior;
+      const pageChanged = state.mushafPage !== cloud.mushafPage;
+
+      state.theme = cloud.theme || state.theme;
+      state.senior = Boolean(cloud.senior);
+      state.cityId = cloud.cityId || state.cityId;
+      state.reciterId = cloud.reciterId || state.reciterId;
+      state.mushafPage = Math.min(604, Math.max(1, Number(cloud.mushafPage) || state.mushafPage));
+
+      if (isInitialMerge) {
+        state.memorizedPages = { ...state.memorizedPages, ...cloud.memorizedPages };
+        state.hiddenKeys = Object.keys(cloud.hiddenKeys || {}).length ? cloud.hiddenKeys : state.hiddenKeys;
+        const mergedHisn = { ...state.hisnCounts };
+        for (const [k, v] of Object.entries(cloud.hisnCounts || {})) {
+          mergedHisn[k] = Math.max(Number(mergedHisn[k] || 0), Number(v || 0));
+        }
+        state.hisnCounts = mergedHisn;
+        state.tasbihTotalToday = Math.max(state.tasbihTotalToday, cloud.tasbihTotalToday || 0);
+        state.kidsStars = Math.max(state.kidsStars, cloud.kidsStars || 0);
+      } else {
+        state.memorizedPages = cloud.memorizedPages || {};
+        state.hiddenKeys = cloud.hiddenKeys || {};
+        state.hisnCounts = cloud.hisnCounts || {};
+        state.tasbihPresetIdx = cloud.tasbihPresetIdx ?? state.tasbihPresetIdx;
+        state.tasbihCount = cloud.tasbihCount ?? state.tasbihCount;
+        state.tasbihTotalToday = cloud.tasbihTotalToday ?? state.tasbihTotalToday;
+        state.kidsStars = cloud.kidsStars ?? state.kidsStars;
+      }
+
+      if (themeChanged) applyTheme();
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          theme: state.theme,
+          senior: state.senior,
+          cityId: state.cityId,
+          customCity: state.customCity,
+          familyMembers: state.familyMembers,
+          mushafPage: state.mushafPage,
+          hiddenKeys: state.hiddenKeys,
+          memorizedPages: state.memorizedPages,
+          reciterId: state.reciterId,
+          tasbihPresetIdx: state.tasbihPresetIdx,
+          tasbihCount: state.tasbihCount,
+          tasbihTotalToday: state.tasbihTotalToday,
+          hisnCounts: state.hisnCounts,
+          journalEntries: state.journalEntries,
+          kidsStars: state.kidsStars
+        }));
+      } catch { /* ignore */ }
+
+      if (state.view === 'quran') {
+        updateMushafChromeInPlace();
+        if (pageChanged) fetchMushafPage(state.mushafPage, false);
+        else updateMushafBodyInPlace();
+      } else if (state.view === 'home' || state.view === 'adhkar') {
+        tickClock();
+        if (state.view === 'adhkar' && state.adhkarTab === 'tasbih') {
+          const todayEl = document.getElementById('tasbih-today-num');
+          if (todayEl) todayEl.textContent = state.tasbihTotalToday;
+        }
+      }
+    } finally {
+      applyingRemoteState = false;
+    }
+  }
+
+  async function handleAuthStateChange(user) {
+    const FB = window.EL_FIREBASE;
+    state.authUser = user || null;
+    state.authBusy = false;
+
+    if (!user || !FB) {
+      FB?.stopCloudListeners();
+      state.cloudSyncStatus = 'guest';
+      updateAuthChipInPlace();
+      if (document.getElementById('auth-modal')?.classList.contains('open')) renderAuthModal();
+      if (state.view === 'adhkar' && state.adhkarTab === 'journal') renderView();
+      return;
+    }
+
+    state.cloudSyncStatus = 'syncing';
+    updateAuthChipInPlace();
+
+    try {
+      const res = await FB.ensureAndSyncProfile(user, state);
+      if (res && !res.created && res.cloudState) {
+        applyCloudProfile(res.cloudState, true);
+        await FB.saveUserState(user, state);
+      }
+      state.cloudSyncStatus = 'synced';
+      updateAuthChipInPlace();
+
+      FB.subscribeUserDoc(
+        user.uid,
+        (remoteCloud) => {
+          applyCloudProfile(remoteCloud, false);
+          state.cloudSyncStatus = 'synced';
+          updateAuthChipInPlace();
+        },
+        () => {
+          state.cloudSyncStatus = 'offline';
+          updateAuthChipInPlace();
+        }
+      );
+
+      FB.subscribeJournal(
+        user.uid,
+        (entries) => {
+          state.journalEntries = entries.length ? entries : [
+            { date: 'اليوم', text: 'الحمد لله على نعمة السكينة والعافية، والبدء بذكر الله وتلاوة آياته.' }
+          ];
+          if (state.view === 'adhkar' && state.adhkarTab === 'journal') renderView();
+          if (document.getElementById('auth-modal')?.classList.contains('open')) renderAuthModal();
+        },
+        () => {}
+      );
+    } catch {
+      state.cloudSyncStatus = 'offline';
+      updateAuthChipInPlace();
+    }
+
+    if (document.getElementById('auth-modal')?.classList.contains('open')) renderAuthModal();
+    if (state.view === 'adhkar' && state.adhkarTab === 'journal') renderView();
+  }
+
+  let firebaseInitialized = false;
+  function initFirebaseBridge() {
+    if (firebaseInitialized || !window.EL_FIREBASE) return;
+    firebaseInitialized = true;
+    window.EL_FIREBASE.onAuthChange(handleAuthStateChange);
+  }
+
   function initShell() {
     document.getElementById('brand-logo-slot').innerHTML = ICONS.logo;
     document.querySelectorAll('[data-icon]').forEach(el => { el.innerHTML = ICONS[el.dataset.icon] || ''; });
     document.querySelectorAll('[data-nav]').forEach(b => { b.onclick = () => navigate(b.dataset.nav); });
     document.getElementById('brand-home').onclick = () => navigate('home');
     document.getElementById('btn-live-chip').onclick = openAdhanModal;
+
+    const authModal = document.getElementById('auth-modal');
+    document.getElementById('btn-auth-account')?.addEventListener('click', openAuthModal);
+    authModal?.addEventListener('click', e => { if (e.target.id === 'auth-modal') closeAuthModal(); });
 
     const tModal = document.getElementById('theme-modal');
     document.getElementById('btn-theme-picker').onclick = () => { renderAppearanceModal(); tModal.classList.add('open'); };
@@ -1916,7 +2599,13 @@
 
     // Keyboard arrow navigation when reading the 604-page Mushaf
     document.addEventListener('keydown', e => {
-      if (state.view !== 'quran' || document.activeElement?.tagName === 'INPUT') return;
+      const tag = document.activeElement?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+      if (document.getElementById('auth-modal')?.classList.contains('open')) {
+        if (e.key === 'Escape') closeAuthModal();
+        return;
+      }
+      if (state.view !== 'quran') return;
       if (e.key === 'ArrowLeft' && state.mushafPage < 604) goToMushafPage(state.mushafPage + 1);
       else if (e.key === 'ArrowRight' && state.mushafPage > 1) goToMushafPage(state.mushafPage - 1);
     });
@@ -1925,6 +2614,9 @@
     renderView();
     tickClock();
     setInterval(tickClock, 1000);
+
+    initFirebaseBridge();
+    window.addEventListener('elmuslim:firebase-ready', initFirebaseBridge);
   }
 
   document.addEventListener('DOMContentLoaded', initShell);

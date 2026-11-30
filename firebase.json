@@ -1,0 +1,24 @@
+{
+  "auth": {
+    "providers": {
+      "emailPassword": true,
+      "googleSignIn": {
+        "oAuthBrandDisplayName": "Elmuslim",
+        "supportEmail": "ahmed.elgarhy10@gmail.com",
+        "authorizedRedirectUris": [
+          "https://elmuslim-de038.firebaseapp.com/__/auth/handler",
+          "https://drahmedelgarhy.github.io",
+          "https://elmuslim.app",
+          "https://elmuslim.net",
+          "http://localhost"
+        ]
+      }
+    }
+  },
+  "firestore": {
+    "database": "(default)",
+    "location": "me-central2",
+    "rules": "firestore.rules",
+    "indexes": "firestore.indexes.json"
+  }
+}

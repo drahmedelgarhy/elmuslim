@@ -1,0 +1,231 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model — elmuslim.app (Firebase Project: elmuslim-de038)
+// ===============================================================
+//
+// This security rules file assumes the following data structures:
+//
+// Collection: users
+// Document ID: {userId} (must match Firebase Auth request.auth.uid)
+// Access: Strictly private owner-only (contains PII: email, phoneNumber, displayName)
+// Fields:
+//   - uid: string (required, immutable, must equal {userId} and request.auth.uid)
+//   - displayName: string (optional, 0..80 chars)
+//   - email: string (optional, empty or valid email format, <= 160 chars)
+//   - phoneNumber: string (optional, empty or E.164 +[1-9][0-9]{6,15}, <= 24 chars)
+//   - theme: string (required, enum: 'sanctuary' | 'night' | 'rawdah' | 'andalus')
+//   - senior: bool (required) - Senior larger-font accessibility toggle
+//   - cityId: string (required, 1..40 chars) - Active prayer-times city identifier
+//   - reciterId: string (required, 1..60 chars) - Active Quran reciter identifier
+//   - mushafPage: int (required, 1..604) - Current Madinah Mushaf page
+//   - memorizedPagesCsv: string (required, <= 2400 chars, CSV of page numbers 1..604)
+//   - hiddenKeysCsv: string (required, <= 3500 chars, CSV of surah:ayah memorization masks)
+//   - hisnCountsCsv: string (required, <= 1500 chars, CSV of adhkarId:count pairs)
+//   - tasbihPresetIdx: int (required, 0..20)
+//   - tasbihCount: int (required, 0..100000)
+//   - tasbihTotalToday: int (required, 0..1000000)
+//   - kidsStars: int (required, 0..1000000)
+//   - createdAt: timestamp (required, immutable, == request.time on create)
+//   - updatedAt: timestamp (required, == request.time on create and update)
+//
+// Subcollection: users/{userId}/journal
+// Document ID: {entryId} (auto-generated ID)
+// Access: Strictly private owner-only; requires parent users/{userId} document to exist
+// Fields:
+//   - uid: string (required, immutable, must equal {userId} and request.auth.uid)
+//   - text: string (required, 1..2000 chars) - Gratitude & Tadabbur journal note
+//   - dateLabel: string (required, 1..40 chars) - Display date label
+//   - createdAt: timestamp (required, immutable, == request.time on create)
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isDocOwner() {
+      return isAuthenticated() && request.auth.uid == resource.data.uid;
+    }
+
+    function uidUnchanged() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == request.auth.uid;
+    }
+
+    function uidNotModified() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == resource.data.uid;
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function validStringLength(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidEmail(email) {
+      return email is string &&
+        email.size() <= 160 &&
+        email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    function isValidOptionalEmail(data) {
+      return !('email' in data) ||
+        data.email == '' ||
+        isValidEmail(data.email);
+    }
+
+    function isValidOptionalPhone(data) {
+      return !('phoneNumber' in data) ||
+        data.phoneNumber == '' ||
+        (data.phoneNumber is string &&
+         data.phoneNumber.size() <= 24 &&
+         data.phoneNumber.matches("^\\+[1-9][0-9]{6,15}$"));
+    }
+
+    function isValidOptionalDisplayName(data) {
+      return !('displayName' in data) ||
+        (data.displayName is string && data.displayName.size() <= 80);
+    }
+
+    function isIntInRange(val, minVal, maxVal) {
+      return val is int && val >= minVal && val <= maxVal;
+    }
+
+    function userDocExists(userId) {
+      return exists(/databases/$(database)/documents/users/$(userId));
+    }
+
+    // ===============================================================
+    // Domain Validators (Called on BOTH create and update)
+    // ===============================================================
+
+    function isValidUser(data, userId) {
+      return hasOnlyAllowedFields([
+          'uid', 'displayName', 'email', 'phoneNumber',
+          'theme', 'senior', 'cityId', 'reciterId',
+          'mushafPage', 'memorizedPagesCsv', 'hiddenKeysCsv', 'hisnCountsCsv',
+          'tasbihPresetIdx', 'tasbihCount', 'tasbihTotalToday', 'kidsStars',
+          'createdAt', 'updatedAt'
+        ]) &&
+        hasRequiredFields([
+          'uid', 'theme', 'senior', 'cityId', 'reciterId',
+          'mushafPage', 'memorizedPagesCsv', 'hiddenKeysCsv', 'hisnCountsCsv',
+          'tasbihPresetIdx', 'tasbihCount', 'tasbihTotalToday', 'kidsStars',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.uid is string &&
+        data.uid.size() >= 1 && data.uid.size() <= 128 &&
+        data.uid == userId &&
+        data.uid == request.auth.uid &&
+        isValidOptionalDisplayName(data) &&
+        isValidOptionalEmail(data) &&
+        isValidOptionalPhone(data) &&
+        data.theme in ['sanctuary', 'night', 'rawdah', 'andalus'] &&
+        data.senior is bool &&
+        validStringLength(data.cityId, 1, 40) &&
+        validStringLength(data.reciterId, 1, 60) &&
+        isIntInRange(data.mushafPage, 1, 604) &&
+        data.memorizedPagesCsv is string &&
+        data.memorizedPagesCsv.size() <= 2400 &&
+        data.memorizedPagesCsv.matches("^$|^[0-9]{1,3}(,[0-9]{1,3})*$") &&
+        data.hiddenKeysCsv is string &&
+        data.hiddenKeysCsv.size() <= 3500 &&
+        data.hiddenKeysCsv.matches("^$|^[0-9]{1,3}:[0-9]{1,3}(,[0-9]{1,3}:[0-9]{1,3})*$") &&
+        data.hisnCountsCsv is string &&
+        data.hisnCountsCsv.size() <= 1500 &&
+        data.hisnCountsCsv.matches("^$|^[a-z0-9_]{1,24}:[0-9]{1,4}(,[a-z0-9_]{1,24}:[0-9]{1,4})*$") &&
+        isIntInRange(data.tasbihPresetIdx, 0, 20) &&
+        isIntInRange(data.tasbihCount, 0, 100000) &&
+        isIntInRange(data.tasbihTotalToday, 0, 1000000) &&
+        isIntInRange(data.kidsStars, 0, 1000000) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidJournalEntry(data, userId) {
+      return hasOnlyAllowedFields(['uid', 'text', 'dateLabel', 'createdAt']) &&
+        hasRequiredFields(['uid', 'text', 'dateLabel', 'createdAt']) &&
+        data.uid is string &&
+        data.uid.size() >= 1 && data.uid.size() <= 128 &&
+        data.uid == userId &&
+        data.uid == request.auth.uid &&
+        validStringLength(data.text, 1, 2000) &&
+        validStringLength(data.dateLabel, 1, 40) &&
+        data.createdAt is timestamp;
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // Private user profile, preferences, Mushaf progress & Dhikr state
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+        uidUnchanged() &&
+        isValidUser(request.resource.data, userId) &&
+        request.resource.data.createdAt == request.time &&
+        request.resource.data.updatedAt == request.time;
+
+      allow update: if isOwner(userId) &&
+        isDocOwner() &&
+        uidNotModified() &&
+        areImmutableFieldsUnchanged(['uid', 'createdAt']) &&
+        request.resource.data.createdAt == resource.data.createdAt &&
+        request.resource.data.updatedAt == request.time &&
+        isValidUser(request.resource.data, userId);
+
+      allow delete: if isOwner(userId) && isDocOwner();
+
+      // Private Gratitude & Tadabbur journal entries
+      match /journal/{entryId} {
+        allow read: if isOwner(userId) && userDocExists(userId);
+
+        allow create: if isOwner(userId) &&
+          userDocExists(userId) &&
+          uidUnchanged() &&
+          isValidJournalEntry(request.resource.data, userId) &&
+          request.resource.data.createdAt == request.time;
+
+        allow update: if isOwner(userId) &&
+          userDocExists(userId) &&
+          isDocOwner() &&
+          uidNotModified() &&
+          areImmutableFieldsUnchanged(['uid', 'createdAt']) &&
+          request.resource.data.createdAt == resource.data.createdAt &&
+          isValidJournalEntry(request.resource.data, userId);
+
+        allow delete: if isOwner(userId) && isDocOwner();
+      }
+    }
+
+    // Default deny all other collections and paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

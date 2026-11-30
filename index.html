@@ -6,6 +6,7 @@
   <title>المسلم — elmuslim.app | القرآن الكريم، الحفظ الذاتي، الأذكار، ومواقيت الصلاة</title>
   <meta name="description" content="منصة elmuslim.app الإسلامية: المصحف العثماني الكامل مع التفسير الميسّر والحفظ الذاتي، مواقيت الصلاة اللحظية والأذان التفاعلي، المسبحة وحصن المسلم، البخاري ومسلم والقصص، أكاديمية التجويد، وعالم الأطفال الآمن." />
   <meta name="theme-color" content="#0B5E47" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230B5E47'/%3E%3Cpath d='M16 5l3.2 3.4h4.4v4.4L27 16l-3.4 3.2v4.4h-4.4L16 27l-3.2-3.4H8.4v-4.4L5 16l3.4-3.2V8.4h4.4L16 5z' fill='none' stroke='%23E5BD6B' stroke-width='1.8' stroke-linejoin='round'/%3E%3C/svg%3E" />
 
   <!-- Silky Editorial Arabic (Tajawal) + Authentic Mushaf Calligraphy (Amiri Quran) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -44,7 +45,7 @@
           <span class="chip-time tabular" id="chip-countdown" dir="ltr">--:--:--</span>
         </button>
 
-        <button class="icon-btn" data-nav="qibla" title="اتجاه القبلة" aria-label="اتجاه القبلة">
+        <button class="icon-btn btn-header-qibla" data-nav="qibla" title="اتجاه القبلة" aria-label="اتجاه القبلة">
           <span data-icon="compass"></span>
         </button>
 
@@ -54,6 +55,12 @@
 
         <button class="icon-btn" id="btn-theme-picker" title="المظهر وحجم الخط" aria-label="المظهر وحجم الخط">
           <span data-icon="palette"></span>
+        </button>
+
+        <button class="account-chip" id="btn-auth-account" title="الحساب والمزامنة السحابية" aria-label="الحساب والمزامنة السحابية">
+          <span class="account-chip-icon" id="auth-chip-icon" data-icon="user"></span>
+          <span class="account-chip-label" id="auth-chip-label">حسابي</span>
+          <span class="sync-dot" id="auth-sync-dot" aria-hidden="true"></span>
         </button>
       </div>
     </div>
@@ -135,11 +142,17 @@
     </div>
   </div>
 
+  <!-- Account & Cloud Sync Modal (Firebase Auth + Cloud Firestore) -->
+  <div class="modal-backdrop" id="auth-modal" role="dialog" aria-modal="true" aria-label="الحساب والمزامنة السحابية">
+    <div class="card auth-modal-card" id="auth-modal-body"></div>
+  </div>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="js/icons.js"></script>
   <script src="js/prayer.js"></script>
   <script src="js/data.js"></script>
+  <script type="module" src="js/firebase-service.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

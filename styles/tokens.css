@@ -1,93 +1,164 @@
 /* ==========================================================================
-   elmuslim.app — Luxury Sanctuary Design System Tokens
+   elmuslim.app — Soulful 3D Tactile Islamic Design System Tokens
+   5 Curated Themes: Oasis (Default), Haram Night, Andalus, Rawdah, Ramadan
    ========================================================================== */
 
-:root {
-  /* Fonts */
-  --font-ui: 'IBM Plex Sans Arabic', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+:root,
+html[data-theme="oasis"] {
+  --font-ui: 'Readex Pro', 'IBM Plex Sans Arabic', -apple-system, sans-serif;
   --font-quran: 'Amiri Quran', 'Amiri', 'Traditional Arabic', serif;
-  --font-num: 'Plus Jakarta Sans', 'IBM Plex Sans Arabic', sans-serif;
+  --font-num: 'Plus Jakarta Sans', 'Readex Pro', sans-serif;
 
-  /* Light Theme — Editorial Alabaster & Sanctuary Emerald */
-  --bg-canvas: #F7F4EC;
+  /* Warm Joyful Oasis Cream Canvas */
+  --bg-canvas: #FDF8EE;
   --bg-surface: #FFFFFF;
-  --bg-surface-soft: #EFEBE0;
-  --bg-surface-glass: rgba(255, 255, 255, 0.78);
-  --bg-mushaf: #FFFDF7;
+  --bg-surface-soft: #F5EFE2;
+  --bg-surface-glass: rgba(255, 252, 245, 0.86);
+  --bg-mushaf: #FFFDF6;
 
-  --ink-primary: #0F1F1A;
-  --ink-secondary: #4D6059;
-  --ink-tertiary: #7A8B84;
+  --ink-primary: #142B24;
+  --ink-secondary: #49635B;
+  --ink-tertiary: #7B928A;
 
-  --border-subtle: rgba(15, 31, 26, 0.085);
-  --border-strong: rgba(15, 31, 26, 0.16);
-  --border-mushaf: rgba(182, 131, 42, 0.34);
+  --border-subtle: rgba(20, 43, 36, 0.10);
+  --border-strong: rgba(20, 43, 36, 0.18);
+  --border-mushaf: rgba(217, 155, 42, 0.38);
 
-  --emerald: #0B5D46;
-  --emerald-hover: #084B38;
-  --emerald-deep: #053226;
-  --emerald-soft: rgba(11, 93, 70, 0.085);
-  --emerald-soft-strong: rgba(11, 93, 70, 0.15);
+  /* Vibrant Tactile 3D Palette */
+  --emerald: #0E8F6B;
+  --emerald-top: #15AD82;
+  --emerald-lip: #086249;
+  --emerald-soft: rgba(14, 143, 107, 0.11);
+  --emerald-soft-strong: rgba(14, 143, 107, 0.20);
 
-  --gold: #B6832A;
-  --gold-bright: #D6A548;
-  --gold-soft: rgba(182, 131, 42, 0.11);
+  --gold: #D98E1B;
+  --gold-top: #F7B733;
+  --gold-lip: #9F6208;
+  --gold-soft: rgba(245, 166, 35, 0.14);
 
-  --tj-qalqalah: #1D4ED8;
+  --sky: #0EA5E9;
+  --sky-top: #38BDF8;
+  --sky-lip: #0369A1;
+  --sky-soft: rgba(14, 165, 233, 0.12);
+
+  --coral: #F97316;
+  --coral-top: #FB923C;
+  --coral-lip: #B44309;
+  --coral-soft: rgba(249, 115, 22, 0.13);
+
+  --rose: #EC4899;
+  --rose-lip: #A81D63;
+  --rose-soft: rgba(236, 72, 153, 0.12);
+
+  --tj-qalqalah: #2563EB;
   --tj-idgham: #15803D;
-  --tj-madd: #B91C1C;
+  --tj-madd: #DC2626;
 
-  /* Elevation */
-  --shadow-xs: 0 1px 2px rgba(10, 32, 24, 0.04);
-  --shadow-sm: 0 2px 8px -2px rgba(10, 32, 24, 0.06), 0 1px 2px rgba(10, 32, 24, 0.04);
-  --shadow-md: 0 14px 36px -14px rgba(10, 32, 24, 0.11), 0 2px 6px rgba(10, 32, 24, 0.04);
-  --shadow-lg: 0 28px 64px -20px rgba(6, 42, 31, 0.24), 0 4px 14px rgba(6, 42, 31, 0.08);
+  /* Soft 3D Clay Elevation */
+  --clay-shadow: 0 6px 0 rgba(20, 62, 49, 0.08), 0 14px 32px -10px rgba(20, 62, 49, 0.13);
+  --clay-shadow-hover: 0 8px 0 rgba(20, 62, 49, 0.10), 0 20px 38px -10px rgba(20, 62, 49, 0.18);
+  --shadow-lg: 0 24px 56px -16px rgba(9, 46, 35, 0.28);
 
-  /* Radii & Motion */
-  --radius-sm: 10px;
-  --radius-md: 16px;
-  --radius-lg: 24px;
-  --radius-xl: 32px;
-  --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+  --radius-sm: 14px;
+  --radius-md: 20px;
+  --radius-lg: 26px;
+  --radius-xl: 34px;
+  --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
 
-  /* Senior font scaling */
   --scale-body: 1;
   --scale-quran: 1;
 }
 
+/* Theme 2 — Haram Night (Velvet Emerald & Warm Brass Gold) */
 html[data-theme="dark"] {
-  --bg-canvas: #07110E;
-  --bg-surface: #0D1B16;
-  --bg-surface-soft: #13251F;
-  --bg-surface-glass: rgba(13, 27, 22, 0.80);
-  --bg-mushaf: #0C1814;
+  --bg-canvas: #081512;
+  --bg-surface: #10241E;
+  --bg-surface-soft: #173129;
+  --bg-surface-glass: rgba(13, 30, 25, 0.88);
+  --bg-mushaf: #0D1E19;
 
-  --ink-primary: #F2EFE7;
-  --ink-secondary: #9BB0A7;
-  --ink-tertiary: #6C8279;
+  --ink-primary: #F7F4EC;
+  --ink-secondary: #A6BEB5;
+  --ink-tertiary: #708C82;
 
-  --border-subtle: rgba(242, 239, 231, 0.08);
-  --border-strong: rgba(242, 239, 231, 0.16);
-  --border-mushaf: rgba(214, 165, 72, 0.26);
+  --border-subtle: rgba(247, 244, 236, 0.09);
+  --border-strong: rgba(247, 244, 236, 0.18);
+  --border-mushaf: rgba(245, 190, 82, 0.32);
 
-  --emerald: #22A87E;
-  --emerald-hover: #2BC091;
-  --emerald-deep: #042018;
-  --emerald-soft: rgba(34, 168, 126, 0.13);
-  --emerald-soft-strong: rgba(34, 168, 126, 0.22);
+  --emerald: #18B488;
+  --emerald-top: #26CF9F;
+  --emerald-lip: #0B7053;
+  --emerald-soft: rgba(24, 180, 136, 0.16);
+  --emerald-soft-strong: rgba(24, 180, 136, 0.28);
 
-  --gold: #DFB159;
-  --gold-bright: #ECC471;
-  --gold-soft: rgba(223, 177, 89, 0.13);
+  --gold: #EAB338;
+  --gold-top: #FCD162;
+  --gold-lip: #9F6F0F;
+  --gold-soft: rgba(234, 179, 56, 0.16);
+
+  --sky-soft: rgba(56, 189, 248, 0.15);
+  --coral-soft: rgba(251, 146, 60, 0.16);
+  --rose-soft: rgba(244, 114, 182, 0.16);
 
   --tj-qalqalah: #60A5FA;
   --tj-idgham: #4ADE80;
   --tj-madd: #F87171;
 
-  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.25);
-  --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.32);
-  --shadow-md: 0 18px 42px -12px rgba(0, 0, 0, 0.48);
-  --shadow-lg: 0 32px 72px -18px rgba(0, 0, 0, 0.65);
+  --clay-shadow: 0 6px 0 rgba(0, 0, 0, 0.36), 0 18px 36px -10px rgba(0, 0, 0, 0.55);
+  --clay-shadow-hover: 0 8px 0 rgba(0, 0, 0, 0.44), 0 24px 44px -10px rgba(0, 0, 0, 0.65);
+}
+
+/* Theme 3 — Andalus Sky (Turquoise Courtyard & Warm Terracotta Gold) */
+html[data-theme="andalus"] {
+  --bg-canvas: #F1F8FA;
+  --bg-surface: #FFFFFF;
+  --bg-surface-soft: #E4F2F6;
+  --bg-surface-glass: rgba(245, 251, 253, 0.88);
+  --bg-mushaf: #FFFEFA;
+  --emerald: #0D8A9C;
+  --emerald-top: #17ADC2;
+  --emerald-lip: #075B68;
+  --emerald-soft: rgba(13, 138, 156, 0.12);
+  --emerald-soft-strong: rgba(13, 138, 156, 0.22);
+}
+
+/* Theme 4 — Al-Rawdah (Serene Mint & Soft Gold) */
+html[data-theme="rawdah"] {
+  --bg-canvas: #F2F9F4;
+  --bg-surface: #FFFFFF;
+  --bg-surface-soft: #E5F3EA;
+  --bg-surface-glass: rgba(244, 251, 246, 0.88);
+  --emerald: #15803D;
+  --emerald-top: #22A753;
+  --emerald-lip: #0D5427;
+  --emerald-soft: rgba(21, 128, 61, 0.11);
+}
+
+/* Theme 5 — Ramadan Lantern Nights (Deep Midnight Teal & Glowing Amber) */
+html[data-theme="ramadan"] {
+  --bg-canvas: #0B1221;
+  --bg-surface: #131E34;
+  --bg-surface-soft: #1B2945;
+  --bg-surface-glass: rgba(15, 25, 44, 0.90);
+  --bg-mushaf: #111B30;
+  --ink-primary: #FAF5E8;
+  --ink-secondary: #B6C3DC;
+  --ink-tertiary: #7C8FB2;
+  --border-subtle: rgba(250, 245, 232, 0.10);
+  --border-strong: rgba(250, 245, 232, 0.20);
+  --border-mushaf: rgba(247, 183, 51, 0.36);
+  --emerald: #E59D23;
+  --emerald-top: #FBC14B;
+  --emerald-lip: #9A6008;
+  --emerald-soft: rgba(229, 157, 35, 0.16);
+  --emerald-soft-strong: rgba(229, 157, 35, 0.28);
+  --gold: #FBC14B;
+  --gold-top: #FDE08A;
+  --gold-lip: #A66E0E;
+  --gold-soft: rgba(251, 193, 75, 0.16);
+  --clay-shadow: 0 6px 0 rgba(0, 0, 0, 0.45), 0 18px 40px -10px rgba(0, 0, 0, 0.62);
+  --clay-shadow-hover: 0 8px 0 rgba(0, 0, 0, 0.52), 0 24px 48px -10px rgba(0, 0, 0, 0.7);
 }
 
 html[data-senior="true"] {

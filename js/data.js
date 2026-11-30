@@ -95,6 +95,31 @@ window.EL_DATA = {
     ]
   },
 
+  // Helper builds verified offline Mushaf pages (1 = Al-Fatihah, 604 = Ikhlas + Falaq + Nas)
+  getOfflinePages() {
+    const s = this.OFFLINE_SURAHS;
+    const mapAyahs = (surahNum, surahName, rev, juz, arr) =>
+      arr.map(a => ({
+        key: `${surahNum}:${a.n}`,
+        surahNum, surahName, rev, juz,
+        n: a.n, text: a.text, tj: a.tj, tafsir: a.tafsir
+      }));
+    return {
+      1: {
+        page: 1, juz: 1,
+        ayahs: mapAyahs(1, 'الفاتحة', 'مكية', 1, s[1])
+      },
+      604: {
+        page: 604, juz: 30,
+        ayahs: [
+          ...mapAyahs(112, 'الإخلاص', 'مكية', 30, s[112]),
+          ...mapAyahs(113, 'الفلق', 'مكية', 30, s[113]),
+          ...mapAyahs(114, 'الناس', 'مكية', 30, s[114])
+        ]
+      }
+    };
+  },
+
   RECITERS: [
     { id: 'Husary_128kbps', name: 'الشيخ محمود خليل الحصري', style: 'مرتل متقن للتعليم' },
     { id: 'Alafasy_128kbps', name: 'الشيخ مشاري راشد العفاسي', style: 'مرتل عذب' },

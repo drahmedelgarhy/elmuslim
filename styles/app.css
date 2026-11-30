@@ -44,13 +44,14 @@ button, input, select { font-family: inherit; color: inherit; }
   border: 1px solid var(--border-hairline);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-card);
-  transition: transform 0.28s var(--ease-silk), box-shadow 0.28s var(--ease-silk), border-color 0.25s ease;
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
 }
 
-.card-hover:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-card-hover);
-  border-color: var(--border-medium);
+@media (hover: hover) {
+  .card-hover:hover {
+    box-shadow: var(--shadow-card-hover);
+    border-color: var(--border-medium);
+  }
 }
 
 .btn {
@@ -68,13 +69,16 @@ button, input, select { font-family: inherit; color: inherit; }
   cursor: pointer;
   white-space: nowrap;
   box-shadow: var(--shadow-xs), inset 0 1px 0 rgba(255, 255, 255, 0.65);
-  transition: transform 0.18s var(--ease-silk), box-shadow 0.22s var(--ease-silk), background-color 0.2s ease, border-color 0.2s ease;
+  transition: background-color 0.16s ease, border-color 0.16s ease, opacity 0.14s ease;
   user-select: none;
+  -webkit-tap-highlight-color: transparent;
 }
 html[data-theme="night"] .btn { box-shadow: var(--shadow-xs), inset 0 1px 0 rgba(255, 255, 255, 0.05); }
 .btn svg { width: 16px; height: 16px; flex-shrink: 0; }
-.btn:hover { border-color: var(--border-medium); transform: translateY(-1px); }
-.btn:active { transform: scale(0.975); }
+@media (hover: hover) {
+  .btn:hover { border-color: var(--border-medium); }
+}
+.btn:active { opacity: 0.86; }
 
 .btn-primary {
   background: linear-gradient(180deg, var(--emerald-light) 0%, var(--emerald) 100%);
@@ -295,10 +299,60 @@ html[data-theme="night"] .btn { box-shadow: var(--shadow-xs), inset 0 1px 0 rgba
   padding: 26px 24px 72px;
 }
 
-.view-fade { animation: viewIn 0.36s var(--ease-silk) both; }
-@keyframes viewIn {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
+.view-fade { opacity: 1; }
+
+.mushaf-meta-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 14px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--border-mushaf);
+  font-size: 13px;
+  color: var(--ink-secondary);
+}
+
+.mushaf-pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border-mushaf);
+}
+
+.page-jump-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 12px;
+  background: var(--bg-surface-soft);
+  border: 1px solid var(--border-hairline);
+  font-size: 13px;
+  color: var(--ink-secondary);
+}
+
+.page-jump-input {
+  width: 54px;
+  padding: 3px 6px;
+  border-radius: 8px;
+  border: 1px solid var(--border-medium);
+  background: var(--bg-surface);
+  text-align: center;
+  font-family: var(--font-num);
+  font-weight: 700;
+  font-size: 13.5px;
+  color: var(--emerald);
+  outline: none;
+}
+
+.mushaf-surah-block + .mushaf-surah-block {
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: 1px dashed var(--border-mushaf);
 }
 
 .page-header {
@@ -572,11 +626,13 @@ html[data-theme="night"] .tasbih-orb-core {
   flex-direction: column;
   justify-content: space-between;
   gap: 14px;
-  transition: all 0.2s var(--ease-silk);
+  transition: background-color 0.16s ease, border-color 0.16s ease;
   user-select: none;
+  -webkit-tap-highlight-color: transparent;
 }
-.dhikr-card:hover { border-color: var(--border-medium); transform: translateY(-2px); }
-.dhikr-card:active { transform: scale(0.99); }
+@media (hover: hover) {
+  .dhikr-card:hover { border-color: var(--border-medium); }
+}
 .dhikr-card.done {
   background: var(--emerald-soft);
   border-color: rgba(11, 94, 71, 0.25);
@@ -747,7 +803,6 @@ html[data-theme="night"] .tasbih-orb-core {
   border-radius: 18px;
   background: var(--emerald-soft);
   border: 1px solid rgba(11, 94, 71, 0.18);
-  animation: viewIn 0.25s var(--ease-silk) both;
 }
 
 .tj-qalqalah { color: var(--tj-qalqalah); }
@@ -773,9 +828,12 @@ html[data-theme="night"] .tasbih-orb-core {
   text-align: right;
   width: 100%;
   box-shadow: var(--shadow-xs);
-  transition: all 0.2s var(--ease-silk);
+  transition: background-color 0.16s ease, border-color 0.16s ease;
+  -webkit-tap-highlight-color: transparent;
 }
-.list-card:hover { border-color: var(--border-medium); transform: translateY(-1px); }
+@media (hover: hover) {
+  .list-card:hover { border-color: var(--border-medium); }
+}
 .list-card.active { border-color: var(--emerald); background: var(--emerald-soft); }
 
 /* Dedicated Kids Sanctuary (Warm & Playful Strictly Inside Kids Tab!) */
@@ -1055,4 +1113,8 @@ html[data-theme="night"] .tasbih-orb-core {
   .mood-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .seg-rail { width: 100%; justify-content: space-between; }
   .seg-item { padding: 7px 10px; font-size: 12.5px; gap: 5px; }
+  .mushaf-pager { gap: 6px; }
+  .mushaf-pager .btn { padding: 8px 10px; font-size: 12.5px; gap: 4px; }
+  .page-jump-wrap { padding: 4px 8px; gap: 4px; font-size: 12px; }
+  .page-jump-input { width: 46px; font-size: 12.5px; }
 }

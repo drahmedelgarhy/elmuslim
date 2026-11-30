@@ -1,23 +1,23 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl" data-theme="oasis">
+<html lang="ar" dir="rtl" data-theme="sanctuary">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>المسلم — elmuslim.app | القرآن الكريم، الحفظ التفاعلي، الأذكار، ومواقيت الصلاة</title>
-  <meta name="description" content="منصة elmuslim.app الإسلامية التفاعلية: سماء حيّة حسب وقت الصلاة، فانوس نور الرفيق المضيء، واحة المسلم الـ 3D، المصحف الكامل مع التفسير الميسّر والحفظ بإخفاء الآيات، السبحة الـ 3D، حصن المسلم، البخاري ومسلم والقصص، خريطة التعلم، وريلز الأطفال." />
-  <meta name="theme-color" content="#0E8F6B" />
+  <title>المسلم — elmuslim.app | القرآن الكريم، الحفظ الذاتي، الأذكار، ومواقيت الصلاة</title>
+  <meta name="description" content="منصة elmuslim.app الإسلامية: المصحف العثماني الكامل مع التفسير الميسّر والحفظ الذاتي، مواقيت الصلاة اللحظية والأذان التفاعلي، المسبحة وحصن المسلم، البخاري ومسلم والقصص، أكاديمية التجويد، وعالم الأطفال الآمن." />
+  <meta name="theme-color" content="#0B5E47" />
 
-  <!-- Warm Modern Rounded Arabic + Authentic Mushaf Calligraphy Fonts -->
+  <!-- Silky Editorial Arabic (Tajawal) + Authentic Mushaf Calligraphy (Amiri Quran) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=Readex+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:wght@400;700&family=Plus+Jakarta+Sans:wght@500;600;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" />
 
   <link rel="stylesheet" href="styles/tokens.css" />
   <link rel="stylesheet" href="styles/app.css" />
 </head>
 <body>
 
-  <!-- Frosted 3D Tactile Header -->
+  <!-- Ultra-Clean Frosted Sanctuary Header -->
   <header class="site-header">
     <div class="header-inner">
       <button class="brand" id="brand-home" aria-label="العودة للرئيسية">
@@ -31,19 +31,14 @@
       <nav class="nav-pills" aria-label="التنقل الرئيسي">
         <button class="nav-pill active" data-nav="home"><span data-icon="home"></span><span>الرئيسية</span></button>
         <button class="nav-pill" data-nav="quran"><span data-icon="mushaf"></span><span>المصحف</span></button>
-        <button class="nav-pill" data-nav="adhkar"><span data-icon="beads"></span><span>الأذكار والسبحة</span></button>
-        <button class="nav-pill" data-nav="academy"><span data-icon="academy"></span><span>التعلم 3D</span></button>
+        <button class="nav-pill" data-nav="adhkar"><span data-icon="beads"></span><span>الأذكار</span></button>
+        <button class="nav-pill" data-nav="academy"><span data-icon="academy"></span><span>التجويد</span></button>
         <button class="nav-pill" data-nav="library"><span data-icon="library"></span><span>المكتبة</span></button>
         <button class="nav-pill" data-nav="kids"><span data-icon="reels"></span><span>الأطفال</span></button>
       </nav>
 
       <div class="header-actions">
-        <button class="streak-chip" id="btn-streak-chip" title="شعلة الاستمرارية اليومية">
-          <span style="width:16px;height:16px;display:inline-flex;" data-icon="flame"></span>
-          <span class="tabular" id="header-streak-num">3</span>
-        </button>
-
-        <button class="live-prayer-chip" id="btn-live-chip" title="انقر لتجربة الأذان التفاعلي">
+        <button class="live-prayer-chip" id="btn-live-chip" title="معاينة الأذان التفاعلي">
           <span style="width:15px;height:15px;display:inline-flex;color:var(--emerald);" data-icon="adhan"></span>
           <span id="chip-next-name">العصر</span>
           <span class="chip-time tabular" id="chip-countdown" dir="ltr">--:--:--</span>
@@ -53,92 +48,84 @@
           <span data-icon="compass"></span>
         </button>
 
-        <button class="icon-btn btn-phone-preview" id="btn-phone-preview" title="معاينة تطبيق الهاتف" aria-label="معاينة الهاتف">
+        <button class="icon-btn btn-phone-preview" id="btn-phone-preview" title="معاينة شكل الهاتف" aria-label="معاينة الهاتف">
           <span data-icon="smartphone"></span>
         </button>
 
-        <button class="icon-btn" id="btn-senior" title="وضع كبار السن — خط أكبر وأوضح" aria-label="وضع كبار السن" style="font-size:13px;font-weight:800;">
-          أ+
-        </button>
-
-        <button class="icon-btn" id="btn-theme-picker" title="اختر من ٥ ثيمات إسلامية" aria-label="ثيمات المنصة">
+        <button class="icon-btn" id="btn-theme-picker" title="المظهر وحجم الخط" aria-label="المظهر وحجم الخط">
           <span data-icon="palette"></span>
         </button>
       </div>
     </div>
   </header>
 
-  <!-- Dynamic Application Content -->
   <main class="app-main" id="app-root" aria-live="polite"></main>
 
-  <!-- Minimal Warm Footer -->
   <footer class="site-footer">
-    <div>
-      <strong style="color:var(--ink-primary);">المسلم — elmuslim.app</strong>
-      <span> • صُمّمت بحب وإتقان للويب، Android، iOS، AppGallery، والديسكتوب</span>
-    </div>
+    <div><strong style="color:var(--ink-primary);">المسلم — elmuslim.app</strong> • الويب، Android، iOS، AppGallery، والديسكتوب</div>
     <div>المصحف العثماني والتفسير الميسّر • التلاوات من EveryAyah</div>
   </footer>
 
-  <!-- Floating Mobile 3D Bottom Dock (All 6 Core Sections) -->
+  <!-- Clean Native-Grade Mobile Bottom Dock -->
   <nav class="mobile-dock" aria-label="التنقل السفلي للهاتف">
     <button class="dock-btn active" data-nav="home"><span data-icon="home"></span><span>الرئيسية</span></button>
     <button class="dock-btn" data-nav="quran"><span data-icon="mushaf"></span><span>المصحف</span></button>
     <button class="dock-btn" data-nav="adhkar"><span data-icon="beads"></span><span>الأذكار</span></button>
-    <button class="dock-btn" data-nav="academy"><span data-icon="academy"></span><span>التعلم</span></button>
+    <button class="dock-btn" data-nav="academy"><span data-icon="academy"></span><span>التجويد</span></button>
     <button class="dock-btn" data-nav="library"><span data-icon="library"></span><span>المكتبة</span></button>
     <button class="dock-btn" data-nav="kids"><span data-icon="reels"></span><span>الأطفال</span></button>
   </nav>
 
-  <!-- 5 Islamic Themes Selector Modal -->
-  <div class="modal-backdrop" id="theme-modal" role="dialog" aria-modal="true" aria-label="اختيار المظهر الإسلامي">
-    <div class="clay-card theme-popover">
+  <!-- Appearance & Accessibility Modal -->
+  <div class="modal-backdrop" id="theme-modal" role="dialog" aria-modal="true" aria-label="المظهر وحجم الخط">
+    <div class="card" style="width:100%;max-width:420px;padding:24px;">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
-        <strong style="font-size:17px;">اختر ثيم واحتك الإسلامية (٥ ثيمات)</strong>
+        <strong style="font-size:17px;">المظهر والقراءة</strong>
         <button class="icon-btn" id="theme-close" aria-label="إغلاق"><span data-icon="close"></span></button>
       </div>
-      <div id="theme-options-grid" style="display:flex;flex-direction:column;gap:10px;"></div>
+      <div id="theme-options-grid" style="display:flex;flex-direction:column;gap:8px;margin-bottom:16px;"></div>
+      <button class="btn" id="btn-senior-modal" style="width:100%;">تفعيل وضع كبار السن (خط أكبر)</button>
     </div>
   </div>
 
-  <!-- Full-Screen Interactive Adhan Sanctuary Modal -->
+  <!-- Reverent Interactive Adhan Sanctuary Modal -->
   <div class="modal-backdrop" id="adhan-modal" role="dialog" aria-modal="true" aria-label="الأذان التفاعلي">
     <div class="adhan-sanctuary">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
-        <span style="font-size:12px;padding:5px 12px;border-radius:99px;background:rgba(255,255,255,0.14);color:#FDE68A;font-weight:700;">الأذان التفاعلي</span>
-        <button class="icon-btn" id="adhan-close" style="background:rgba(255,255,255,0.14);border-color:transparent;color:#fff;" aria-label="إغلاق">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+        <span style="font-size:12px;padding:4px 12px;border-radius:99px;background:rgba(255,255,255,0.12);color:#E8C06E;font-weight:600;">الأذان التفاعلي</span>
+        <button class="icon-btn" id="adhan-close" style="background:rgba(255,255,255,0.12);border-color:transparent;color:#fff;" aria-label="إغلاق">
           <span data-icon="close"></span>
         </button>
       </div>
 
       <div class="adhan-core">
         <span class="adhan-ring"></span>
-        <span class="adhan-ring" style="animation-delay:1.2s;"></span>
-        <div style="position:relative;z-index:2;" data-icon="noorMascot"></div>
+        <span class="adhan-ring" style="animation-delay:1.3s;"></span>
+        <div class="adhan-emblem" data-icon="adhan"></div>
       </div>
 
-      <div style="font-size:13px;color:#FDE68A;font-weight:700;">حان الآن موعد صلاة</div>
-      <div id="adhan-prayer-name" style="font-size:36px;font-weight:800;margin:4px 0;">العصر</div>
-      <div id="adhan-city-meta" style="font-size:13px;color:rgba(255,255,255,0.8);margin-bottom:22px;"></div>
+      <div style="font-size:13px;color:#E8C06E;font-weight:600;">حان الآن موعد صلاة</div>
+      <div id="adhan-prayer-name" style="font-size:34px;font-weight:700;margin:4px 0;">العصر</div>
+      <div id="adhan-city-meta" style="font-size:13px;color:rgba(255,255,255,0.75);margin-bottom:22px;"></div>
 
-      <div style="padding:20px;border-radius:22px;background:rgba(255,255,255,0.10);border:2px solid rgba(255,255,255,0.18);margin-bottom:22px;">
-        <div id="adhan-prompt" style="font-size:12.5px;color:#FDE68A;margin-bottom:8px;">ردّد خلف المؤذن بخشوع:</div>
+      <div style="padding:22px;border-radius:20px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.14);margin-bottom:22px;">
+        <div id="adhan-prompt" style="font-size:12.5px;color:#E8C06E;margin-bottom:8px;">ردّد خلف المؤذن بخشوع:</div>
         <div id="adhan-line" class="quran-text" style="font-size:26px;line-height:1.9;">اللَّهُ أَكْبَرُ ، اللَّهُ أَكْبَرُ</div>
       </div>
 
       <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px;">
-        <button class="btn-3d btn-3d-gold" id="adhan-next">العبارة التالية / دعاء ما بعد الأذان</button>
-        <button class="btn-3d btn-3d-glass" id="adhan-stop">إغلاق والعودة للتطبيق</button>
+        <button class="btn btn-gold" id="adhan-next">العبارة التالية / دعاء ما بعد الأذان</button>
+        <button class="btn btn-glass" id="adhan-stop">إغلاق</button>
       </div>
     </div>
   </div>
 
   <!-- Optional Desktop Phone Preview Drawer -->
-  <div class="modal-backdrop" id="phone-modal" role="dialog" aria-modal="true" aria-label="معاينة تطبيق الهاتف">
+  <div class="modal-backdrop" id="phone-modal" role="dialog" aria-modal="true" aria-label="معاينة الهاتف">
     <div style="display:flex;flex-direction:column;align-items:center;gap:12px;">
       <div style="display:flex;align-items:center;justify-content:space-between;width:390px;max-width:94vw;color:#fff;">
-        <strong style="font-size:14px;">معاينة تطبيق الهاتف الحية (elmuslim.app)</strong>
-        <button class="icon-btn" id="phone-close" style="background:rgba(255,255,255,0.16);border-color:transparent;color:#fff;" aria-label="إغلاق المعاينة">
+        <strong style="font-size:14px;">معاينة تطبيق الهاتف (elmuslim.app)</strong>
+        <button class="icon-btn" id="phone-close" style="background:rgba(255,255,255,0.14);border-color:transparent;color:#fff;" aria-label="إغلاق">
           <span data-icon="close"></span>
         </button>
       </div>

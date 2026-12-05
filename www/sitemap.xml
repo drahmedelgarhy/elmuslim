@@ -1,0 +1,234 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://elmuslim.app/</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://elmuslim.app/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://elmuslim.app/en/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://elmuslim.app/" />
+  </url>
+  <url>
+    <loc>https://elmuslim.app/en/</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.95</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://elmuslim.app/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://elmuslim.app/en/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://elmuslim.app/" />
+  </url>
+  <url>
+    <loc>https://elmuslim.app/quran/</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.95</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://elmuslim.app/quran/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://elmuslim.app/en/quran/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://elmuslim.app/quran/" />
+  </url>
+  <url>
+    <loc>https://elmuslim.app/en/quran/</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.90</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://elmuslim.app/quran/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://elmuslim.app/en/quran/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://elmuslim.app/quran/" />
+  </url>
+  <url>
+    <loc>https://elmuslim.app/prayer-times/</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.95</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://elmuslim.app/prayer-times/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://elmuslim.app/en/prayer-times/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://elmuslim.app/prayer-times/" />
+  </url>
+  <url>
+    <loc>https://elmuslim.app/en/prayer-times/</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.90</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://elmuslim.app/prayer-times/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://elmuslim.app/en/prayer-times/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://elmuslim.app/prayer-times/" />
+  </url>
+  <url>
+    <loc>https://elmuslim.app/adhkar/</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.90</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://elmuslim.app/adhkar/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://elmuslim.app/en/adhkar/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://elmuslim.app/adhkar/" />
+  </url>
+  <url>
+    <loc>https://elmuslim.app/en/adhkar/</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://elmuslim.app/adhkar/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://elmuslim.app/en/adhkar/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://elmuslim.app/adhkar/" />
+  </url>
+  <url>
+    <loc>https://elmuslim.app/tajweed/</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.90</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://elmuslim.app/tajweed/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://elmuslim.app/tajweed/" />
+  </url>
+  <url>
+    <loc>https://elmuslim.app/hadith/</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.95</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://elmuslim.app/hadith/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://elmuslim.app/en/hadith/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://elmuslim.app/hadith/" />
+  </url>
+  <url>
+    <loc>https://elmuslim.app/en/hadith/</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.90</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://elmuslim.app/hadith/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://elmuslim.app/en/hadith/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://elmuslim.app/hadith/" />
+  </url>
+  <url>
+    <loc>https://elmuslim.app/seerah/</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.90</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://elmuslim.app/seerah/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://elmuslim.app/en/seerah/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://elmuslim.app/seerah/" />
+  </url>
+  <url>
+    <loc>https://elmuslim.app/en/seerah/</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://elmuslim.app/seerah/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://elmuslim.app/en/seerah/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://elmuslim.app/seerah/" />
+  </url>
+  <url>
+    <loc>https://elmuslim.app/academy/</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.90</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://elmuslim.app/academy/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://elmuslim.app/academy/" />
+  </url>
+  <url>
+    <loc>https://elmuslim.app/learn-prayer/</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://elmuslim.app/learn-prayer/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://elmuslim.app/learn-prayer/" />
+  </url>
+  <url>
+    <loc>https://elmuslim.app/about/</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.80</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://elmuslim.app/about/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://elmuslim.app/about/" />
+  </url>
+  <url>
+    <loc>https://elmuslim.app/editorial-policy/</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://elmuslim.app/editorial-policy/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://elmuslim.app/en/editorial-policy/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://elmuslim.app/editorial-policy/" />
+  </url>
+  <url>
+    <loc>https://elmuslim.app/en/editorial-policy/</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.80</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://elmuslim.app/editorial-policy/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://elmuslim.app/en/editorial-policy/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://elmuslim.app/editorial-policy/" />
+  </url>
+  <url>
+    <loc>https://elmuslim.app/privacy-policy/</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://elmuslim.app/privacy-policy/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://elmuslim.app/en/privacy-policy/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://elmuslim.app/privacy-policy/" />
+  </url>
+  <url>
+    <loc>https://elmuslim.app/en/privacy-policy/</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://elmuslim.app/privacy-policy/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://elmuslim.app/en/privacy-policy/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://elmuslim.app/privacy-policy/" />
+  </url>
+  <url>
+    <loc>https://elmuslim.app/terms/</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.70</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://elmuslim.app/terms/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://elmuslim.app/en/terms/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://elmuslim.app/terms/" />
+  </url>
+  <url>
+    <loc>https://elmuslim.app/en/terms/</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.70</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://elmuslim.app/terms/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://elmuslim.app/en/terms/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://elmuslim.app/terms/" />
+  </url>
+  <url>
+    <loc>https://elmuslim.app/delete-account/</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.65</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://elmuslim.app/delete-account/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://elmuslim.app/en/delete-account/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://elmuslim.app/delete-account/" />
+  </url>
+  <url>
+    <loc>https://elmuslim.app/en/delete-account/</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.65</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://elmuslim.app/delete-account/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://elmuslim.app/en/delete-account/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://elmuslim.app/delete-account/" />
+  </url>
+  <url>
+    <loc>https://elmuslim.app/contact/</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://elmuslim.app/contact/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://elmuslim.app/en/contact/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://elmuslim.app/contact/" />
+  </url>
+  <url>
+    <loc>https://elmuslim.app/en/contact/</loc>
+    <lastmod>2026-12-05</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.75</priority>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://elmuslim.app/contact/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://elmuslim.app/en/contact/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://elmuslim.app/contact/" />
+  </url>
+</urlset>

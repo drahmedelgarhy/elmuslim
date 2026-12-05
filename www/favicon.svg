@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <radialGradient id="ebg" cx="45%" cy="32%" r="76%">
+      <stop offset="0%" stop-color="#145E4A"/>
+      <stop offset="55%" stop-color="#083227"/>
+      <stop offset="100%" stop-color="#031510"/>
+    </radialGradient>
+    <radialGradient id="nsph" cx="42%" cy="38%" r="58%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="35%" stop-color="#FFF5C0"/>
+      <stop offset="72%" stop-color="#EBB242"/>
+      <stop offset="100%" stop-color="#A66D12"/>
+    </radialGradient>
+    <linearGradient id="bgld" x1="10%" y1="90%" x2="90%" y2="10%">
+      <stop offset="0%" stop-color="#9A6612"/>
+      <stop offset="48%" stop-color="#FFF2BE"/>
+      <stop offset="100%" stop-color="#CFA044"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="url(#ebg)"/>
+  <!-- Glowing Central Noor Sphere -->
+  <circle cx="31.5" cy="31.5" r="10.2" fill="url(#nsph)"/>
+  <!-- 3D Ring of Letter م -->
+  <circle cx="31.5" cy="31.5" r="17.2" fill="none" stroke="url(#bgld)" stroke-width="3.2"/>
+  <circle cx="31.5" cy="31.5" r="19.5" fill="none" stroke="#FAF4E8" stroke-width="3.4"/>
+  <!-- 3D Orbital Sweep + Flowing Tail of م + Qibla Arrow -->
+  <path d="M41 13.5 C47.5 10, 53 9.5, 54 11.8 C55 14.5, 45.5 29.5, 29 38 C21 42, 14 41.5, 12.5 45.5 C11.5 48.5, 12.5 53, 14 57.5"
+        fill="none" stroke="url(#bgld)" stroke-width="3.6" stroke-linecap="round"/>
+  <path d="M49.5 19.5 C42.5 29.5, 32 38, 22 40.5 C16 42, 12 43, 12 48.5 C12 51.5, 12.8 54.5, 14 57.5"
+        fill="none" stroke="#FAF4E8" stroke-width="2.8" stroke-linecap="round"/>
+  <polygon points="57.5,7.5 51.5,10.2 54.8,13.5" fill="#FFF5C0"/>
+</svg>

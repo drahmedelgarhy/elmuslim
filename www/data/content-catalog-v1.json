@@ -1,0 +1,1265 @@
+{
+  "schemaVersion": "1.0.0",
+  "catalogVersion": "2.0.0-rc1",
+  "generatedAt": "2026-12-04T16:19:00.127Z",
+  "platformStatus": "COMPLETE_LOCAL_SUPERAPP_PENDING_EXTERNAL_APPROVALS",
+  "storageModel": "sharded-offline-first-indexeddb",
+  "collections": [
+    {
+      "id": "quran-uthmani",
+      "domain": "quran",
+      "titleAr": "القرآن الكريم بالرسم العثماني (مصحف المدينة — ٦٠٤ صفحات)",
+      "titleEn": "Noble Quran — Uthmani Madinah Mushaf (604 Pages)",
+      "version": "1.1.0",
+      "epistemicTier": "tier1_revelation",
+      "coverageStatus": "COMPLETE",
+      "actualRecordCount": 6236,
+      "targetRecordCount": 6236,
+      "unitLabelAr": "آية",
+      "licenseId": "tanzil-uthmani-v1.1",
+      "licenseClearance": "APPROVED_VERBATIM",
+      "plannedPhase": "Verified (Phase 2 + C1)",
+      "storageLocation": "static_json_shard",
+      "shards": [
+        {
+          "id": "full-604-pages",
+          "path": "./data/quran-uthmani-v1.json",
+          "recordCount": 6236,
+          "bytes": 1795756,
+          "sha256": "ddf82fe223bb255794c54ba3b8bc2020a7a16fd2d1eb9408cd8ae520594ff522"
+        }
+      ]
+    },
+    {
+      "id": "quran-en-rowwad",
+      "domain": "translation",
+      "titleAr": "ترجمة معاني القرآن الإنجليزية — مركز رواد (QuranEnc.com v1.0.21 — مرخّصة صراحةً)",
+      "titleEn": "English Quran Translation — Rowwad Translation Center (QuranEnc.com)",
+      "version": "1.0.21",
+      "epistemicTier": "tier2_historiography",
+      "coverageStatus": "COMPLETE",
+      "actualRecordCount": 6236,
+      "targetRecordCount": 6236,
+      "unitLabelAr": "آية مترجمة",
+      "licenseId": "quranenc-verbatim-terms",
+      "licenseClearance": "APPROVED_VERBATIM",
+      "plannedPhase": "Verified (Phase C1 — Cleared Primary EN)",
+      "storageLocation": "static_json_shard",
+      "shards": [
+        {
+          "id": "full-6236-verses",
+          "path": "./data/quran-en-rowwad-v1.json",
+          "recordCount": 6236,
+          "bytes": 897901,
+          "sha256": "47178fb2519d2e894b070dca7c2158669a13dc0004df2ec58d46cf1cd34652cc"
+        }
+      ]
+    },
+    {
+      "id": "quran-en-sahih",
+      "domain": "translation",
+      "titleAr": "ترجمة معاني القرآن الإنجليزية (Saheeh International — معلّقة لحين توثيق الإذن الكتابي)",
+      "titleEn": "English Translation (Saheeh International — Pending Written Clearance)",
+      "version": "1.0.0",
+      "epistemicTier": "tier2_historiography",
+      "coverageStatus": "COMPLETE",
+      "actualRecordCount": 6236,
+      "targetRecordCount": 6236,
+      "unitLabelAr": "آية مترجمة",
+      "licenseId": "saheeh-international-en",
+      "licenseClearance": "PENDING_LICENSE_VERIFICATION",
+      "plannedPhase": "Held Pending Written Redistribution Clearance",
+      "storageLocation": "static_json_shard",
+      "shards": [
+        {
+          "id": "full-6236-verses",
+          "path": "./data/quran-en-sahih-v1.json",
+          "recordCount": 6236,
+          "bytes": 926548,
+          "sha256": "0754c778687a4b84193e6fd88b282dce18cfd4e8c95f3f1e486295855a2997bd"
+        }
+      ]
+    },
+    {
+      "id": "tafsir-muyassar",
+      "domain": "tafsir",
+      "titleAr": "التفسير الميسّر (مجمع الملك فهد)",
+      "titleEn": "At-Tafsir Al-Muyassar (KFGQPC)",
+      "version": "1.0.0",
+      "epistemicTier": "tier2_historiography",
+      "coverageStatus": "COMPLETE",
+      "actualRecordCount": 6236,
+      "targetRecordCount": 6236,
+      "unitLabelAr": "آية مفسّرة",
+      "licenseId": "kfgqpc-tafsir-muyassar",
+      "licenseClearance": "APPROVED_VERBATIM",
+      "plannedPhase": "Verified (Phase 2 + C1)",
+      "storageLocation": "static_json_shard",
+      "shards": [
+        {
+          "id": "full-6236-verses",
+          "path": "./data/tafsir-muyassar-v1.json",
+          "recordCount": 6236,
+          "bytes": 2562266,
+          "sha256": "4a94964fd4de68f217c62df501b5dd4296e3f052506f62e1999be26b0054e4fd"
+        }
+      ]
+    },
+    {
+      "id": "tafsir-ibnkathir",
+      "domain": "tafsir",
+      "titleAr": "تفسير القرآن العظيم (الحافظ ابن كثير — ٣٠ جزءاً مجزّأة)",
+      "titleEn": "Tafsir Ibn Kathir (30 Sharded Juz Files — Public Domain)",
+      "version": "1.0.0",
+      "epistemicTier": "tier2_historiography",
+      "coverageStatus": "COMPLETE",
+      "actualRecordCount": 6236,
+      "targetRecordCount": 6236,
+      "unitLabelAr": "آية مفسّرة",
+      "licenseId": "classical-pd-tafsir-history",
+      "licenseClearance": "APPROVED_PUBLIC_DOMAIN",
+      "plannedPhase": "Verified (Phase C1)",
+      "storageLocation": "sharded_juz_manifest",
+      "shards": [
+        {
+          "id": "manifest",
+          "path": "./data/tafsir-ibnkathir/manifest.json",
+          "recordCount": 6236,
+          "bytes": 5930,
+          "sha256": "dd2db3fcbd461350af2d665a6d7ca341bfb54ebd52f72c4daee0c3f95134554f"
+        },
+        {
+          "id": "juz-01",
+          "path": "./data/tafsir-ibnkathir/juz-01.json",
+          "recordCount": 148,
+          "bytes": 1955171,
+          "sha256": "f207c5e21f0a1dabb846f92ba3e0e3ea661b328faee5d92fc4283600f7ac640d"
+        },
+        {
+          "id": "juz-02",
+          "path": "./data/tafsir-ibnkathir/juz-02.json",
+          "recordCount": 111,
+          "bytes": 1294114,
+          "sha256": "798e2a32abb928b197c7ed366a7b65726a12b6aebd8e4fa2f244f001a3439263"
+        },
+        {
+          "id": "juz-03",
+          "path": "./data/tafsir-ibnkathir/juz-03.json",
+          "recordCount": 126,
+          "bytes": 845740,
+          "sha256": "c613dbf983fc342cda52ea362ff24e1c15aea6b9f6eafd9a13724496beec9b60"
+        },
+        {
+          "id": "juz-04",
+          "path": "./data/tafsir-ibnkathir/juz-04.json",
+          "recordCount": 131,
+          "bytes": 1090795,
+          "sha256": "c464f3ab9da2d3a7db7b6153b5222822e785b61bf1480bcf25b63b2ae265d53e"
+        },
+        {
+          "id": "juz-05",
+          "path": "./data/tafsir-ibnkathir/juz-05.json",
+          "recordCount": 124,
+          "bytes": 1187103,
+          "sha256": "af103e46a9bbb044d4f641db13cc28f4866f3185becd67e7c223893549c65f91"
+        },
+        {
+          "id": "juz-06",
+          "path": "./data/tafsir-ibnkathir/juz-06.json",
+          "recordCount": 110,
+          "bytes": 1265511,
+          "sha256": "04e605e06c952eedc2c57ce49f2acb347f35e5d454d4945a6330779cda309963"
+        },
+        {
+          "id": "juz-07",
+          "path": "./data/tafsir-ibnkathir/juz-07.json",
+          "recordCount": 149,
+          "bytes": 889699,
+          "sha256": "0461d6a13d2b53edf4c75689cb85382acf6f7d8d7b8c2b4c226fa39009a2e7a7"
+        },
+        {
+          "id": "juz-08",
+          "path": "./data/tafsir-ibnkathir/juz-08.json",
+          "recordCount": 142,
+          "bytes": 725386,
+          "sha256": "50eabe44c6409d4c10bcf012eef03548941d40b01174082ed4fb52ce0142dcf1"
+        },
+        {
+          "id": "juz-09",
+          "path": "./data/tafsir-ibnkathir/juz-09.json",
+          "recordCount": 159,
+          "bytes": 860328,
+          "sha256": "90a3e12570904a73bb2a55025e9df0ae1ec59adab8fd53a1a122e888c2846f84"
+        },
+        {
+          "id": "juz-10",
+          "path": "./data/tafsir-ibnkathir/juz-10.json",
+          "recordCount": 127,
+          "bytes": 793986,
+          "sha256": "44f642d8f5c222cd9f92a10db50f5b566949b70abe718650634919afb19f60e5"
+        },
+        {
+          "id": "juz-11",
+          "path": "./data/tafsir-ibnkathir/juz-11.json",
+          "recordCount": 151,
+          "bytes": 567156,
+          "sha256": "f27337d1264678d81ca48e545a132312f818b6f503ec88aaf94cd99d60efd352"
+        },
+        {
+          "id": "juz-12",
+          "path": "./data/tafsir-ibnkathir/juz-12.json",
+          "recordCount": 170,
+          "bytes": 467079,
+          "sha256": "34f0c038e8394a39545e6ef8f7d4818b9ffaf3659236256aa3d91c23b65ba66a"
+        },
+        {
+          "id": "juz-13",
+          "path": "./data/tafsir-ibnkathir/juz-13.json",
+          "recordCount": 154,
+          "bytes": 694547,
+          "sha256": "cb7fad041ce1d55e05afe0c5c3a3331129e9b132e8fb4b1ab8279669c3fa4c87"
+        },
+        {
+          "id": "juz-14",
+          "path": "./data/tafsir-ibnkathir/juz-14.json",
+          "recordCount": 227,
+          "bytes": 495441,
+          "sha256": "fee562ee4b950709c4b360b87b5b59786171629045ab695d402baacc518c1e7f"
+        },
+        {
+          "id": "juz-15",
+          "path": "./data/tafsir-ibnkathir/juz-15.json",
+          "recordCount": 185,
+          "bytes": 804192,
+          "sha256": "ffaf7dc579000828a16b94994b663974ef158dbf2d934eb3ce69b98bc965d837"
+        },
+        {
+          "id": "juz-16",
+          "path": "./data/tafsir-ibnkathir/juz-16.json",
+          "recordCount": 269,
+          "bytes": 812363,
+          "sha256": "0079c79df2ce63f901d0422e79db867edf23a50501eb1e695423a76a96bb3e84"
+        },
+        {
+          "id": "juz-17",
+          "path": "./data/tafsir-ibnkathir/juz-17.json",
+          "recordCount": 190,
+          "bytes": 696396,
+          "sha256": "07eb76c3ccd8fc0b1429e70f2d067229ea86c2b8512fdbd1631a424884c52ba4"
+        },
+        {
+          "id": "juz-18",
+          "path": "./data/tafsir-ibnkathir/juz-18.json",
+          "recordCount": 202,
+          "bytes": 807545,
+          "sha256": "6080c2672ce9ddd8a212e1864cc481d520e52b6037a41f1e80cb0e5b6b21d6c3"
+        },
+        {
+          "id": "juz-19",
+          "path": "./data/tafsir-ibnkathir/juz-19.json",
+          "recordCount": 339,
+          "bytes": 571566,
+          "sha256": "b7dabcd85f9547fa83f8356531226abc5aaa500de768140a0fffa1a11f561251"
+        },
+        {
+          "id": "juz-20",
+          "path": "./data/tafsir-ibnkathir/juz-20.json",
+          "recordCount": 171,
+          "bytes": 464293,
+          "sha256": "99b3cb753ff8fc3e9430c213f5afb5a307277b680c5c3574b17c323c692f93ac"
+        },
+        {
+          "id": "juz-21",
+          "path": "./data/tafsir-ibnkathir/juz-21.json",
+          "recordCount": 178,
+          "bytes": 729816,
+          "sha256": "2ad8eece44936c0050864c2a26ebea414b1ebd400f08e8365ac6936cd3dfa05e"
+        },
+        {
+          "id": "juz-22",
+          "path": "./data/tafsir-ibnkathir/juz-22.json",
+          "recordCount": 169,
+          "bytes": 962178,
+          "sha256": "fc4ab9ca8be5c04fbd06b1c01a696d040dd13ba290fc68974500f2e5bc2f7055"
+        },
+        {
+          "id": "juz-23",
+          "path": "./data/tafsir-ibnkathir/juz-23.json",
+          "recordCount": 357,
+          "bytes": 669494,
+          "sha256": "6e440755df3ddb060558c378f7c128c338bc1c3eb7b5448e1c751df9484ecf31"
+        },
+        {
+          "id": "juz-24",
+          "path": "./data/tafsir-ibnkathir/juz-24.json",
+          "recordCount": 175,
+          "bytes": 499229,
+          "sha256": "a00cedb3834b95d95d71c54232789831090aca936c5f5d62b34a2297a3a69cc6"
+        },
+        {
+          "id": "juz-25",
+          "path": "./data/tafsir-ibnkathir/juz-25.json",
+          "recordCount": 246,
+          "bytes": 484094,
+          "sha256": "02491339b8e6c56e5ebedf99f58c6df1b4f481cc5ce9c3b1a413e61f9520283b"
+        },
+        {
+          "id": "juz-26",
+          "path": "./data/tafsir-ibnkathir/juz-26.json",
+          "recordCount": 195,
+          "bytes": 843722,
+          "sha256": "2d4f8aafffe60b5bdcd4d01da087e96695a1fddd48106ca470254ed32c24be15"
+        },
+        {
+          "id": "juz-27",
+          "path": "./data/tafsir-ibnkathir/juz-27.json",
+          "recordCount": 399,
+          "bytes": 865860,
+          "sha256": "4bc5e422059fe117497ac3a330944779575ffd3538a5be2c85f53b4076d6afc7"
+        },
+        {
+          "id": "juz-28",
+          "path": "./data/tafsir-ibnkathir/juz-28.json",
+          "recordCount": 137,
+          "bytes": 796583,
+          "sha256": "d480baad20c24ae7727890c7e45551f535b90a17189e8f08b0a97be1358eee36"
+        },
+        {
+          "id": "juz-29",
+          "path": "./data/tafsir-ibnkathir/juz-29.json",
+          "recordCount": 431,
+          "bytes": 674779,
+          "sha256": "00e5524d05ea887f4483eafa08cd4c8b6e3883b41c486c5607c78ee7a4a01ca4"
+        },
+        {
+          "id": "juz-30",
+          "path": "./data/tafsir-ibnkathir/juz-30.json",
+          "recordCount": 564,
+          "bytes": 1259832,
+          "sha256": "5a0a4a7d653cdd68dafd9c9195d8f9c91e8d3482cb7f2095f3440b4309d81949"
+        }
+      ]
+    },
+    {
+      "id": "tafsir-jalalayn",
+      "domain": "tafsir",
+      "titleAr": "تفسير الجلالين (المحلي والسيوطي — ٦٠١٠ مداخل؛ و٢٢٦ آية مدمجة أو مستغنية بوضوح اللفظ وتكراره في الأصل)",
+      "titleEn": "Tafsir Al-Jalalayn (6,010 Entries; 226 Verses Merged or Intentionally Uncommented in Classical Text)",
+      "version": "1.0.0",
+      "epistemicTier": "tier2_historiography",
+      "coverageStatus": "PARTIAL",
+      "actualRecordCount": 6010,
+      "targetRecordCount": 6236,
+      "unitLabelAr": "آية مفسّرة",
+      "licenseId": "classical-pd-tafsir-history",
+      "licenseClearance": "APPROVED_PUBLIC_DOMAIN",
+      "plannedPhase": "Verified (Phase C1 — Classical Edition Fidelity Preserved)",
+      "storageLocation": "sharded_juz_manifest",
+      "shards": [
+        {
+          "id": "manifest",
+          "path": "./data/tafsir-jalalayn/manifest.json",
+          "recordCount": 6010,
+          "bytes": 5912,
+          "sha256": "9eded1c093e9515c9f2c1ee0f5d6a19d6d9a6bec2e66b2c9673c2d910125384c"
+        },
+        {
+          "id": "juz-01",
+          "path": "./data/tafsir-jalalayn/juz-01.json",
+          "recordCount": 147,
+          "bytes": 111945,
+          "sha256": "9a0f64266ce316f4f119c1431865b87c9626f6d24a19a8a9dd691b5c25f6fab5"
+        },
+        {
+          "id": "juz-02",
+          "path": "./data/tafsir-jalalayn/juz-02.json",
+          "recordCount": 111,
+          "bytes": 114367,
+          "sha256": "66d802794ec42165eb105501d923fa870497534e759751b64269792242e28655"
+        },
+        {
+          "id": "juz-03",
+          "path": "./data/tafsir-jalalayn/juz-03.json",
+          "recordCount": 121,
+          "bytes": 101895,
+          "sha256": "e3d319873d56b3ab35a481345588e13c11f9874c2c3971b658ca1eeb806613c9"
+        },
+        {
+          "id": "juz-04",
+          "path": "./data/tafsir-jalalayn/juz-04.json",
+          "recordCount": 130,
+          "bytes": 102737,
+          "sha256": "644d358a20f22b86852eb3630b670394bad51765c8e17db453cb71e3aace2d08"
+        },
+        {
+          "id": "juz-05",
+          "path": "./data/tafsir-jalalayn/juz-05.json",
+          "recordCount": 123,
+          "bytes": 99047,
+          "sha256": "d68c653f01829f5ef6c5baf98e17b6562bee4ee28bde903700d003c23b18a5f3"
+        },
+        {
+          "id": "juz-06",
+          "path": "./data/tafsir-jalalayn/juz-06.json",
+          "recordCount": 109,
+          "bytes": 86690,
+          "sha256": "f6100e552def8893b9b1603c7d43e6de380f1e26ec63d9c9b514bd0f34ec543f"
+        },
+        {
+          "id": "juz-07",
+          "path": "./data/tafsir-jalalayn/juz-07.json",
+          "recordCount": 147,
+          "bytes": 100629,
+          "sha256": "724278a1dd5242d7f776aab552833e59bb0a368068cbcca742a8185ef4b48513"
+        },
+        {
+          "id": "juz-08",
+          "path": "./data/tafsir-jalalayn/juz-08.json",
+          "recordCount": 140,
+          "bytes": 77289,
+          "sha256": "1675d7ff2e46a2a3eb4e2fda17ded124cd04dc85a49ede2942237a330cade0ae"
+        },
+        {
+          "id": "juz-09",
+          "path": "./data/tafsir-jalalayn/juz-09.json",
+          "recordCount": 154,
+          "bytes": 82599,
+          "sha256": "6ebd896338a71fd36b50dbd53b19157a8447a301d8b906a2ea998ab85ab488a8"
+        },
+        {
+          "id": "juz-10",
+          "path": "./data/tafsir-jalalayn/juz-10.json",
+          "recordCount": 124,
+          "bytes": 77429,
+          "sha256": "b7206679f3f0a44ee988d17db951f0b5827e29d9c33337521874d036aa8a8878"
+        },
+        {
+          "id": "juz-11",
+          "path": "./data/tafsir-jalalayn/juz-11.json",
+          "recordCount": 147,
+          "bytes": 82253,
+          "sha256": "50dd28dfd511c770278b551760b748b3e078942712104493ab6817305f1777e0"
+        },
+        {
+          "id": "juz-12",
+          "path": "./data/tafsir-jalalayn/juz-12.json",
+          "recordCount": 170,
+          "bytes": 82307,
+          "sha256": "2b6b90a694bc9171f5cd852a03121f0f1b963185814b86e15f23525df650949f"
+        },
+        {
+          "id": "juz-13",
+          "path": "./data/tafsir-jalalayn/juz-13.json",
+          "recordCount": 153,
+          "bytes": 88095,
+          "sha256": "4366dc0100d4dc764154388b4bc62af4bd155c6f4731d4f48679ca07678442bf"
+        },
+        {
+          "id": "juz-14",
+          "path": "./data/tafsir-jalalayn/juz-14.json",
+          "recordCount": 221,
+          "bytes": 86144,
+          "sha256": "dcb516ad4965d988c557c327e713015ff757093a96e200c0df9b838ee2ac7a36"
+        },
+        {
+          "id": "juz-15",
+          "path": "./data/tafsir-jalalayn/juz-15.json",
+          "recordCount": 183,
+          "bytes": 105787,
+          "sha256": "98805ddb8fb9e3f1d01a14044322060cb148d2be5eb9f13398b38a17244baf7d"
+        },
+        {
+          "id": "juz-16",
+          "path": "./data/tafsir-jalalayn/juz-16.json",
+          "recordCount": 265,
+          "bytes": 104889,
+          "sha256": "54232359bc01959334cc807407020b3fbf902d875ab6c8cd3972d7eb4f0aab64"
+        },
+        {
+          "id": "juz-17",
+          "path": "./data/tafsir-jalalayn/juz-17.json",
+          "recordCount": 188,
+          "bytes": 90901,
+          "sha256": "e8f80ce5e3434b274ff38820814dabce7ab22e84322d73c501c2a11362cd5e52"
+        },
+        {
+          "id": "juz-18",
+          "path": "./data/tafsir-jalalayn/juz-18.json",
+          "recordCount": 196,
+          "bytes": 97244,
+          "sha256": "a642d29b395a1663e4b437045cecbed716daf4fc4f073e31a7212e1981a97fc6"
+        },
+        {
+          "id": "juz-19",
+          "path": "./data/tafsir-jalalayn/juz-19.json",
+          "recordCount": 291,
+          "bytes": 93048,
+          "sha256": "b6fff6b6d562a88795257b2457f094bfd4c476950a60efa2b451eaab73bf4353"
+        },
+        {
+          "id": "juz-20",
+          "path": "./data/tafsir-jalalayn/juz-20.json",
+          "recordCount": 171,
+          "bytes": 90794,
+          "sha256": "678debed44ac8a0ac12ee352ecded7ec3a91df3d5f65fec4132c3e079251854d"
+        },
+        {
+          "id": "juz-21",
+          "path": "./data/tafsir-jalalayn/juz-21.json",
+          "recordCount": 177,
+          "bytes": 84211,
+          "sha256": "6f945bbbf0a7adc84e6e05145c2fa50de89dee5c9cc3dfc938c784b5a0333d43"
+        },
+        {
+          "id": "juz-22",
+          "path": "./data/tafsir-jalalayn/juz-22.json",
+          "recordCount": 168,
+          "bytes": 87401,
+          "sha256": "6b239864e7bc1cbd1d607ce6856455d5fdfe3360c986da326315b180b50c0546"
+        },
+        {
+          "id": "juz-23",
+          "path": "./data/tafsir-jalalayn/juz-23.json",
+          "recordCount": 339,
+          "bytes": 106523,
+          "sha256": "6609c8ed84f1b44fd1a08392ecfa4b2fb6ef9f84ac9b947346b4531e07bc569b"
+        },
+        {
+          "id": "juz-24",
+          "path": "./data/tafsir-jalalayn/juz-24.json",
+          "recordCount": 174,
+          "bytes": 64775,
+          "sha256": "3bb2e4ba2d3b81e8c0a9ec13a482767ea2989435bef623f8438d1cc2cd20f817"
+        },
+        {
+          "id": "juz-25",
+          "path": "./data/tafsir-jalalayn/juz-25.json",
+          "recordCount": 239,
+          "bytes": 87819,
+          "sha256": "3818e1448747c14aa77c316e561c3f97b70f64f150a463176d34c6eaebb33ade"
+        },
+        {
+          "id": "juz-26",
+          "path": "./data/tafsir-jalalayn/juz-26.json",
+          "recordCount": 194,
+          "bytes": 103148,
+          "sha256": "c5dce528e2d11ea9bd3e3b533e17655b7f0c539c3c1b7f8c4d018f0843fbcb47"
+        },
+        {
+          "id": "juz-27",
+          "path": "./data/tafsir-jalalayn/juz-27.json",
+          "recordCount": 342,
+          "bytes": 102628,
+          "sha256": "b325d8e027c6d6a756f7d3da9beb6afb467dc2889731f4662a2876e1e29f51d2"
+        },
+        {
+          "id": "juz-28",
+          "path": "./data/tafsir-jalalayn/juz-28.json",
+          "recordCount": 133,
+          "bytes": 81328,
+          "sha256": "97f703f761b1c629204aeabfd3c7d0d2759f53bc7082c468746b422de23255c1"
+        },
+        {
+          "id": "juz-29",
+          "path": "./data/tafsir-jalalayn/juz-29.json",
+          "recordCount": 406,
+          "bytes": 105612,
+          "sha256": "e8e60075f69498b6304026bce70d16591c9597042338693d5685448a7e457c46"
+        },
+        {
+          "id": "juz-30",
+          "path": "./data/tafsir-jalalayn/juz-30.json",
+          "recordCount": 547,
+          "bytes": 119361,
+          "sha256": "4fc67f1e470d551a8caaae30ef23d00643c93f2826c9b9f4eb883d76068ca0b1"
+        }
+      ]
+    },
+    {
+      "id": "quran-tajweed",
+      "domain": "tajweed",
+      "titleAr": "التلوين التجويدي المحقّق (٦٢٠٥ آيات محققة 100% + ٣١ آية معلّقة بلا تخمين)",
+      "titleEn": "Verified Color-Coded Tajweed (6,205 Byte-Verified + 31 Pending Script Variants)",
+      "version": "1.0.0",
+      "epistemicTier": "tier2_historiography",
+      "coverageStatus": "PARTIAL",
+      "actualRecordCount": 6205,
+      "targetRecordCount": 6236,
+      "unitLabelAr": "آية محقّقة",
+      "licenseId": "cpfair-quran-tajweed-ccby4",
+      "licenseClearance": "APPROVED_OPEN_CC",
+      "plannedPhase": "Verified (Phase C1 — 99.5% Verified, 31 Pending)",
+      "storageLocation": "sharded_juz_manifest",
+      "shards": [
+        {
+          "id": "manifest",
+          "path": "./data/tajweed/manifest.json",
+          "recordCount": 6205,
+          "bytes": 5958,
+          "sha256": "d06878c9edc6ee12077c3227742c2cef6680571ec010ce5f5d0c13763cbb1ef7"
+        },
+        {
+          "id": "juz-01",
+          "path": "./data/tajweed/juz-01.json",
+          "recordCount": 148,
+          "bytes": 39273,
+          "sha256": "354cead0558467d0774f9e0926185b74ffec466efade236af6fda7f05da7f389"
+        },
+        {
+          "id": "juz-02",
+          "path": "./data/tajweed/juz-02.json",
+          "recordCount": 111,
+          "bytes": 44321,
+          "sha256": "6858893805c8d3c809a9f0fd5e9d3a37983052f091cde410c3506975cbaf4228"
+        },
+        {
+          "id": "juz-03",
+          "path": "./data/tajweed/juz-03.json",
+          "recordCount": 126,
+          "bytes": 41821,
+          "sha256": "d892d861fc834484a0d868d3bd5015e99870049ffb79b5c0ad27f2c7ed989fc0"
+        },
+        {
+          "id": "juz-04",
+          "path": "./data/tajweed/juz-04.json",
+          "recordCount": 131,
+          "bytes": 43997,
+          "sha256": "eddf24f84fd8601afd03c12533c781c418053f47d18b2f4c70019ea37dc25cf9"
+        },
+        {
+          "id": "juz-05",
+          "path": "./data/tajweed/juz-05.json",
+          "recordCount": 124,
+          "bytes": 40542,
+          "sha256": "1057cecae6c910bd535bb562be4eb4dd19373f478f47ae4379abd2bcc509bf57"
+        },
+        {
+          "id": "juz-06",
+          "path": "./data/tajweed/juz-06.json",
+          "recordCount": 110,
+          "bytes": 44211,
+          "sha256": "cf2d673118fd68c026dab586e0e1a002761f184162173270138b906ec5c0cec7"
+        },
+        {
+          "id": "juz-07",
+          "path": "./data/tajweed/juz-07.json",
+          "recordCount": 149,
+          "bytes": 45981,
+          "sha256": "649cc3354a22ec9e5c70ad45095189f8d1f2cb8ea76d0422aae110ee27f375e6"
+        },
+        {
+          "id": "juz-08",
+          "path": "./data/tajweed/juz-08.json",
+          "recordCount": 142,
+          "bytes": 43153,
+          "sha256": "5b73a9e40144d43a2d585c4fc9dd9e0e52dd74fad195c9978eb3374452193bbd"
+        },
+        {
+          "id": "juz-09",
+          "path": "./data/tajweed/juz-09.json",
+          "recordCount": 159,
+          "bytes": 41680,
+          "sha256": "8be235d1dc08f9ef95719e5602851a10c84da61b7174532517e8b1bc4dc57181"
+        },
+        {
+          "id": "juz-10",
+          "path": "./data/tajweed/juz-10.json",
+          "recordCount": 127,
+          "bytes": 41954,
+          "sha256": "f95204cf2820f4589351ccae970db8711386008d5b7487e385033fa0ee7dc04c"
+        },
+        {
+          "id": "juz-11",
+          "path": "./data/tajweed/juz-11.json",
+          "recordCount": 151,
+          "bytes": 44095,
+          "sha256": "5503ba32ca8285cbd371eba5e1a7ecd1467f1ab2a32664931d6090da69505d79"
+        },
+        {
+          "id": "juz-12",
+          "path": "./data/tajweed/juz-12.json",
+          "recordCount": 170,
+          "bytes": 45027,
+          "sha256": "9802adbe163f0bd5f6e0c456f5a047df0fcc6f83e867cd256947202ad9455517"
+        },
+        {
+          "id": "juz-13",
+          "path": "./data/tajweed/juz-13.json",
+          "recordCount": 154,
+          "bytes": 44709,
+          "sha256": "7d4e478a61fdf0ac9c0791296e76b7221a3e190665bb2adbcd48d85be42c3bcf"
+        },
+        {
+          "id": "juz-14",
+          "path": "./data/tajweed/juz-14.json",
+          "recordCount": 227,
+          "bytes": 42827,
+          "sha256": "884192a2a64e04e7f2886d343d17743a621c2e517f634d4e036c2a2dc07b87fc"
+        },
+        {
+          "id": "juz-15",
+          "path": "./data/tajweed/juz-15.json",
+          "recordCount": 185,
+          "bytes": 37846,
+          "sha256": "c04e9670816dd2382602f3aaa41e790a5d644694306cd53a1e5fa2457fd33083"
+        },
+        {
+          "id": "juz-16",
+          "path": "./data/tajweed/juz-16.json",
+          "recordCount": 269,
+          "bytes": 37304,
+          "sha256": "d03eff82dc2af9207348da546aaba894d405c1005f01b2f9e58ed8bcce9aff37"
+        },
+        {
+          "id": "juz-17",
+          "path": "./data/tajweed/juz-17.json",
+          "recordCount": 190,
+          "bytes": 45461,
+          "sha256": "85a7a7102a66e96c1087b5521bfadfa5d5f57bc94dabfad3c453613d3fe6aa30"
+        },
+        {
+          "id": "juz-18",
+          "path": "./data/tajweed/juz-18.json",
+          "recordCount": 202,
+          "bytes": 44934,
+          "sha256": "61b1d91cb7c8f60e6efff95dbdb3c3fe6a3209f2684e1b2de974383fcdb8f13d"
+        },
+        {
+          "id": "juz-19",
+          "path": "./data/tajweed/juz-19.json",
+          "recordCount": 339,
+          "bytes": 41869,
+          "sha256": "fe18184524c30105c598d1655097755626f7fcb648643d401b8cfbf41bb47b2d"
+        },
+        {
+          "id": "juz-20",
+          "path": "./data/tajweed/juz-20.json",
+          "recordCount": 171,
+          "bytes": 43419,
+          "sha256": "ce0a3cb19dcf077a79779e8dfac5095fa8bee62aad569e239c1885bf2e17ccf6"
+        },
+        {
+          "id": "juz-21",
+          "path": "./data/tajweed/juz-21.json",
+          "recordCount": 178,
+          "bytes": 44890,
+          "sha256": "b62fe0f5549c13c8cafcfeb87e432b795d6a0c546c8b1ac5a1428dfced724d7c"
+        },
+        {
+          "id": "juz-22",
+          "path": "./data/tajweed/juz-22.json",
+          "recordCount": 169,
+          "bytes": 44854,
+          "sha256": "6c4a29ba5e324912283331e4b6266bb5fa2879ea1b9cfad4d58c8b04a34b6027"
+        },
+        {
+          "id": "juz-23",
+          "path": "./data/tajweed/juz-23.json",
+          "recordCount": 357,
+          "bytes": 48158,
+          "sha256": "98d647dc01015613f8420a05229470ab0d5758ae116861e4a833c342cfd92ed9"
+        },
+        {
+          "id": "juz-24",
+          "path": "./data/tajweed/juz-24.json",
+          "recordCount": 175,
+          "bytes": 43678,
+          "sha256": "3b373974a5c200e240f081daadda75fac9cfca9e3a5ee4cff7b93724cfd8179d"
+        },
+        {
+          "id": "juz-25",
+          "path": "./data/tajweed/juz-25.json",
+          "recordCount": 246,
+          "bytes": 47540,
+          "sha256": "d33ad5e2862be5519fca186169c6ccf541542eab7fd66cdbf57dd98174d21876"
+        },
+        {
+          "id": "juz-26",
+          "path": "./data/tajweed/juz-26.json",
+          "recordCount": 195,
+          "bytes": 43959,
+          "sha256": "a8e10f79f605fccfaa98fc4f83dff106c8578b8f71262f2a3e293607f281c7cd"
+        },
+        {
+          "id": "juz-27",
+          "path": "./data/tajweed/juz-27.json",
+          "recordCount": 399,
+          "bytes": 46140,
+          "sha256": "f9b089a248ac8423a7703d96aaa0bbb3aa2f475f67a1cf4e358cce2fff0f92a9"
+        },
+        {
+          "id": "juz-28",
+          "path": "./data/tajweed/juz-28.json",
+          "recordCount": 137,
+          "bytes": 45328,
+          "sha256": "ba35fcd79d801f1a0a8136f9108ba8e68b4c77e7722ad1bfefcb17d28da3a84e"
+        },
+        {
+          "id": "juz-29",
+          "path": "./data/tajweed/juz-29.json",
+          "recordCount": 431,
+          "bytes": 43182,
+          "sha256": "c92b7a824da09ed983e2f40936feb77bf0fbaa8c25826aa9e520803aeec5aaf8"
+        },
+        {
+          "id": "juz-30",
+          "path": "./data/tajweed/juz-30.json",
+          "recordCount": 564,
+          "bytes": 40637,
+          "sha256": "8947b5681c7d86c2cf13a8041a0aa18620daeb0ddf208fe70432408519cf9447"
+        }
+      ]
+    },
+    {
+      "id": "surah-metadata",
+      "domain": "quran",
+      "titleAr": "بيانات ومقدمات السور الـ ١١٤ وترتيب النزول",
+      "titleEn": "Surah Metadata & Chronological Revelation Order (114 Surahs)",
+      "version": "1.0.0",
+      "epistemicTier": "tier2_historiography",
+      "coverageStatus": "COMPLETE",
+      "actualRecordCount": 114,
+      "targetRecordCount": 114,
+      "unitLabelAr": "سورة",
+      "licenseId": "tanzil-uthmani-v1.1",
+      "licenseClearance": "APPROVED_VERBATIM",
+      "plannedPhase": "Verified (Phase C1)",
+      "storageLocation": "static_json_shard",
+      "shards": [
+        {
+          "id": "all-114",
+          "path": "./data/surah-metadata-v1.json",
+          "recordCount": 114,
+          "bytes": 47716,
+          "sha256": "a4d0623a13dab26897c18fc330c68467f35c93a5def8a3019d1a0b86fada0542"
+        }
+      ]
+    },
+    {
+      "id": "quran-roots",
+      "domain": "quran",
+      "titleAr": "معجم جذور ومفردات القرآن الكريم (الراغب الأصفهاني — ٢٤ جذراً محورياً)",
+      "titleEn": "Quranic Triliteral Roots & Vocabulary Explorer (24 Core Roots)",
+      "version": "1.0.0",
+      "epistemicTier": "tier2_historiography",
+      "coverageStatus": "COMPLETE",
+      "actualRecordCount": 24,
+      "targetRecordCount": 24,
+      "unitLabelAr": "جذر قرآني",
+      "licenseId": "almuslim-original-editorial",
+      "licenseClearance": "APPROVED_ORIGINAL_ALMUSLIM",
+      "plannedPhase": "Verified (Phase C1)",
+      "storageLocation": "static_json_shard",
+      "shards": [
+        {
+          "id": "core-roots",
+          "path": "./data/quran-roots-v1.json",
+          "recordCount": 24,
+          "bytes": 37531,
+          "sha256": "2700b99e660c9e42651ab6c226bb21d351a18f5f079d00f30281ae865c365be9"
+        }
+      ]
+    },
+    {
+      "id": "adhkar-hisn",
+      "domain": "adhkar",
+      "titleAr": "حصن المسلم الكامل بالعربية (١٣٣ باباً مصنّفة — ٣٠٢ ذكر ودعاء بالتخريج الكامل)",
+      "titleEn": "Complete Arabic Hisn Al-Muslim (133 Classified Chapters / 302 Verbatim Supplications — MIT)",
+      "version": "1.0.0",
+      "epistemicTier": "tier1_sunnah",
+      "coverageStatus": "COMPLETE",
+      "actualRecordCount": 302,
+      "targetRecordCount": 302,
+      "unitLabelAr": "ذكر محقق",
+      "licenseId": "asellam-hisn-el-muslim-mit",
+      "licenseClearance": "APPROVED_OPEN_CC",
+      "plannedPhase": "Verified (Phase C1 + Sprint 1)",
+      "storageLocation": "static_json_shard",
+      "shards": [
+        {
+          "id": "full-133-chapters",
+          "path": "./data/hisn-al-muslim-v1.json",
+          "recordCount": 302,
+          "bytes": 204884,
+          "sha256": "d8d26c1cebc22b3828479785171061e341e802f4521b63de9353d8245b7a98fc"
+        }
+      ]
+    },
+    {
+      "id": "academy-tajweed",
+      "domain": "academy",
+      "titleAr": "أكاديمية التجويد التطبيقي الكاملة (٢٤ درساً — مبتدئ ومتوسط ومتقدم مع اختبارات)",
+      "titleEn": "Complete Applied Tajweed Academy (24 Lessons with Quizzes)",
+      "version": "1.0.0",
+      "epistemicTier": "tier2_historiography",
+      "coverageStatus": "COMPLETE",
+      "actualRecordCount": 24,
+      "targetRecordCount": 24,
+      "unitLabelAr": "درس",
+      "licenseId": "almuslim-original-editorial",
+      "licenseClearance": "APPROVED_ORIGINAL_ALMUSLIM",
+      "plannedPhase": "Verified (Phase C1)",
+      "storageLocation": "static_json_shard",
+      "shards": [
+        {
+          "id": "all-24-lessons",
+          "path": "./data/tajweed-academy-v1.json",
+          "recordCount": 24,
+          "bytes": 45509,
+          "sha256": "af968d018523a6ebf4b87ded9af86e0296a35a664bb05a58da1507fe4d1c72d2"
+        }
+      ]
+    },
+    {
+      "id": "hadith-bukhari",
+      "domain": "hadith",
+      "titleAr": "صحيح البخاري الكامل بالعربية (٧٥٨٠ حديثاً في ٩٧ كتاباً معرّباً ومجزّأً)",
+      "titleEn": "Complete Arabic Sahih Al-Bukhari (7,580 Hadiths across 97 Canonical Book Shards)",
+      "version": "1.1.0",
+      "epistemicTier": "tier1_sunnah",
+      "coverageStatus": "COMPLETE",
+      "actualRecordCount": 7580,
+      "targetRecordCount": 7580,
+      "unitLabelAr": "حديث",
+      "licenseId": "classical-pd-arabic-hadith",
+      "licenseClearance": "APPROVED_PUBLIC_DOMAIN",
+      "plannedPhase": "Verified (Phase C2 + Sprint 1)",
+      "storageLocation": "sharded_book_manifest",
+      "shards": [
+        {
+          "id": "manifest",
+          "path": "./data/hadith/bukhari/manifest.json",
+          "recordCount": 7580,
+          "bytes": 29516,
+          "sha256": "ada58f43ba55f40d19b8d06a9f6157f445be929e5a72a5319c962bcf2003f780"
+        },
+        {
+          "id": "search-index",
+          "path": "./data/hadith/bukhari/search-index.json",
+          "recordCount": 7580,
+          "bytes": 9065123,
+          "sha256": "4cd408697440e06bb1836545324ba6391ebf50b0693ea7bbd67bd13afc857557"
+        }
+      ]
+    },
+    {
+      "id": "hadith-muslim",
+      "domain": "hadith",
+      "titleAr": "صحيح مسلم الكامل بالعربية (٧٣٦٠ رواية في المقدمة و٥٦ كتاباً معرّباً ومجزّأً)",
+      "titleEn": "Complete Arabic Sahih Muslim (7,360 Narrations across Muqaddimah & 56 Canonical Books)",
+      "version": "1.1.0",
+      "epistemicTier": "tier1_sunnah",
+      "coverageStatus": "COMPLETE",
+      "actualRecordCount": 7360,
+      "targetRecordCount": 7360,
+      "unitLabelAr": "رواية حديثية",
+      "licenseId": "classical-pd-arabic-hadith",
+      "licenseClearance": "APPROVED_PUBLIC_DOMAIN",
+      "plannedPhase": "Verified (Phase C2 + Sprint 1)",
+      "storageLocation": "sharded_book_manifest",
+      "shards": [
+        {
+          "id": "manifest",
+          "path": "./data/hadith/muslim/manifest.json",
+          "recordCount": 7360,
+          "bytes": 18415,
+          "sha256": "02665ebef0c9846d2026ba1d60d955decf905d544f69956ca19f57b3aa4d5344"
+        },
+        {
+          "id": "search-index",
+          "path": "./data/hadith/muslim/search-index.json",
+          "recordCount": 7360,
+          "bytes": 8252542,
+          "sha256": "b3f1ade259c78a14f5760664bd76ff53b0d7fdde0d92660910d1901a22d2e267"
+        }
+      ]
+    },
+    {
+      "id": "hadith-sunan-and-others",
+      "domain": "hadith",
+      "titleAr": "السنن الأربعة وموطأ مالك والأربعون النووية والقدسية (٢١١٢٤ حديثاً مع أقوال المحققين وبيان الخلاف)",
+      "titleEn": "Four Sunan, Muwatta Malik, Nawawi 40 & Qudsi 40 (21,124 Arabic Hadiths with Verbatim Scholar Grades)",
+      "version": "1.1.0",
+      "epistemicTier": "tier1_sunnah",
+      "coverageStatus": "COMPLETE",
+      "actualRecordCount": 21124,
+      "targetRecordCount": 21124,
+      "unitLabelAr": "حديث",
+      "licenseId": "classical-pd-arabic-hadith",
+      "licenseClearance": "APPROVED_PUBLIC_DOMAIN",
+      "plannedPhase": "Verified (Phase C2 + Sprint 1)",
+      "storageLocation": "sharded_book_manifest",
+      "shards": [
+        {
+          "id": "catalog",
+          "path": "./data/hadith/catalog.json",
+          "recordCount": 36064,
+          "bytes": 5283,
+          "sha256": "fba4efaede3667a658be0a44fcf041929531c1cbabb6077bc119ca7e58ab913d"
+        },
+        {
+          "id": "nawawi-book-01",
+          "path": "./data/hadith/nawawi/book-01.json",
+          "recordCount": 42,
+          "bytes": 45761,
+          "sha256": "76d50da7a58571b74a93b381f58219ecc64681cf281ad86611bb85b2e0bbe131"
+        },
+        {
+          "id": "qudsi-book-01",
+          "path": "./data/hadith/qudsi/book-01.json",
+          "recordCount": 40,
+          "bytes": 51738,
+          "sha256": "162a22f9ca0e5c4836ab6e903a8eccc8992cb40098186a96d4d8b672f398361a"
+        },
+        {
+          "id": "abudawud-manifest",
+          "path": "./data/hadith/abudawud/manifest.json",
+          "recordCount": 5272,
+          "bytes": 13976,
+          "sha256": "4fe70e62afd26d315e3c6bb565a7086bc53516849a8c5ac9b2d4519a49fea006"
+        },
+        {
+          "id": "abudawud-search-index",
+          "path": "./data/hadith/abudawud/search-index.json",
+          "recordCount": 5272,
+          "bytes": 5435887,
+          "sha256": "5f24e7d10fb96b50d202a78c82a2ec1530ca66fc04110b8b13f68115ac21d0c1"
+        },
+        {
+          "id": "tirmidhi-manifest",
+          "path": "./data/hadith/tirmidhi/manifest.json",
+          "recordCount": 3924,
+          "bytes": 15435,
+          "sha256": "1837709e6849be60c5ea41200290735986640d4d857a5e8f6e6e0e6a0b73a9ee"
+        },
+        {
+          "id": "tirmidhi-search-index",
+          "path": "./data/hadith/tirmidhi/search-index.json",
+          "recordCount": 3924,
+          "bytes": 4963624,
+          "sha256": "dca60d790dfa1c1f3b064f8b289ef8b75de2de9ac8f7e52a4fa8bc8dad3c2bdc"
+        },
+        {
+          "id": "nasai-manifest",
+          "path": "./data/hadith/nasai/manifest.json",
+          "recordCount": 5679,
+          "bytes": 16013,
+          "sha256": "ed4cc7121d2060a5254f88e1705d5f0c653b752d52be704095a281dbc0989c37"
+        },
+        {
+          "id": "nasai-search-index",
+          "path": "./data/hadith/nasai/search-index.json",
+          "recordCount": 5679,
+          "bytes": 5531026,
+          "sha256": "c1dd7d52dc1a0489d50a98b8fbd438767566e8800d05d4e193afe5aca8cd5c0d"
+        },
+        {
+          "id": "ibnmajah-manifest",
+          "path": "./data/hadith/ibnmajah/manifest.json",
+          "recordCount": 4338,
+          "bytes": 11997,
+          "sha256": "9cb2f616835adafabb0969bf2524dff63297ee2b173bb9c192f7ff357330ce90"
+        },
+        {
+          "id": "ibnmajah-search-index",
+          "path": "./data/hadith/ibnmajah/search-index.json",
+          "recordCount": 4338,
+          "bytes": 4173056,
+          "sha256": "4b650346de30b827f257a224225298ec5a5a7a9addb3490a12f4913c8902fb5d"
+        },
+        {
+          "id": "malik-manifest",
+          "path": "./data/hadith/malik/manifest.json",
+          "recordCount": 1829,
+          "bytes": 17698,
+          "sha256": "22ec678109ed4d93abc5480dd29c415c7a28eb141c2b532d5eda51e6c5231f5a"
+        },
+        {
+          "id": "malik-search-index",
+          "path": "./data/hadith/malik/search-index.json",
+          "recordCount": 1829,
+          "bytes": 1772982,
+          "sha256": "816ca3de8b5cb124dbb89930725af5f5e86187fc8435b0edc7899168cb44f15b"
+        },
+        {
+          "id": "nawawi-manifest",
+          "path": "./data/hadith/nawawi/manifest.json",
+          "recordCount": 42,
+          "bytes": 1259,
+          "sha256": "338c4c7b1aa43e424142e597b1bfeee7daaeddd3822e6640ff69de17464d81a5"
+        },
+        {
+          "id": "nawawi-search-index",
+          "path": "./data/hadith/nawawi/search-index.json",
+          "recordCount": 42,
+          "bytes": 49153,
+          "sha256": "3f5c9cabb549063c10e3339bf8c59625ac8a6eb417b68f7985445b02c3dbd658"
+        },
+        {
+          "id": "qudsi-manifest",
+          "path": "./data/hadith/qudsi/manifest.json",
+          "recordCount": 40,
+          "bytes": 1176,
+          "sha256": "820b54621a066dfb98746a873b64f01fa6b73ca9972b4ceb1b59170cd81869d8"
+        },
+        {
+          "id": "qudsi-search-index",
+          "path": "./data/hadith/qudsi/search-index.json",
+          "recordCount": 40,
+          "bytes": 51649,
+          "sha256": "bce121a1945419469961ea46e8da8c4f88c6ce020f13ef437fa6b80604fe4e09"
+        }
+      ]
+    },
+    {
+      "id": "hadith-hadeethenc-bilingual",
+      "domain": "hadith",
+      "titleAr": "موسوعة الأحاديث المشروحة والمترجمة (HadeethEnc.com — ٦٠ حديثاً بالشرح والترجمة الإنجليزية)",
+      "titleEn": "HadeethEnc Bilingual Authentic Hadith Pack (60 Hadiths — Arabic Sharh & Verbatim EN)",
+      "version": "1.0.0",
+      "epistemicTier": "tier1_sunnah",
+      "coverageStatus": "COMPLETE",
+      "actualRecordCount": 60,
+      "targetRecordCount": 60,
+      "unitLabelAr": "حديث مشروح ومترجم",
+      "licenseId": "hadeethenc-verbatim-terms",
+      "licenseClearance": "APPROVED_VERBATIM",
+      "plannedPhase": "Verified (Phase C2)",
+      "storageLocation": "static_json_shard",
+      "shards": [
+        {
+          "id": "bilingual-pack",
+          "path": "./data/hadith/hadeethenc-bilingual-v1.json",
+          "recordCount": 60,
+          "bytes": 244167,
+          "sha256": "61d5af654fcbe1d3b84d825212eba744bfaea76acc7e21844ac66c3ca808d195"
+        }
+      ]
+    },
+    {
+      "id": "prophets-stories",
+      "domain": "prophets",
+      "titleAr": "قصص جميع الأنبياء الـ ٢٥ المذكورين في القرآن الكريم",
+      "titleEn": "Stories of All 25 Quranic Prophets (Verified Tier 1/2 Separation)",
+      "version": "1.0.0",
+      "epistemicTier": "tier2_historiography",
+      "coverageStatus": "COMPLETE",
+      "actualRecordCount": 25,
+      "targetRecordCount": 25,
+      "unitLabelAr": "قصة نبي",
+      "licenseId": "almuslim-original-editorial",
+      "licenseClearance": "APPROVED_ORIGINAL_ALMUSLIM",
+      "plannedPhase": "Verified (Phase C2)",
+      "storageLocation": "static_json_shard",
+      "shards": [
+        {
+          "id": "all-25",
+          "path": "./data/knowledge/prophets-25-v1.json",
+          "recordCount": 25,
+          "bytes": 41095,
+          "sha256": "16ef6906558e4a2c2bbdc011e0c728d9dce8b8183e814b8c7b954791cf78042a"
+        }
+      ]
+    },
+    {
+      "id": "sahaba-biographies",
+      "domain": "sahaba",
+      "titleAr": "السيرة النبوية (١٢ مرحلة) + ٣٠ سيرة للصحابة والصحابيات + ١٨ للتاريخ والعلماء",
+      "titleEn": "Seerah (12 Stages), 30 Sahaba & Female Companions & 18 History/Scholars Dossiers",
+      "version": "1.0.0",
+      "epistemicTier": "tier2_historiography",
+      "coverageStatus": "COMPLETE",
+      "actualRecordCount": 60,
+      "targetRecordCount": 60,
+      "unitLabelAr": "سيرة ومقال تاريخي",
+      "licenseId": "almuslim-original-editorial",
+      "licenseClearance": "APPROVED_ORIGINAL_ALMUSLIM",
+      "plannedPhase": "Verified (Phase C2)",
+      "storageLocation": "static_json_shard",
+      "shards": [
+        {
+          "id": "seerah-sahaba-heritage",
+          "path": "./data/knowledge/seerah-and-sahaba-v1.json",
+          "recordCount": 60,
+          "bytes": 79177,
+          "sha256": "c61355bcb7715d965c18f5673c221a855d40f8799d70c125f8684685a6232833"
+        }
+      ]
+    },
+    {
+      "id": "academy-courses",
+      "domain": "academy",
+      "titleAr": "الأكاديمية الإسلامية الشاملة (١٨ مساقاً علمياً • ٥٤ درساً • ٥٤ سؤال اختبار وشهادات إتمام)",
+      "titleEn": "Complete Islamic Knowledge Academy (18 Domains, 54 Lessons, Quizzes & Certificates)",
+      "version": "1.0.0",
+      "epistemicTier": "tier2_historiography",
+      "coverageStatus": "COMPLETE",
+      "actualRecordCount": 18,
+      "targetRecordCount": 18,
+      "unitLabelAr": "مساق علمي",
+      "licenseId": "almuslim-original-editorial",
+      "licenseClearance": "APPROVED_ORIGINAL_ALMUSLIM",
+      "plannedPhase": "Verified (Phase C2)",
+      "storageLocation": "static_json_shard",
+      "shards": [
+        {
+          "id": "all-18-courses",
+          "path": "./data/knowledge/academy-courses-v1.json",
+          "recordCount": 18,
+          "bytes": 89842,
+          "sha256": "bce590c8c3d068c18cb62cae804cfb35661c633fb9e12e6b6fc441c02fa83fd6"
+        }
+      ]
+    },
+    {
+      "id": "kids-stories",
+      "domain": "kids",
+      "titleAr": "أكاديمية الأطفال الآمنة (١٥ قصة مصوّرة غير تجسيمية + ١٢ سورة قصيرة + ١٠ أذكار + ٢٨ حرفاً)",
+      "titleEn": "Complete Safe Children's Academy (15 Stories, 12 Short Surahs, 28 Letters, Parent Dashboard)",
+      "version": "1.0.0",
+      "epistemicTier": "tier3_educational",
+      "coverageStatus": "COMPLETE",
+      "actualRecordCount": 15,
+      "targetRecordCount": 15,
+      "unitLabelAr": "قصة مصوّرة",
+      "licenseId": "almuslim-original-editorial",
+      "licenseClearance": "APPROVED_ORIGINAL_ALMUSLIM",
+      "plannedPhase": "Verified (Phase C4)",
+      "storageLocation": "static_json_shard",
+      "shards": [
+        {
+          "id": "kids-academy",
+          "path": "./data/kids/kids-academy-v1.json",
+          "recordCount": 15,
+          "bytes": 33816,
+          "sha256": "9d6f66b3585c8ee1d88165d7ef8298f0749ee3bed71fa14475f84d85a56f32ee"
+        }
+      ]
+    },
+    {
+      "id": "kids-noor-al-bayan",
+      "domain": "kids",
+      "titleAr": "منهج نور البيان الكامل للحروف العربية (٢٨ من ٢٨ حرفاً مع الحركات والكتابة والنطق)",
+      "titleEn": "Complete Noor Al-Bayan Arabic Alphabet (28 of 28 Letters)",
+      "version": "1.0.0",
+      "epistemicTier": "tier3_educational",
+      "coverageStatus": "COMPLETE",
+      "actualRecordCount": 28,
+      "targetRecordCount": 28,
+      "unitLabelAr": "حرف عربي",
+      "licenseId": "almuslim-original-editorial",
+      "licenseClearance": "APPROVED_ORIGINAL_ALMUSLIM",
+      "plannedPhase": "Verified (Phase C4)",
+      "storageLocation": "static_json_shard",
+      "shards": [
+        {
+          "id": "kids-academy",
+          "path": "./data/kids/kids-academy-v1.json",
+          "recordCount": 28,
+          "bytes": 33816,
+          "sha256": "9d6f66b3585c8ee1d88165d7ef8298f0749ee3bed71fa14475f84d85a56f32ee"
+        }
+      ]
+    }
+  ]
+}

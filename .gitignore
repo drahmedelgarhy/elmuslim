@@ -1,30 +1,22 @@
-# Dependencies
+# Dependencies & Build Outputs
 node_modules/
-.pnp
-.pnp.js
-
-# Builds
 dist/
-build/
-.next/
-out/
-.nuxt/
-.output/
-
-# Environment
-.env
-.env.local
-.env.*.local
-
-# OS & Editors
+android/.gradle/
+android/build/
+android/app/build/
+android/capacitor-cordova-android-plugins/build/
+android/local.properties
+*.iml
+.idea/
 .DS_Store
 Thumbs.db
-.vscode/
-.idea/
-*.log
 
-# Firebase & Local Agent Skills Cache
-.firebase/
-firebase-debug.log*
-firestore-debug.log*
-.agents/
+# Signing Secrets & Keystores (NEVER COMMIT)
+*.jks
+*.keystore
+*.p12
+*.pfx
+keystore.properties
+signing.properties
+.env
+.env.*

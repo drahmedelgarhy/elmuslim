@@ -1,0 +1,38 @@
+# ELMUSLIM | المسلم (https://elmuslim.app) — Search & AI Answer-Engine Crawler Policy
+# CSS, JS, Fonts & Verified Public Pages are explicitly allowed for full rendering.
+
+User-agent: Googlebot
+Allow: /
+Disallow: /*?mobilePreview=*
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+Disallow: /*?mobilePreview=*
+
+User-agent: Applebot
+Allow: /
+Disallow: /*?mobilePreview=*
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /*?mobilePreview=*
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /*?mobilePreview=*
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /*?mobilePreview=*
+
+User-agent: *
+Allow: /
+Disallow: /*?mobilePreview=*
+
+Sitemap: https://elmuslim.app/sitemap.xml

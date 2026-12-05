@@ -1,0 +1,388 @@
+{
+  "generatedAt": "2026-12-02T17:54:47.730Z",
+  "verificationStatus": "PASS",
+  "unresolvedDiscrepancies": 0,
+  "upstreamChecksums": {
+    "tanzil-uthmani-full.xml": "c5052534d63d3856ce25413ff464d0b609f90169a202a1615aa8707efec81244",
+    "tanzil-metadata.xml": "8867c1d88191472adec9db694b3cd9f135b1a2ef580574d32cf888dcb22c5c7a",
+    "kfgqpc-uthmani-hafs.json": "ade08a81120be7082a833a2fe1a3c84ebbd8c95606cba98d8e4be0cfadaeaa4c",
+    "qurancom-chapters.json": "4482fde3c716d4f288ffa0088e9b723bcb178e0f1f6058fd3b9ee876e377c276",
+    "alqurancloud-muyassar.json": "e409898887a10a92de554b364c12c56a59b9030f2b07df94578040af234b7153"
+  },
+  "outputChecksums": {
+    "public/data/quran-uthmani-v1.json": "ddf82fe223bb255794c54ba3b8bc2020a7a16fd2d1eb9408cd8ae520594ff522",
+    "public/data/tafsir-muyassar-v1.json": "4a94964fd4de68f217c62df501b5dd4296e3f052506f62e1999be26b0054e4fd",
+    "public/data/quran-en-sahih-v1.json": "0754c778687a4b84193e6fd88b282dce18cfd4e8c95f3f1e486295855a2997bd",
+    "public/audio/adhan-standard.mp3": "0faa59e2028bbb2f60a670b53ec89ffcf628f3c195b43fb41d9bdbc99000c1b3",
+    "versesConcatSha256": "a1ee7e9b2e813f4b46502c09c1732abd7a4b8022f116332db25fc77f2cde3b32",
+    "tafsirConcatSha256": "3649e9eb250427fc0aa06bb43e4b02642799fb182e9cf48a1f8966d3df7036d8"
+  },
+  "counts": {
+    "surahs": 114,
+    "verses": 6236,
+    "pages": 604,
+    "juzs": 30,
+    "hizbs": 60,
+    "rubs": 240,
+    "inlineRubMarkers": 199,
+    "sajdas": 15,
+    "distinctCodepoints": 70
+  },
+  "resolvedCrossReferenceNotes": [
+    "15:49 Rub al-Hizb #106: Both Tanzil Uthmani v1.1 text and KFGQPC qpc_uthmani_hafs place ۞ (U+06DE) at 15:49 (legacy 2008 tanzil-metadata.xml listed 15:50). Verified as 15:49.",
+    "2:72 فَٱدَّٰرَْٰٔتُمْ: Tanzil encodes seatless Hamza as U+0654 (Combining Hamza Above) while KFGQPC qpc_uthmani_hafs encodes U+0621 (Standalone Hamza). Both represent identical Hafs Uthmani Rasm and pronunciation.",
+    "Systematic KFGQPC vs Tanzil Unicode conventions verified across all 6,236 verses: Sukun (U+06E1 vs U+0652), open tanween (U+08F0..U+08F2 vs standard tanween), decomposed Yeh/Waw + U+0655 vs precomposed U+0626/U+0624, and Madd Badal carrier (ـَٔا vs أٓ)."
+  ],
+  "codepointInventory": [
+    {
+      "codepoint": "U+0020",
+      "char": " ",
+      "count": 76111
+    },
+    {
+      "codepoint": "U+0621",
+      "char": "ء",
+      "count": 2782
+    },
+    {
+      "codepoint": "U+0623",
+      "char": "أ",
+      "count": 8900
+    },
+    {
+      "codepoint": "U+0624",
+      "char": "ؤ",
+      "count": 706
+    },
+    {
+      "codepoint": "U+0625",
+      "char": "إ",
+      "count": 5088
+    },
+    {
+      "codepoint": "U+0626",
+      "char": "ئ",
+      "count": 921
+    },
+    {
+      "codepoint": "U+0627",
+      "char": "ا",
+      "count": 25184
+    },
+    {
+      "codepoint": "U+0628",
+      "char": "ب",
+      "count": 11603
+    },
+    {
+      "codepoint": "U+0629",
+      "char": "ة",
+      "count": 2344
+    },
+    {
+      "codepoint": "U+062A",
+      "char": "ت",
+      "count": 10520
+    },
+    {
+      "codepoint": "U+062B",
+      "char": "ث",
+      "count": 1414
+    },
+    {
+      "codepoint": "U+062C",
+      "char": "ج",
+      "count": 3317
+    },
+    {
+      "codepoint": "U+062D",
+      "char": "ح",
+      "count": 4364
+    },
+    {
+      "codepoint": "U+062E",
+      "char": "خ",
+      "count": 2497
+    },
+    {
+      "codepoint": "U+062F",
+      "char": "د",
+      "count": 5991
+    },
+    {
+      "codepoint": "U+0630",
+      "char": "ذ",
+      "count": 4932
+    },
+    {
+      "codepoint": "U+0631",
+      "char": "ر",
+      "count": 12627
+    },
+    {
+      "codepoint": "U+0632",
+      "char": "ز",
+      "count": 1599
+    },
+    {
+      "codepoint": "U+0633",
+      "char": "س",
+      "count": 6122
+    },
+    {
+      "codepoint": "U+0634",
+      "char": "ش",
+      "count": 2124
+    },
+    {
+      "codepoint": "U+0635",
+      "char": "ص",
+      "count": 2074
+    },
+    {
+      "codepoint": "U+0636",
+      "char": "ض",
+      "count": 1686
+    },
+    {
+      "codepoint": "U+0637",
+      "char": "ط",
+      "count": 1273
+    },
+    {
+      "codepoint": "U+0638",
+      "char": "ظ",
+      "count": 853
+    },
+    {
+      "codepoint": "U+0639",
+      "char": "ع",
+      "count": 9405
+    },
+    {
+      "codepoint": "U+063A",
+      "char": "غ",
+      "count": 1221
+    },
+    {
+      "codepoint": "U+0640",
+      "char": "ـ",
+      "count": 6848
+    },
+    {
+      "codepoint": "U+0641",
+      "char": "ف",
+      "count": 8747
+    },
+    {
+      "codepoint": "U+0642",
+      "char": "ق",
+      "count": 7034
+    },
+    {
+      "codepoint": "U+0643",
+      "char": "ك",
+      "count": 10497
+    },
+    {
+      "codepoint": "U+0644",
+      "char": "ل",
+      "count": 38550
+    },
+    {
+      "codepoint": "U+0645",
+      "char": "م",
+      "count": 27071
+    },
+    {
+      "codepoint": "U+0646",
+      "char": "ن",
+      "count": 27380
+    },
+    {
+      "codepoint": "U+0647",
+      "char": "ه",
+      "count": 14962
+    },
+    {
+      "codepoint": "U+0648",
+      "char": "و",
+      "count": 24970
+    },
+    {
+      "codepoint": "U+0649",
+      "char": "ى",
+      "count": 6603
+    },
+    {
+      "codepoint": "U+064A",
+      "char": "ي",
+      "count": 18334
+    },
+    {
+      "codepoint": "U+064B",
+      "char": "ً",
+      "count": 3741
+    },
+    {
+      "codepoint": "U+064C",
+      "char": "ٌ",
+      "count": 2519
+    },
+    {
+      "codepoint": "U+064D",
+      "char": "ٍ",
+      "count": 2633
+    },
+    {
+      "codepoint": "U+064E",
+      "char": "َ",
+      "count": 123396
+    },
+    {
+      "codepoint": "U+064F",
+      "char": "ُ",
+      "count": 37320
+    },
+    {
+      "codepoint": "U+0650",
+      "char": "ِ",
+      "count": 46642
+    },
+    {
+      "codepoint": "U+0651",
+      "char": "ّ",
+      "count": 23016
+    },
+    {
+      "codepoint": "U+0652",
+      "char": "ْ",
+      "count": 37372
+    },
+    {
+      "codepoint": "U+0653",
+      "char": "ٓ",
+      "count": 5376
+    },
+    {
+      "codepoint": "U+0654",
+      "char": "ٔ",
+      "count": 773
+    },
+    {
+      "codepoint": "U+0670",
+      "char": "ٰ",
+      "count": 9838
+    },
+    {
+      "codepoint": "U+0671",
+      "char": "ٱ",
+      "count": 13819
+    },
+    {
+      "codepoint": "U+06D6",
+      "char": "ۖ",
+      "count": 1682
+    },
+    {
+      "codepoint": "U+06D7",
+      "char": "ۗ",
+      "count": 603
+    },
+    {
+      "codepoint": "U+06D8",
+      "char": "ۘ",
+      "count": 22
+    },
+    {
+      "codepoint": "U+06D9",
+      "char": "ۙ",
+      "count": 68
+    },
+    {
+      "codepoint": "U+06DA",
+      "char": "ۚ",
+      "count": 1972
+    },
+    {
+      "codepoint": "U+06DB",
+      "char": "ۛ",
+      "count": 12
+    },
+    {
+      "codepoint": "U+06DC",
+      "char": "ۜ",
+      "count": 7
+    },
+    {
+      "codepoint": "U+06DE",
+      "char": "۞",
+      "count": 199
+    },
+    {
+      "codepoint": "U+06DF",
+      "char": "۟",
+      "count": 3988
+    },
+    {
+      "codepoint": "U+06E0",
+      "char": "۠",
+      "count": 66
+    },
+    {
+      "codepoint": "U+06E2",
+      "char": "ۢ",
+      "count": 510
+    },
+    {
+      "codepoint": "U+06E3",
+      "char": "ۣ",
+      "count": 1
+    },
+    {
+      "codepoint": "U+06E5",
+      "char": "ۥ",
+      "count": 1257
+    },
+    {
+      "codepoint": "U+06E6",
+      "char": "ۦ",
+      "count": 957
+    },
+    {
+      "codepoint": "U+06E7",
+      "char": "ۧ",
+      "count": 38
+    },
+    {
+      "codepoint": "U+06E8",
+      "char": "ۨ",
+      "count": 1
+    },
+    {
+      "codepoint": "U+06E9",
+      "char": "۩",
+      "count": 15
+    },
+    {
+      "codepoint": "U+06EA",
+      "char": "۪",
+      "count": 1
+    },
+    {
+      "codepoint": "U+06EB",
+      "char": "۫",
+      "count": 1
+    },
+    {
+      "codepoint": "U+06EC",
+      "char": "۬",
+      "count": 1
+    },
+    {
+      "codepoint": "U+06ED",
+      "char": "ۭ",
+      "count": 99
+    }
+  ]
+}

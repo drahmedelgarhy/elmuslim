@@ -1,0 +1,84 @@
+{
+  "id": "/",
+  "name": "المسلم | ELMUSLIM — القرآن الكريم ومواقيت الصلاة والأذكار",
+  "short_name": "المسلم",
+  "description": "مصحف المدينة الكامل (604 صفحات) بالرسم العثماني مع التفسير الميسّر، مواقيت الصلاة بـ 6 هيئات فلكية، بوصلة القبلة، وحصن المسلم دون إعلانات.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#F6F3EC",
+  "theme_color": "#0B5E47",
+  "categories": [
+    "books",
+    "education",
+    "lifestyle",
+    "reference"
+  ],
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "المصحف العثماني الكامل",
+      "short_name": "المصحف",
+      "url": "/?view=quran",
+      "icons": [
+        {
+          "src": "/icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "مواقيت الصلاة والقبلة",
+      "short_name": "القبلة والصلاة",
+      "url": "/?view=qibla",
+      "icons": [
+        {
+          "src": "/icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "أذكار الصباح والمساء",
+      "short_name": "الأذكار",
+      "url": "/?view=adhkar&cat=morning",
+      "icons": [
+        {
+          "src": "/icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ]
+}

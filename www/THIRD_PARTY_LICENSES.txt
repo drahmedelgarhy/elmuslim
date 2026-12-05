@@ -1,0 +1,93 @@
+================================================================================
+ALMUSLIM (https://elmuslim.app) — THIRD-PARTY CONTENT & SOFTWARE LICENSE NOTICES
+Generated: 2026-12-04 | Registry Schema: 1.0.0
+================================================================================
+
+1. NOBLE QURAN UTHMANI TEXT (public/data/quran-uthmani-v1.json)
+   Source: Tanzil Project — Uthmani Quran Text v1.1 (https://tanzil.net)
+   Cross-Verification: King Fahd Glorious Quran Printing Complex (KFGQPC) Hafs Uthmani
+   License: Creative Commons Attribution 3.0 (CC BY 3.0) — Verbatim Copy Only
+   Copyright (C) 2007-2026 Tanzil Project. No modification of Quranic text permitted.
+
+2. HISN AL-MUSLIM COMPLETE ARABIC EDITION (public/data/hisn-al-muslim-v1.json)
+   Author: Shaykh Sa'id ibn 'Ali ibn Wahf al-Qahtani (Arabic primary supplications)
+   Structured JSON Source: https://github.com/asellam/HisnElMuslim
+   Verified Upstream Commit: 872764ca013116c905f7fc9c3dc972c27cd37d4a (branch: main)
+   License: MIT License
+
+MIT License
+
+Copyright (c) 2021 Abdellah SELLAM
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+3. QURAN TAJWEED RULE ANNOTATIONS (public/data/tajweed/*.json)
+   Source: Collin Fair — quran-tajweed (https://github.com/cpfair/quran-tajweed)
+   License: Creative Commons Attribution 4.0 International (CC BY 4.0)
+   URI: https://creativecommons.org/licenses/by/4.0/
+
+4. ENGLISH QURAN TRANSLATION — ROWWAD TRANSLATION CENTER (public/data/quran-en-rowwad-v1.json)
+   Source: QuranEnc.com (https://quranenc.com/en/browse/english_rwwad), Edition v1.0.21
+   Terms: QuranEnc Verbatim Redistribution Terms (free, ad-free, unmodified with attribution).
+
+5. AT-TAFSIR AL-MUYASSAR (public/data/tafsir-muyassar-v1.json)
+   Source: King Fahd Glorious Quran Printing Complex, Madinah (https://qurancomplex.gov.sa)
+   Terms: Institutional non-commercial verbatim dissemination with attribution.
+
+6. CLASSICAL ARABIC TAFSIR (public/data/tafsir-ibnkathir/*, public/data/tafsir-jalalayn/*)
+   Texts: Tafsir Ibn Kathir (d. 774 AH) & Tafsir Al-Jalalayn (d. 864/911 AH) — Public Domain
+   Packaging Tooling: spa5k/tafsir_api (https://github.com/spa5k/tafsir_api) — MIT License.
+
+7. CLASSICAL ARABIC HADITH COLLECTIONS (public/data/hadith/{bukhari..qudsi}/*)
+   Texts: Classical Arabic Hadith canons (Public Domain)
+   Structured JSON & Scholar Grades: fawazahmed0/hadith-api (https://github.com/fawazahmed0/hadith-api)
+   License: The Unlicense (Public Domain dedication). Zero Darussalam English scrapes imported.
+
+8. HADEETHENC BILINGUAL PACK (public/data/hadith/hadeethenc-bilingual-v1.json)
+   Source: Encyclopedia of Translated Prophetic Hadiths (https://hadeethenc.com)
+   Terms: HadeethEnc Explicit Verbatim Redistribution Terms (ad-free, unmodified with attribution).
+
+9. HUMAN VOCAL ADHAN AUDIO (public/audio/adhan-standard.mp3)
+   Author: Aaqib Azeez via Wikimedia Commons (https://commons.wikimedia.org)
+   License: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0).
+
+10. RESTRICTED / PENDING-CLEARANCE DATASETS (NOT CLEARED FOR COMMERCIAL REDISTRIBUTION)
+   - Saheeh International (public/data/quran-en-sahih-v1.json): Status PENDING_LICENSE_VERIFICATION
+     (allowBulkImport=false; excluded from production dist/ bundle and Offline Pack Downloads;
+     requires written clearance from Abul-Qasim Publishing House / Al-Muntada Al-Islami or
+     full migration to Rowwad EN before store release).
+   - EveryAyah.com Recitations: Status STREAMING_ONLY_PENDING_OFFLINE_RIGHTS
+     (allowBulkImport=false; remote HTTPS streaming only; zero bulk MP3 mirroring).
+
+11. TYPOGRAPHY & FONTS (Google Fonts CDN)
+   - Amiri & Amiri Quran (Dr. Khaled Hosny): SIL Open Font License 1.1 (OFL-1.1)
+   - Tajawal (Boutros International): SIL Open Font License 1.1 (OFL-1.1)
+   - Plus Jakarta Sans (Tokotype): SIL Open Font License 1.1 (OFL-1.1)
+
+12. ASTRONOMICAL PRAYER TIMES LIBRARY
+   - adhan (v4.4.6, Batoul Apps): MIT License (bundled build-time astronomy calculation library).
+
+13. CLOUD SYNC & AUTHENTICATION SDK
+   - firebase JS SDK (v12.19.0, Google LLC): Apache License 2.0 (Apache-2.0) — lazy-loaded only
+     when an authenticated Firebase session is configured and initiated by the user.
+
+14. FIRST-PARTY VECTOR ARTWORK & EDUCATIONAL GRAPHICS
+   - Custom App Icons (public/icons/*.svg) & Educational UI Illustrations: Original ALMUSLIM
+     first-party assets (Copyright (c) ALMUSLIM / elmuslim.app).
+

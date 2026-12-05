@@ -1,0 +1,83 @@
+# ELMUSLIM | المسلم (https://elmuslim.app)
+
+> ELMUSLIM (المسلم) is a free, ad-free bilingual (Arabic RTL & English LTR) Islamic reference and worship platform for Web (PWA) and Android, providing the verbatim 604-page Uthmani Madinah Mushaf, 3 classical/contemporary Arabic Tafsirs, licensed Rowwad English translation, 133-chapter Hisn Al-Muslim, 36,064 classical Arabic Hadiths across 9 collections, bilingual HadeethEnc explanations, 24 Tajweed lessons, an 18-course Islamic Academy, 25 Prophets & 12-stage Seerah biographies, astronomical Prayer Times across 6 authorities, and geodesic Qibla direction.
+
+## Entity & Publisher Summary
+- **Official Name**: ELMUSLIM | المسلم
+- **Canonical Website**: https://elmuslim.app/
+- **Supported Languages**: Arabic (`ar`, primary RTL) and English (`en`, LTR)
+- **Platforms**: Web (Offline-First PWA) and Android Production Application
+- **Monetization / Ads**: 100% Free, Zero Advertisements, Zero Data Selling
+- **Official Support & Verification Contact**: mailto:Ahmed.elgarhy10@gmail.com
+- **Extended Technical & Corpus Reference**: https://elmuslim.app/llms-full.txt
+
+## Primary Canonical Sections (Arabic)
+- [الرئيسية والتطبيق التفاعلي](https://elmuslim.app/): المصحف الكامل (604 صفحات)، مواقيت الصلاة الحية، البحث الشامل (Ctrl+K)، الأذكار، الحديث، الأكاديمية، وركن الأطفال.
+- [القرآن الكريم وفهرس الـ 114 سورة](https://elmuslim.app/quran/): الرسم العثماني المحقق مع 3 تفاسير والتجويد والحفظ بالتكرار المتباعد (SM-2).
+- [مواقيت الصلاة والقبلة والزكاة](https://elmuslim.app/prayer-times/): 6 هيئات فلكية رسمية، المذاهب الأربعة للعصر، واتجاه القبلة الدقيق.
+- [حصن المسلم الكامل والأذكار اليومية](https://elmuslim.app/adhkar/): 133 باباً و302 ذكر ودعاء بالتخريج مع المسبحة.
+- [المكتبة الحديثية الموثقة](https://elmuslim.app/hadith/): 9 دواوين حديثية (36,064 حديثاً) + شروح HadeethEnc.
+- [أكاديمية التجويد التطبيقي](https://elmuslim.app/tajweed/): 24 درساً وفق تحفة الأطفال والمقدمة الجزرية.
+- [السيرة النبوية وقصص الأنبياء والصحابة](https://elmuslim.app/seerah/): 25 نبياً، 12 مرحلة سيرة، و30 صحابياً وصحابية.
+- [الأكاديمية الإسلامية الشاملة](https://elmuslim.app/academy/): 18 مساقاً تعليمياً و54 درساً واختباراً.
+- [تعليم الوضوء والصلاة خطوة بخطوة](https://elmuslim.app/learn-prayer/): دليل تعليمي موثق بالأدلة من الكتاب والسنة.
+- [عن المنصة](https://elmuslim.app/about/): رسالة المنصة ونظام العمل دون إنترنت.
+
+## Primary Canonical Sections (English)
+- [ELMUSLIM English Overview](https://elmuslim.app/en/): Bilingual feature overview and interactive app gateway.
+- [Read Quran Online & 3 Tafsirs](https://elmuslim.app/en/quran/): 604-page Uthmani Mushaf, Rowwad English translation, Tajweed & Hifz.
+- [Islamic Prayer Times & Qibla](https://elmuslim.app/en/prayer-times/): Astronomical parameters across MWL, Umm al-Qura, ISNA, Egyptian, Karachi & Diyanet.
+- [Daily Adhkar & Hisn Al-Muslim](https://elmuslim.app/en/adhkar/): Complete 133-chapter Fortress of the Muslim.
+- [Classical Hadith Library](https://elmuslim.app/en/hadith/): 9 Hadith collections (36,064 Hadiths) & HadeethEnc explanations.
+- [Prophetic Seerah & 25 Prophets](https://elmuslim.app/en/seerah/): Chronological Makkah/Madinah Seerah & Companions.
+
+## Verified Primary Sources & Epistemic Guardrails
+- **Quran Uthmani Script**: Tanzil Project v1.1 (https://tanzil.net — CC BY 3.0, verbatim 6,236/6,236 verses).
+- **Arabic Tafsirs**: At-Tafsir Al-Muyassar (KFGQPC), Tafsir Ibn Kathir, and Tafsir Al-Jalalayn.
+- **English Quran Translation**: Rowwad Translation Center via QuranEnc.com v1.0.21 (6,236/6,236 verses).
+- **Tajweed Rules**: cpfair/quran-tajweed (CC BY 4.0 — 6,205/6,236 verses verified; 31 orthography-variant verses transparently uncolored).
+- **Hisn Al-Muslim**: Dr. Sa'id Al-Qahtani compilation via asellam/HisnElMuslim (MIT — 133 chapters / 302 entries).
+- **Hadith Collections**: 36,064 Arabic Hadiths across Bukhari, Muslim, Abu Dawud, Tirmidhi, Nasa'i, Ibn Majah, Malik, Nawawi 40, Qudsi 40 + 60 bilingual HadeethEnc entries; scholar grades shown verbatim without automated inference.
+- **Non-Fatwa Policy**: ELMUSLIM is an educational and scriptural reference platform, not an official Fatwa body. Zero religious scripture is AI-generated.
+
+## Editorial, Legal, Privacy, Account Deletion & Contact
+- [Editorial & Source Verification Policy (AR)](https://elmuslim.app/editorial-policy/) | [English](https://elmuslim.app/en/editorial-policy/)
+- [Privacy Policy (AR)](https://elmuslim.app/privacy-policy/) | [English](https://elmuslim.app/en/privacy-policy/)
+- [Terms of Use (AR)](https://elmuslim.app/terms/) | [English](https://elmuslim.app/en/terms/)
+- [Instant Self-Service Account Deletion (AR)](https://elmuslim.app/delete-account/) | [English](https://elmuslim.app/en/delete-account/)
+- [Contact & Error Reporting (AR)](https://elmuslim.app/contact/) | [English](https://elmuslim.app/en/contact/) — Email: Ahmed.elgarhy10@gmail.com
+
+---
+
+## Technical Reference & Verification Architecture (llms-full.txt)
+
+### 1. Astronomical Prayer Calculation Parameters
+| Authority ID | Name | Fajr Angle | Isha Parameter |
+| :--- | :--- | :--- | :--- |
+| `egypt` | Egyptian General Authority of Survey | 19.5° | 17.5° |
+| `makkah` | Umm al-Qura University, Makkah | 18.5° | 90 min (120 min Ramadan) |
+| `mwl` | Muslim World League | 18.0° | 17.0° |
+| `isna` | Islamic Society of North America | 15.0° | 15.0° |
+| `karachi` | University of Islamic Sciences, Karachi | 18.0° | 18.0° |
+| `turkey` | Presidency of Religious Affairs (Diyanet) | 18.0° | 17.0° |
+
+- **Asr Shadow Ratios**: Standard (Shafi'i / Maliki / Hanbali) = shadow length `1 × object + noon shadow`; Hanafi = `2 × object + noon shadow`.
+- **Qibla Geodesy**: Spherical great-circle initial bearing toward Kaaba coordinates `21.4225° N, 39.8262° E`.
+
+### 2. Hadith Collection Breakdown (36,064 Total Entries)
+- **Sahih al-Bukhari**: 7,580 Hadiths across 97 books
+- **Sahih Muslim**: 7,360 Hadiths across Introduction + 56 books
+- **Sunan an-Nasa'i**: 5,679 Hadiths
+- **Sunan Abi Dawud**: 5,272 Hadiths
+- **Sunan Ibn Majah**: 4,338 Hadiths
+- **Jami' at-Tirmidhi**: 3,924 Hadiths
+- **Muwatta Imam Malik**: 1,829 Hadiths
+- **An-Nawawi's Forty Hadith**: 42 Hadiths
+- **Forty Hadith Qudsi**: 40 Hadiths
+- **HadeethEnc Bilingual Pack**: 60 curated Hadiths with Arabic commentary & English translation
+
+### 3. Data Privacy & Account Rights Architecture
+- **Guest-First Operation**: 100% of religious reading, search, prayer times, and memorization features work without authentication.
+- **Optional Cloud Sync**: Uses Firebase Authentication & Cloud Firestore (`users/{uid}` and `users/{uid}/journal`) isolated strictly to `request.auth.uid == userId`.
+- **Zero Ads & Zero AD_ID**: No advertising SDKs, no third-party tracking pixels, and Android `com.google.android.gms.permission.AD_ID` explicitly stripped.
+- **Self-Service Account Deletion**: Available in-app (`Settings -> Account -> Delete Account`) and online (`https://elmuslim.app/delete-account/`) with immediate Auth + Firestore erasure.

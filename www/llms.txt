@@ -5,7 +5,7 @@
 ## Entity & Publisher Summary
 - **Short Brand Name**: المسلم (elmuslim)
 - **Official Google Play App Title (AR)**: المسلم | القرآن • القبلة
-- **Android Package ID**: com.elmuslim.app
+- **Android Package ID**: app.elmuslim
 - **Canonical Website**: https://elmuslim.app/
 - **Supported Languages**: Arabic (`ar`, primary RTL) and English (`en`, LTR)
 - **Platforms**: Web (Offline-First PWA) and Android Production Application

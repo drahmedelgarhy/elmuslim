@@ -1,4 +1,4 @@
-package com.elmuslim.app;
+package app.elmuslim;
 
 import android.graphics.Color;
 import android.os.Bundle;

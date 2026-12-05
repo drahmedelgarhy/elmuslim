@@ -3,7 +3,9 @@
 > ELMUSLIM (المسلم) is a free, ad-free bilingual (Arabic RTL & English LTR) Islamic reference and worship platform for Web (PWA) and Android, providing the verbatim 604-page Uthmani Madinah Mushaf, 3 classical/contemporary Arabic Tafsirs, licensed Rowwad English translation, 133-chapter Hisn Al-Muslim, 36,064 classical Arabic Hadiths across 9 collections, bilingual HadeethEnc explanations, 24 Tajweed lessons, an 18-course Islamic Academy, 25 Prophets & 12-stage Seerah biographies, astronomical Prayer Times across 6 authorities, and geodesic Qibla direction.
 
 ## Entity & Publisher Summary
-- **Official Name**: ELMUSLIM | المسلم
+- **Short Brand Name**: المسلم (elmuslim)
+- **Official Google Play App Title (AR)**: المسلم | القرآن • القبلة
+- **Android Package ID**: com.elmuslim.app
 - **Canonical Website**: https://elmuslim.app/
 - **Supported Languages**: Arabic (`ar`, primary RTL) and English (`en`, LTR)
 - **Platforms**: Web (Offline-First PWA) and Android Production Application

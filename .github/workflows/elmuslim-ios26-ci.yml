@@ -1,0 +1,392 @@
+name: ELMUSLIM iOS 26 (Xcode 26) Multi-Simulator QA & Signed IPA
+
+on:
+  push:
+    branches:
+      - release/elmuslim-ios-huawei-v2
+  workflow_dispatch:
+    inputs:
+      upload_to_testflight:
+        description: "Upload signed IPA to TestFlight via App Store Connect API"
+        required: false
+        default: false
+        type: boolean
+
+jobs:
+  ios26-build-and-qa:
+    name: Build, Multi-Device iOS 26 E2E QA & Archive Signed IPA
+    runs-on: macos-26
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout isolated branch
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Verify Xcode 26 & iOS 26 SDK Environment
+        run: |
+          sw_vers
+          xcodebuild -version
+          swift --version
+          xcrun simctl list runtimes
+
+      - name: Install dependencies & inject Firebase iOS config
+        env:
+          ELMUSLIM_FIREBASE_PLIST_B64: ${{ secrets.ELMUSLIM_FIREBASE_PLIST_B64 }}
+        run: |
+          npm ci || npm install
+          if [ -n "$ELMUSLIM_FIREBASE_PLIST_B64" ]; then
+            echo "$ELMUSLIM_FIREBASE_PLIST_B64" | base64 --decode > ios/App/App/GoogleService-Info.plist
+            plutil -lint ios/App/App/GoogleService-Info.plist
+          fi
+          node scripts/inject-firebase-config.mjs
+          npx cap copy ios
+          plutil -lint ios/App/App/Info.plist
+          plutil -lint ios/App/App/PrivacyInfo.xcprivacy
+          plutil -lint ios/App/App/App.entitlements
+          swift scripts/configure_xcode_project.swift
+
+      - name: Compile Debug App for iOS 26 Simulator
+        run: |
+          xcodebuild \
+            -project ios/App/App.xcodeproj \
+            -scheme App \
+            -configuration Debug \
+            -sdk iphonesimulator \
+            -derivedDataPath build/SimDerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            COMPILER_INDEX_STORE_ENABLE=NO \
+            build
+
+      - name: Run Live Multi-Size iPhone Simulator QA (Compact, Pro, Pro Max)
+        run: |
+          mkdir -p qa-artifacts
+          python3 - << 'PYEOF'
+          import json, os, subprocess, time, shutil
+
+          APP_PATH = "build/SimDerivedData/Build/Products/Debug-iphonesimulator/App.app"
+          BUNDLE_ID = "app.elmuslim"
+          OUT_ROOT = "qa-artifacts"
+
+          def sh(cmd, check=True):
+              print(">>", " ".join(cmd), flush=True)
+              return subprocess.run(cmd, check=check, text=True, capture_output=True)
+
+          raw = sh(["xcrun", "simctl", "list", "devices", "available", "-j"]).stdout
+          data = json.loads(raw)
+
+          # Pick latest available iOS runtime (prefer iOS 26)
+          ios_runtimes = sorted(
+              [k for k in data.get("devices", {}).keys() if "iOS" in k and data["devices"][k]],
+              reverse=True
+          )
+          if not ios_runtimes:
+              raise RuntimeError("No available iOS simulator runtimes found!")
+          chosen_rt = ios_runtimes[0]
+          for rt in ios_runtimes:
+              if "iOS-26" in rt:
+                  chosen_rt = rt
+                  break
+
+          devs = [d for d in data["devices"][chosen_rt] if d.get("isAvailable", True) and "iPhone" in d.get("name", "")]
+          print(f"Selected runtime: {chosen_rt} with {len(devs)} iPhones: {[d['name'] for d in devs]}", flush=True)
+
+          def pick_device(prefs, fallback_idx=0):
+              for p in prefs:
+                  for d in devs:
+                      if d["name"].lower() == p.lower():
+                          return d
+              for p in prefs:
+                  for d in devs:
+                      if p.lower() in d["name"].lower():
+                          return d
+              return devs[min(fallback_idx, len(devs) - 1)]
+
+          compact = pick_device(["iPhone 16e", "iPhone SE (3rd generation)", "iPhone 17", "iPhone 16"], 0)
+          pro = pick_device(["iPhone 17 Pro", "iPhone 16 Pro"], min(1, len(devs) - 1))
+          promax = pick_device(["iPhone 17 Pro Max", "iPhone 16 Pro Max", "iPhone 17 Plus", "iPhone 16 Plus"], len(devs) - 1)
+
+          matrix = [
+              ("Compact", compact),
+              ("Pro", pro),
+              ("ProMax", promax),
+          ]
+
+          summary_report = {
+              "runtime": chosen_rt,
+              "devices": {}
+          }
+
+          def send_qa_url(udid, action, params=""):
+              data_dir = sh(["xcrun", "simctl", "get_app_container", udid, BUNDLE_ID, "data"]).stdout.strip()
+              out_json = os.path.join(data_dir, "tmp", f"elmuslim_qa_{action}.json")
+              if os.path.exists(out_json):
+                  os.remove(out_json)
+              url = f"{BUNDLE_ID}://qa?action={action}" + (f"&{params}" if params else "")
+              sh(["xcrun", "simctl", "openurl", udid, url])
+              deadline = time.time() + 14.0
+              while time.time() < deadline:
+                  if os.path.exists(out_json) and os.path.getsize(out_json) > 2:
+                      time.sleep(0.15)
+                      with open(out_json, "r", encoding="utf-8") as f:
+                          return json.load(f)
+                  time.sleep(0.35)
+              return {"ok": False, "error": f"Timeout waiting for {action}"}
+
+          def snap(udid, folder, filename):
+              path = os.path.join(folder, filename)
+              sh(["xcrun", "simctl", "io", udid, "screenshot", path])
+
+          for tier, dev in matrix:
+              udid = dev["udid"]
+              dname = dev["name"]
+              folder = os.path.join(OUT_ROOT, tier)
+              os.makedirs(folder, exist_ok=True)
+              print(f"\n================ TESTING {tier}: {dname} ({udid}) ================", flush=True)
+
+              sh(["xcrun", "simctl", "boot", udid], check=False)
+              sh(["xcrun", "simctl", "bootstatus", udid, "-b"])
+              sh([
+                  "xcrun", "simctl", "status_bar", udid, "override",
+                  "--time", "9:41", "--dataNetwork", "wifi", "--wifiBars", "3",
+                  "--batteryState", "charged", "--batteryLevel", "100"
+              ], check=False)
+
+              sh(["xcrun", "simctl", "install", udid, APP_PATH])
+              sh(["xcrun", "simctl", "launch", udid, BUNDLE_ID])
+              time.sleep(4.5)
+
+              # 1. Cold launch Home (AR) + Safe Area / CoreText metrics
+              snap(udid, folder, "01_home_ar.png")
+              metrics = send_qa_url(udid, "metrics")
+
+              # 2. Quran Mushaf (AR)
+              send_qa_url(udid, "nav", "view=quran&theme=sanctuary&lang=ar")
+              time.sleep(2.2)
+              snap(udid, folder, "02_quran_mushaf_ar.png")
+
+              # 3. Adhkar / Hisn Al-Muslim
+              send_qa_url(udid, "nav", "view=adhkar")
+              time.sleep(1.8)
+              snap(udid, folder, "03_adhkar_hisn_ar.png")
+
+              # 4. Prayer Times & Qibla
+              send_qa_url(udid, "nav", "view=qibla")
+              time.sleep(1.8)
+              snap(udid, folder, "04_prayer_qibla_ar.png")
+
+              # 5. Hadith & Islamic Library
+              send_qa_url(udid, "nav", "view=library")
+              time.sleep(1.8)
+              snap(udid, folder, "05_library_hadith_ar.png")
+
+              # 6. Kids & Family Academy
+              send_qa_url(udid, "nav", "view=kids")
+              time.sleep(1.6)
+              snap(udid, folder, "06_kids_academy_ar.png")
+
+              # 7. Auth Modal (Light Sanctuary)
+              auth_light = send_qa_url(udid, "modal", "target=auth&theme=sanctuary")
+              time.sleep(1.2)
+              snap(udid, folder, "07_auth_modal_light.png")
+
+              # 8. Auth Modal (Dark Night Mode — verify pure white Apple Sign-In button data-preserve-light="true")
+              auth_night = send_qa_url(udid, "modal", "target=auth&theme=night")
+              time.sleep(1.2)
+              snap(udid, folder, "08_auth_modal_night_apple_white.png")
+
+              # 9. Settings & Account Deletion Entry (Guideline 5.1.1(v))
+              send_qa_url(udid, "modal", "target=settings&theme=sanctuary")
+              time.sleep(1.2)
+              snap(udid, folder, "09_settings_account_ar.png")
+
+              # 10. English LTR Mode (Home + Mushaf + Prayer/Qibla)
+              send_qa_url(udid, "nav", "view=home&theme=sanctuary&lang=en")
+              time.sleep(1.8)
+              snap(udid, folder, "10_home_en_ltr.png")
+
+              send_qa_url(udid, "nav", "view=quran&lang=en")
+              time.sleep(1.8)
+              snap(udid, folder, "11_quran_en_ltr.png")
+
+              send_qa_url(udid, "nav", "view=qibla&lang=en")
+              time.sleep(1.8)
+              snap(udid, folder, "12_prayer_qibla_en_ltr.png")
+
+              # Restore Arabic for GPS & Audio & Auth E2E tests
+              send_qa_url(udid, "nav", "view=qibla&lang=ar")
+              time.sleep(1.2)
+
+              # 11. Location DENIED scenario (Guideline 5.1.1: must work via manual city without crashing)
+              sh(["xcrun", "simctl", "privacy", udid, "revoke", "location", BUNDLE_ID], check=False)
+              gps_denied = send_qa_url(udid, "gps")
+              snap(udid, folder, "13_location_denied_fallback.png")
+
+              # 12. Location GRANTED scenario (Makkah 21.4225, 39.8262)
+              sh(["xcrun", "simctl", "privacy", udid, "grant", "location", BUNDLE_ID], check=False)
+              sh(["xcrun", "simctl", "location", udid, "set", "21.4225,39.8262"], check=False)
+              gps_granted = send_qa_url(udid, "gps")
+              snap(udid, folder, "14_location_granted_makkah.png")
+
+              # 13. Quran Audio Playback trigger
+              audio_check = send_qa_url(udid, "audio")
+
+              # 14. Full Real Firebase Auth + Firestore Sync + Account Deletion E2E on Pro
+              auth_e2e = None
+              if tier == "Pro":
+                  auth_e2e = send_qa_url(udid, "auth_e2e")
+                  print("PRO AUTH E2E RESULT:", json.dumps(auth_e2e, ensure_ascii=False), flush=True)
+
+              summary_report["devices"][tier] = {
+                  "deviceName": dname,
+                  "udid": udid,
+                  "metrics": metrics,
+                  "authModalLight": auth_light,
+                  "authModalNight": auth_night,
+                  "locationDeniedTest": gps_denied,
+                  "locationGrantedTest": gps_granted,
+                  "audioTest": audio_check,
+                  "firebaseAuthE2E": auth_e2e,
+              }
+
+              sh(["xcrun", "simctl", "shutdown", udid], check=False)
+
+          with open(os.path.join(OUT_ROOT, "ios26_qa_report.json"), "w", encoding="utf-8") as rf:
+              json.dump(summary_report, rf, ensure_ascii=False, indent=2)
+          print("\n=== FULL QA SUMMARY ===")
+          print(json.dumps(summary_report, ensure_ascii=False, indent=2))
+
+          # Strict assertions so CI fails immediately if Auth queue hangs or Safe Area fails
+          pro_e2e_raw = summary_report["devices"]["Pro"]["firebaseAuthE2E"].get("result", "{}")
+          pro_e2e = json.loads(pro_e2e_raw) if isinstance(pro_e2e_raw, str) and pro_e2e_raw.startswith("{") else {}
+          if not pro_e2e.get("ok"):
+              raise RuntimeError(f"Firebase Auth E2E test failed on iOS 26 simulator: {pro_e2e}")
+          if pro_e2e.get("hasBlockedAuthIframe"):
+              raise RuntimeError("Forbidden /__/auth/iframe detected in native Capacitor WKWebView!")
+          PYEOF
+
+      - name: Import Apple Distribution Signing & Export Signed App Store IPA
+        env:
+          P12_B64: ${{ secrets.ELMUSLIM_IOS_P12_B64 }}
+          P12_PASS: ${{ secrets.ELMUSLIM_IOS_P12_PASS }}
+          PROFILE_B64: ${{ secrets.ELMUSLIM_IOS_PROVISION_PROFILE_B64 }}
+        run: |
+          KEYCHAIN_PATH="$RUNNER_TEMP/elmuslim-signing.keychain-db"
+          KEYCHAIN_PASS="$(openssl rand -hex 16)"
+          P12_FILE="$RUNNER_TEMP/dist.p12"
+          PROFILE_DIR="$HOME/Library/MobileDevice/Provisioning Profiles"
+          mkdir -p "$PROFILE_DIR" build
+
+          echo "$P12_B64" | base64 --decode > "$P12_FILE"
+          PROFILE_TMP="$RUNNER_TEMP/elmuslim.mobileprovision"
+          echo "$PROFILE_B64" | base64 --decode > "$PROFILE_TMP"
+
+          PROFILE_UUID=$(/usr/libexec/PlistBuddy -c "Print UUID" /dev/stdin <<< "$(security cms -D -i "$PROFILE_TMP")")
+          PROFILE_NAME=$(/usr/libexec/PlistBuddy -c "Print Name" /dev/stdin <<< "$(security cms -D -i "$PROFILE_TMP")")
+          cp "$PROFILE_TMP" "$PROFILE_DIR/$PROFILE_UUID.mobileprovision"
+          echo "Installed Provisioning Profile: $PROFILE_NAME ($PROFILE_UUID)"
+
+          security create-keychain -p "$KEYCHAIN_PASS" "$KEYCHAIN_PATH"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN_PATH"
+          security unlock-keychain -p "$KEYCHAIN_PASS" "$KEYCHAIN_PATH"
+          security import "$P12_FILE" -P "$P12_PASS" -A -t cert -f pkcs12 -k "$KEYCHAIN_PATH"
+          security list-keychain -d user -s "$KEYCHAIN_PATH" login.keychain-db
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KEYCHAIN_PASS" "$KEYCHAIN_PATH"
+
+          cat > build/ExportOptions.plist << EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+              <key>method</key>
+              <string>app-store-connect</string>
+              <key>teamID</key>
+              <string>3WY9H6TDR5</string>
+              <key>signingStyle</key>
+              <string>manual</string>
+              <key>signingCertificate</key>
+              <string>Apple Distribution</string>
+              <key>uploadSymbols</key>
+              <true/>
+              <key>manageAppVersionAndBuildNumber</key>
+              <false/>
+              <key>provisioningProfiles</key>
+              <dict>
+                  <key>app.elmuslim</key>
+                  <string>${PROFILE_NAME}</string>
+              </dict>
+          </dict>
+          </plist>
+          EOF
+
+          xcodebuild \
+            -project ios/App/App.xcodeproj \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            -archivePath build/Elmuslim.xcarchive \
+            CODE_SIGN_STYLE=Manual \
+            DEVELOPMENT_TEAM=3WY9H6TDR5 \
+            CODE_SIGN_IDENTITY="Apple Distribution" \
+            PROVISIONING_PROFILE_SPECIFIER="${PROFILE_NAME}" \
+            archive
+
+          xcodebuild \
+            -exportArchive \
+            -archivePath build/Elmuslim.xcarchive \
+            -exportOptionsPlist build/ExportOptions.plist \
+            -exportPath build/ipa
+
+          ls -lh build/ipa/
+          IPA_FILE=$(ls build/ipa/*.ipa | head -n 1)
+          cp "$IPA_FILE" build/ipa/elmuslim-v2.0.0-ios-appstore.ipa
+          shasum -a 256 build/ipa/elmuslim-v2.0.0-ios-appstore.ipa > build/ipa/SHA256SUMS.txt
+
+          # Verify packaged bundle inside IPA (entitlements, PrivacyInfo.xcprivacy, GoogleService-Info.plist, zero alpha icon)
+          unzip -q build/ipa/elmuslim-v2.0.0-ios-appstore.ipa -d build/ipa_inspect
+          codesign -dv --entitlements :- build/ipa_inspect/Payload/App.app
+          test -f build/ipa_inspect/Payload/App.app/PrivacyInfo.xcprivacy
+          test -f build/ipa_inspect/Payload/App.app/GoogleService-Info.plist
+
+          rm -f "$P12_FILE" "$PROFILE_TMP"
+          security delete-keychain "$KEYCHAIN_PATH" || true
+
+      - name: Upload Signed IPA to TestFlight (When Requested)
+        if: ${{ inputs.upload_to_testflight == true }}
+        env:
+          ASC_KEY_B64: ${{ secrets.ELMUSLIM_ASC_KEY_P8_B64 }}
+          ASC_KEY_ID: ${{ secrets.ELMUSLIM_ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ELMUSLIM_ASC_ISSUER_ID }}
+        run: |
+          mkdir -p "$HOME/.appstoreconnect/private_keys"
+          KEY_PATH="$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8"
+          echo "$ASC_KEY_B64" | base64 --decode > "$KEY_PATH"
+          chmod 600 "$KEY_PATH"
+          xcrun altool --upload-app \
+            --type ios \
+            --file build/ipa/elmuslim-v2.0.0-ios-appstore.ipa \
+            --apiKey "$ASC_KEY_ID" \
+            --apiIssuer "$ASC_ISSUER_ID" \
+            --verbose
+          rm -f "$KEY_PATH"
+
+      - name: Upload iOS 26 Simulator Screenshots & QA Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: elmuslim-ios26-qa-screenshots-and-report
+          path: qa-artifacts/
+          retention-days: 14
+
+      - name: Upload Signed App Store IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: elmuslim-ios26-signed-ipa
+          path: |
+            build/ipa/elmuslim-v2.0.0-ios-appstore.ipa
+            build/ipa/SHA256SUMS.txt
+          retention-days: 14

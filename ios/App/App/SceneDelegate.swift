@@ -368,23 +368,39 @@ class ElmuslimBridgeViewController: CAPBridgeViewController {
             (async function(){
               try {
                 window.__QA_AUTH_RESULT__ = { stage: 'starting' };
+                document.querySelectorAll('.modal-backdrop.open').forEach(function(m){ m.classList.remove('open'); });
                 document.getElementById('btn-auth-account')?.click();
+                await new Promise(function(r){ setTimeout(r, 250); });
+                var toggleBtn = document.getElementById('btn-toggle-email-mode');
+                if (toggleBtn && !document.getElementById('auth-name-input')) { toggleBtn.click(); }
+                await new Promise(function(r){ setTimeout(r, 150); });
+                var nameIn = document.getElementById('auth-name-input');
+                var emailIn = document.getElementById('auth-email-input');
+                var passIn = document.getElementById('auth-pass-input');
+                if (nameIn) nameIn.value = 'مختبر iOS 26';
+                if (emailIn) emailIn.value = '\(testEmail)';
+                if (passIn) passIn.value = '\(testPass)';
+                var form = document.getElementById('auth-email-form');
+                form?.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+                var deadline = Date.now() + 5500;
+                while (Date.now() < deadline) {
+                  if (window.EL_FIREBASE?.getCurrentUser() && !document.getElementById('auth-modal')?.classList.contains('open')) break;
+                  await new Promise(function(r){ setTimeout(r, 200); });
+                }
                 var fb = window.EL_FIREBASE;
-                await fb.ensureSdkLoaded();
+                var u = fb.getCurrentUser();
+                if (!u) throw new Error('User not signed in after form submit');
                 var hasIframe = !!document.querySelector('iframe[src*="/__/auth/iframe"]');
-                var u = await fb.signUpWithEmail('مختبر iOS 26', '\(testEmail)', '\(testPass)');
-                var syncRes = await fb.ensureAndSyncProfile(u, { mushafPage: 12, tasbihTotalToday: 33 });
-                await fb.saveUserState(u, { theme: 'sanctuary', cityId: 'makkah', reciterId: 'Alafasy_128kbps', mushafPage: 12, tasbihTotalToday: 33 });
-                var modalClosed = false;
-                document.getElementById('auth-modal')?.classList.remove('open');
-                modalClosed = !document.getElementById('auth-modal')?.classList.contains('open');
+                var syncRes = await fb.ensureAndSyncProfile(u);
+                var modalClosed = !document.getElementById('auth-modal')?.classList.contains('open');
                 var chipLabel = document.getElementById('auth-chip-label')?.textContent || '';
+                await new Promise(function(r){ setTimeout(r, 400); });
                 var delRes = await fb.deleteAccountAndCloudData(u, { reauthPassword: '\(testPass)' });
                 window.__QA_AUTH_RESULT__ = {
                   ok: true,
                   uid: u.uid,
                   hasBlockedAuthIframe: hasIframe,
-                  profileCreated: !!syncRes,
+                  profileSynced: !!syncRes,
                   modalClosedAfterSync: modalClosed,
                   chipLabelAfterLogin: chipLabel,
                   deletedUid: delRes?.deletedUid || ''
@@ -395,7 +411,7 @@ class ElmuslimBridgeViewController: CAPBridgeViewController {
             })();
             """
             webView?.evaluateJavaScript(js, completionHandler: nil)
-            DispatchQueue.main.asyncAfter(deadline: .now() + 7.5) { [weak self] in
+            DispatchQueue.main.asyncAfter(deadline: .now() + 9.0) { [weak self] in
                 self?.webView?.evaluateJavaScript("JSON.stringify(window.__QA_AUTH_RESULT__ || {stage:'timeout'})") { res, err in
                     writeJSON(["ok": err == nil, "result": (res as? String) ?? "", "error": err?.localizedDescription ?? ""])
                 }

@@ -115,16 +115,27 @@ public class MainActivity extends BridgeActivity {
             String email = "hms.qa." + ts + "@elmuslim.app";
             String pass = "ElmuslimHms#2026!";
             String js = "(async function(){try{"
-                + "var fb=window.EL_FIREBASE;await fb.ensureSdkLoaded();"
+                + "document.querySelectorAll('.modal-backdrop.open').forEach(function(m){m.classList.remove('open');});"
+                + "document.getElementById('btn-auth-account')?.click();"
+                + "await new Promise(function(r){setTimeout(r,250);});"
+                + "var tb=document.getElementById('btn-toggle-email-mode');if(tb&&!document.getElementById('auth-name-input'))tb.click();"
+                + "await new Promise(function(r){setTimeout(r,150);});"
+                + "var ni=document.getElementById('auth-name-input'),ei=document.getElementById('auth-email-input'),pi=document.getElementById('auth-pass-input');"
+                + "if(ni)ni.value='مختبر هواوي';if(ei)ei.value='" + email + "';if(pi)pi.value='" + pass + "';"
+                + "document.getElementById('auth-email-form')?.dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));"
+                + "var dl=Date.now()+5500;while(Date.now()<dl){if(window.EL_FIREBASE?.getCurrentUser()&&!document.getElementById('auth-modal')?.classList.contains('open'))break;await new Promise(function(r){setTimeout(r,200);});}"
+                + "var fb=window.EL_FIREBASE,u=fb.getCurrentUser();if(!u)throw new Error('Not signed in');"
                 + "var hasIframe=!!document.querySelector('iframe[src*=\"/__/auth/iframe\"]');"
-                + "var u=await fb.signUpWithEmail('مختبر هواوي','" + email + "','" + pass + "');"
-                + "var s=await fb.ensureAndSyncProfile(u,{mushafPage:18,tasbihTotalToday:99});"
+                + "var s=await fb.ensureAndSyncProfile(u);"
+                + "var modalClosed=!document.getElementById('auth-modal')?.classList.contains('open');"
+                + "var chip=document.getElementById('auth-chip-label')?.textContent||'';"
+                + "await new Promise(function(r){setTimeout(r,400);});"
                 + "var d=await fb.deleteAccountAndCloudData(u,{reauthPassword:'" + pass + "'});"
-                + "window.__HMS_QA__=JSON.stringify({ok:true,uid:u.uid,hasIframe:hasIframe,synced:!!s,deleted:d?.deletedUid||''});"
+                + "window.__HMS_QA__=JSON.stringify({ok:true,uid:u.uid,hasIframe:hasIframe,synced:!!s,modalClosed:modalClosed,chip:chip,deleted:d?.deletedUid||''});"
                 + "}catch(e){window.__HMS_QA__=JSON.stringify({ok:false,err:e?.message||String(e)});}})();";
             wv.post(() -> {
                 wv.evaluateJavascript(js, null);
-                wv.postDelayed(() -> wv.evaluateJavascript("window.__HMS_QA__||'pending'", v -> Log.i("ELMUSLIM_QA", "AUTH_E2E=" + v)), 7000);
+                wv.postDelayed(() -> wv.evaluateJavascript("window.__HMS_QA__||'pending'", v -> Log.i("ELMUSLIM_QA", "AUTH_E2E=" + v)), 8500);
             });
         }
     }

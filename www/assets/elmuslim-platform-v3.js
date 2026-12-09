@@ -1,19 +1,25 @@
 /* ============================================================================
-   ELMUSLIM (elmuslim.app) — Production Platform, Account Deletion, Capacitor
-   Native Android Bridge & Privacy-First GA4 Module (v3.0.0)
+   ELMUSLIM (elmuslim.app) — Production Platform, Account Deletion (with Apple
+   Token Revocation 5.1.1(v)), Capacitor Native iOS + Huawei HMS Bridge & GA4
    ============================================================================ */
 (function () {
   'use strict';
 
   const GA_MEASUREMENT_ID = 'G-S9X07D4K1S';
-  const isNative = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
+  const isNative = !!(
+    (window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform()) ||
+    window.location.protocol === 'capacitor:'
+  );
+  const nativePlatform = isNative
+    ? ((window.Capacitor && typeof window.Capacitor.getPlatform === 'function' && window.Capacitor.getPlatform()) ||
+       (window.location.protocol === 'capacitor:' ? 'ios' : 'android'))
+    : 'web';
 
   if (isNative) {
     document.documentElement.classList.add('is-capacitor');
+    document.documentElement.classList.add('is-capacitor-' + nativePlatform);
     const nativeStyle = document.createElement('style');
     nativeStyle.textContent = [
-      'html.is-capacitor #btn-google-signin,',
-      'html.is-capacitor #auth-modal-body .auth-divider,',
       'html.is-capacitor #auth-modal-body [data-authtab="phone"],',
       'html.is-capacitor #btn-install-pwa,',
       'html.is-capacitor .pwa-install-banner { display: none !important; }'
@@ -23,7 +29,7 @@
 
   /* --------------------------------------------------------------------------
      1. Deep-Link Query Alias Normalizer (?view=hadith, ?view=seerah, etc.)
-     Runs before/alongside main router so external & Android deep links land accurately
+     Runs before/alongside main router so external, iOS & Android deep links land accurately
      -------------------------------------------------------------------------- */
   function normalizeQueryAliases() {
     try {
@@ -64,7 +70,8 @@
 
   /* --------------------------------------------------------------------------
      2. Settings -> Account -> Delete Account Injection & Re-Auth Deletion Modal
-     Satisfies Google Play User Data & Account Deletion Policy in-app requirement
+     Satisfies Apple Guideline 5.1.1(v) (including Apple OAuth token revocation)
+     and Google Play / Huawei AppGallery Account Deletion Policy
      -------------------------------------------------------------------------- */
   function injectSettingsAccountSection() {
     const themeModal = document.getElementById('theme-modal');
@@ -119,7 +126,7 @@
     modal.setAttribute('aria-modal', 'true');
     modal.setAttribute('aria-label', 'حذف الحساب والبيانات نهائياً');
     modal.innerHTML = `
-      <div class="card" style="width:100%;max-width:460px;padding:24px;border-radius:24px;max-height:90vh;overflow-y:auto;" id="delete-account-modal-card"></div>
+      <div class="card" style="width:100%;max-width:460px;padding:24px;border-radius:24px;max-height:88vh;overflow-y:auto;" id="delete-account-modal-card"></div>
     `;
     modal.addEventListener('click', (ev) => {
       if (ev.target === modal) modal.classList.remove('open');
@@ -178,8 +185,15 @@
 
     const providers = (user.providerData || []).map(p => p.providerId);
     const hasPassword = providers.includes('password');
+    const hasApple = providers.includes('apple.com');
     const hasGoogle = providers.includes('google.com');
     const identifier = user.email || user.phoneNumber || user.uid;
+
+    const btnActionLabel = (!hasPassword && hasApple)
+      ? 'التحقق عبر Apple وإلغاء الرمز وحذف الحساب نهائياً'
+      : ((!hasPassword && hasGoogle)
+        ? 'التحقق عبر Google وحذف الحساب نهائياً'
+        : 'تأكيد وحذف الحساب والبيانات نهائياً');
 
     container.innerHTML = `
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
@@ -188,7 +202,7 @@
       </div>
       <div style="padding:12px 14px;border-radius:14px;background:rgba(185,28,28,0.06);border:1px solid rgba(185,28,28,0.22);font-size:13px;line-height:1.75;margin-bottom:14px;">
         <strong>تنبيه هام لا يمكن التراجع عنه:</strong><br/>
-        سيتم الحذف الفوري والنهائي لحساب المصادقة (<span dir="ltr">${escapeHtml(identifier)}</span>) وجميع بياناتك في <code>Cloud Firestore</code> (ملف المستخدم <code>users/{uid}</code> وكافة خواطر دفتر التدبّر <code>journal</code>) بالإضافة لمسح البيانات المحلية من هذا الجهاز.
+        سيتم الحذف الفوري والنهائي لحساب المصادقة (<span dir="ltr">${escapeHtml(identifier)}</span>)${hasApple ? ' مع إلغاء صلاحية رمز Sign in with Apple' : ''} وجميع بياناتك في <code>Cloud Firestore</code> (ملف المستخدم <code>users/{uid}</code> وكافة خواطر دفتر التدبّر <code>journal</code>) بالإضافة لمسح البيانات المحلية من هذا الجهاز.
       </div>
 
       <div id="del-modal-feedback" style="display:none;padding:10px 12px;border-radius:12px;font-size:12.5px;margin-bottom:12px;"></div>
@@ -207,7 +221,7 @@
 
       <div style="display:flex;flex-direction:column;gap:8px;">
         <button type="button" class="btn btn-wrong" id="del-execute-btn" style="width:100%;background:#B91C1C;color:#fff;border:none;">
-          ${hasGoogle && !hasPassword ? 'التحقق عبر Google وحذف الحساب نهائياً' : 'تأكيد وحذف الحساب والبيانات نهائياً'}
+          ${btnActionLabel}
         </button>
         <button type="button" class="btn btn-soft" id="del-cancel-btn" style="width:100%;">إلغاء والاحتفاظ بالحساب</button>
       </div>
@@ -243,7 +257,8 @@
       try {
         const res = await fb.deleteAccountAndCloudData(user, {
           reauthPassword: hasPassword ? pwd : '',
-          reauthGoogle: (hasGoogle && !hasPassword)
+          reauthApple: (!hasPassword && hasApple),
+          reauthGoogle: (!hasPassword && !hasApple && hasGoogle)
         });
         try {
           localStorage.clear();
@@ -282,13 +297,24 @@
   window.EL_OPEN_DELETE_ACCOUNT = openDeleteAccountDialog;
 
   /* --------------------------------------------------------------------------
-     3. Capacitor Native Android Lifecycle, Back Button, StatusBar & Connectivity
+     3. Capacitor Native iOS + Huawei HMS Lifecycle, StatusBar & Navigation
      -------------------------------------------------------------------------- */
-  function syncAndroidStatusBar() {
+  function syncNativeStatusBar() {
     if (!isNative) return;
-    const StatusBar = window.Capacitor?.Plugins?.StatusBar;
-    if (!StatusBar) return;
+    const Plugins = window.Capacitor?.Plugins || {};
     const theme = document.documentElement.getAttribute('data-theme') || 'sanctuary';
+
+    if (nativePlatform === 'ios') {
+      // On iOS, WKWebView is full-bleed behind Dynamic Island:
+      // Light themes (sanctuary, rawdah, andalus) need dark status bar text; night needs light text.
+      const useDarkText = theme !== 'night';
+      Plugins.ElmuslimNative?.setStatusBarStyle?.({ darkText: useDarkText }).catch(() => {});
+      Plugins.StatusBar?.setStyle?.({ style: useDarkText ? 'LIGHT' : 'DARK' }).catch(() => {});
+      return;
+    }
+
+    const StatusBar = Plugins.StatusBar;
+    if (!StatusBar) return;
     const bg = theme === 'night' ? '#07120F' : (theme === 'andalus' ? '#07414B' : '#0B5E47');
     StatusBar.setBackgroundColor?.({ color: bg }).catch(() => {});
     StatusBar.setStyle?.({ style: 'DARK' }).catch(() => {});
@@ -298,8 +324,8 @@
     if (!isNative) return;
     const Plugins = window.Capacitor?.Plugins || {};
 
-    syncAndroidStatusBar();
-    new MutationObserver(syncAndroidStatusBar).observe(document.documentElement, {
+    syncNativeStatusBar();
+    new MutationObserver(syncNativeStatusBar).observe(document.documentElement, {
       attributes: true,
       attributeFilter: ['data-theme']
     });
@@ -308,7 +334,7 @@
       Plugins.SplashScreen?.hide?.({ fadeOutDuration: 260 }).catch(() => {});
     }, 320);
 
-    // Hardware Android Back Button handling
+    // Hardware Android / Huawei Back Button handling
     Plugins.App?.addListener?.('backButton', ({ canGoBack }) => {
       const openModals = document.querySelectorAll('.modal-backdrop.open');
       if (openModals.length > 0) {
@@ -331,12 +357,17 @@
       Plugins.App?.exitApp?.();
     });
 
-    // Handle external links via Chrome Custom Tabs & normalize local folder routes for AssetManager
+    // Handle external links via system browser & normalize local folder routes for bundled WebView
     document.addEventListener('click', (ev) => {
       const link = ev.target?.closest?.('a[href]');
       if (!link) return;
       const href = link.getAttribute('href') || '';
       if (/^https?:\/\//i.test(href) && !href.startsWith('https://elmuslim.app')) {
+        if (Plugins.ElmuslimNative?.openExternalUrl) {
+          ev.preventDefault();
+          Plugins.ElmuslimNative.openExternalUrl({ url: href }).catch(() => {});
+          return;
+        }
         if (Plugins.Browser?.open) {
           ev.preventDefault();
           Plugins.Browser.open({ url: href }).catch(() => {});
@@ -361,7 +392,7 @@
           banner = document.createElement('div');
           banner.id = 'el-offline-banner';
           banner.setAttribute('role', 'status');
-          banner.style.cssText = 'position:fixed;bottom:78px;left:50%;transform:translateX(-50%);z-index:90;padding:7px 14px;border-radius:999px;background:var(--emerald-deep,#063A2B);color:#FFFDF8;font-size:12px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,0.28);pointer-events:none;white-space:nowrap;';
+          banner.style.cssText = 'position:fixed;bottom:calc(82px + max(var(--el-safe-bottom, 0px), env(safe-area-inset-bottom, 0px)));left:50%;transform:translateX(-50%);z-index:92;padding:7px 14px;border-radius:999px;background:var(--emerald-deep,#063A2B);color:#FFFDF8;font-size:12px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,0.28);pointer-events:none;white-space:nowrap;';
           banner.textContent = 'وضع العمل دون إنترنت مفعّل — المصحف والأذكار والحديث والمواقيت متاحة محلياً';
           document.body.appendChild(banner);
         }

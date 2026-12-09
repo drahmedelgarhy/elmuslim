@@ -16,6 +16,11 @@ Thumbs.db
 *.keystore
 *.p12
 *.pfx
+*.p8
+*.mobileprovision
+GoogleService-Info.plist
+ios/App/build/
+ios/DerivedData/
 keystore.properties
 signing.properties
 .env

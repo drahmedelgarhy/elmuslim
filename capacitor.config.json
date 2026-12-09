@@ -3,13 +3,22 @@
   "appName": "المسلم",
   "webDir": "www",
   "bundledWebRuntime": false,
+  "backgroundColor": "#06281E",
   "server": {
-    "androidScheme": "https"
+    "androidScheme": "https",
+    "iosScheme": "capacitor"
+  },
+  "ios": {
+    "contentInset": "never",
+    "allowsLinkPreview": false,
+    "scrollEnabled": true,
+    "backgroundColor": "#06281E"
   },
   "android": {
     "allowMixedContent": false,
     "captureInput": true,
-    "webContentsDebuggingEnabled": false
+    "webContentsDebuggingEnabled": false,
+    "backgroundColor": "#06281E"
   },
   "plugins": {
     "SplashScreen": {

@@ -1,0 +1,965 @@
+import UIKit
+import WebKit
+import AVFoundation
+import AuthenticationServices
+import CoreLocation
+import CryptoKit
+import Security
+import UserNotifications
+import Capacitor
+
+// MARK: - SceneDelegate
+
+class SceneDelegate: UIResponder, UIWindowSceneDelegate {
+    var window: UIWindow?
+
+    func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
+        guard let windowScene = scene as? UIWindowScene else { return }
+
+        let bridgeVC = ElmuslimBridgeViewController()
+        let win = UIWindow(windowScene: windowScene)
+        win.backgroundColor = UIColor(red: 6.0 / 255.0, green: 40.0 / 255.0, blue: 30.0 / 255.0, alpha: 1.0)
+        win.rootViewController = bridgeVC
+        win.makeKeyAndVisible()
+        self.window = win
+
+        SceneDelegateProxy.shared.scene(scene, willConnectTo: session, options: connectionOptions)
+    }
+
+    func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
+        #if DEBUG
+        if let url = URLContexts.first?.url,
+           url.scheme == "app.elmuslim",
+           url.host == "qa",
+           let bridgeVC = window?.rootViewController as? ElmuslimBridgeViewController {
+            bridgeVC.handleDebugQACommand(url: url)
+            return
+        }
+        #endif
+        SceneDelegateProxy.shared.scene(scene, openURLContexts: URLContexts)
+    }
+
+    func scene(_ scene: UIScene, continue userActivity: NSUserActivity) {
+        SceneDelegateProxy.shared.scene(scene, continue: userActivity)
+    }
+}
+
+// MARK: - ElmuslimBridgeViewController (Full-Bleed Safe Area, Keyboard Zero-Inset & Firebase Config Injection)
+
+@objc(ElmuslimBridgeViewController)
+class ElmuslimBridgeViewController: CAPBridgeViewController {
+    private var loadingObservation: NSKeyValueObservation?
+
+    override func webViewConfiguration(for instanceConfiguration: InstanceConfiguration) -> WKWebViewConfiguration {
+        let config = super.webViewConfiguration(for: instanceConfiguration)
+
+        var payload: [String: String] = [
+            "projectId": "elmuslim-de038",
+            "authDomain": "elmuslim-de038.firebaseapp.com",
+            "storageBucket": "elmuslim-de038.firebasestorage.app",
+            "bundleId": Bundle.main.bundleIdentifier ?? "app.elmuslim"
+        ]
+
+        if let plistURL = Bundle.main.url(forResource: "GoogleService-Info", withExtension: "plist"),
+           let data = try? Data(contentsOf: plistURL),
+           let plist = try? PropertyListSerialization.propertyList(from: data, options: [], format: nil) as? [String: Any] {
+            if let pid = plist["PROJECT_ID"] as? String, !pid.isEmpty {
+                payload["projectId"] = pid
+                payload["authDomain"] = "\(pid).firebaseapp.com"
+            }
+            if let bucket = plist["STORAGE_BUCKET"] as? String, !bucket.isEmpty {
+                payload["storageBucket"] = bucket
+            }
+            if let sender = plist["GCM_SENDER_ID"] as? String {
+                payload["messagingSenderId"] = sender
+            }
+            if let apiKey = plist["API_KEY"] as? String {
+                payload["iosApiKey"] = apiKey
+            }
+            if let appId = plist["GOOGLE_APP_ID"] as? String {
+                payload["iosAppId"] = appId
+            }
+            if let clientId = plist["CLIENT_ID"] as? String {
+                payload["iosClientId"] = clientId
+            }
+            if let revClient = plist["REVERSED_CLIENT_ID"] as? String {
+                payload["reversedClientId"] = revClient
+            }
+            if let bid = plist["BUNDLE_ID"] as? String {
+                payload["bundleId"] = bid
+            }
+        }
+
+        if let jsonData = try? JSONSerialization.data(withJSONObject: payload, options: []),
+           let jsonString = String(data: jsonData, encoding: .utf8) {
+            let source = """
+            window.__ELMUSLIM_NATIVE_FIREBASE__ = \(jsonString);
+            if (document && document.documentElement) {
+              document.documentElement.classList.add('is-capacitor', 'is-capacitor-ios');
+            }
+            """
+            let script = WKUserScript(source: source, injectionTime: .atDocumentStart, forMainFrameOnly: false)
+            config.userContentController.addUserScript(script)
+        }
+
+        return config
+    }
+
+    override func capacitorDidLoad() {
+        super.capacitorDidLoad()
+
+        // Foreground playback audio category so Quran recitations play even if hardware silent switch is on
+        // (No UIBackgroundModes: audio in Info.plist per Apple Guideline 2.5.4)
+        try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .default, options: [.mixWithOthers])
+
+        // Default light Sanctuary header uses dark status bar icons/clock
+        self.statusBarStyle = .darkContent
+
+        // Register native plugin instance (Pure SPM, zero Ruby/CocoaPods)
+        bridge?.registerPluginInstance(ElmuslimNativePlugin())
+
+        let emeraldDeep = UIColor(red: 6.0 / 255.0, green: 40.0 / 255.0, blue: 30.0 / 255.0, alpha: 1.0)
+        view.backgroundColor = emeraldDeep
+        webView?.isOpaque = false
+        webView?.backgroundColor = emeraldDeep
+        webView?.scrollView.backgroundColor = emeraldDeep
+        webView?.scrollView.contentInsetAdjustmentBehavior = .never
+        webView?.scrollView.contentInset = .zero
+        webView?.scrollView.scrollIndicatorInsets = .zero
+
+        // Observe WKWebView.isLoading to synchronize UIKit safeAreaInsets immediately upon load completion
+        loadingObservation = webView?.observe(\.isLoading, options: [.initial, .new]) { [weak self] _, _ in
+            DispatchQueue.main.async {
+                self?.zeroScrollViewInsets()
+                self?.syncSafeAreaInsetsToCSS()
+            }
+        }
+
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(handleKeyboardWillShow(_:)),
+            name: UIResponder.keyboardWillShowNotification,
+            object: nil
+        )
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(handleKeyboardWillHide(_:)),
+            name: UIResponder.keyboardWillHideNotification,
+            object: nil
+        )
+    }
+
+    override func viewSafeAreaInsetsDidChange() {
+        super.viewSafeAreaInsetsDidChange()
+        zeroScrollViewInsets()
+        syncSafeAreaInsetsToCSS()
+    }
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        zeroScrollViewInsets()
+        syncSafeAreaInsetsToCSS()
+    }
+
+    private func zeroScrollViewInsets() {
+        guard let scrollView = webView?.scrollView else { return }
+        if scrollView.contentInset != .zero {
+            scrollView.contentInset = .zero
+        }
+        if scrollView.scrollIndicatorInsets != .zero {
+            scrollView.scrollIndicatorInsets = .zero
+        }
+    }
+
+    func syncSafeAreaInsetsToCSS() {
+        guard let webView = self.webView else { return }
+        let insets = view.window?.safeAreaInsets ?? view.safeAreaInsets
+        let top = String(format: "%.1f", insets.top)
+        let bottom = String(format: "%.1f", insets.bottom)
+        let left = String(format: "%.1f", insets.left)
+        let right = String(format: "%.1f", insets.right)
+
+        let js = """
+        (function(){
+          var r = document.documentElement;
+          if (!r) return;
+          r.classList.add('is-capacitor', 'is-capacitor-ios');
+          r.style.setProperty('--el-safe-top', '\(top)px');
+          r.style.setProperty('--el-safe-bottom', '\(bottom)px');
+          r.style.setProperty('--el-safe-left', '\(left)px');
+          r.style.setProperty('--el-safe-right', '\(right)px');
+        })();
+        """
+        webView.evaluateJavaScript(js, completionHandler: nil)
+    }
+
+    @objc private func handleKeyboardWillShow(_ notification: Notification) {
+        zeroScrollViewInsets()
+        var kbHeight: CGFloat = 0
+        if let frame = notification.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect {
+            kbHeight = max(0, frame.height)
+        }
+        let hStr = String(format: "%.1f", kbHeight)
+        let js = """
+        (function(){
+          var r = document.documentElement;
+          if (!r) return;
+          r.classList.add('el-kb-open');
+          r.style.setProperty('--el-kb-height', '\(hStr)px');
+        })();
+        """
+        webView?.evaluateJavaScript(js, completionHandler: nil)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.06) { [weak self] in
+            self?.zeroScrollViewInsets()
+        }
+    }
+
+    @objc private func handleKeyboardWillHide(_ notification: Notification) {
+        zeroScrollViewInsets()
+        let js = """
+        (function(){
+          var r = document.documentElement;
+          if (!r) return;
+          r.classList.remove('el-kb-open');
+          r.style.setProperty('--el-kb-height', '0px');
+        })();
+        """
+        webView?.evaluateJavaScript(js, completionHandler: nil)
+        syncSafeAreaInsetsToCSS()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.06) { [weak self] in
+            self?.zeroScrollViewInsets()
+            self?.syncSafeAreaInsetsToCSS()
+        }
+    }
+
+    deinit {
+        loadingObservation?.invalidate()
+        NotificationCenter.default.removeObserver(self)
+    }
+
+    #if DEBUG
+    func handleDebugQACommand(url: URL) {
+        guard let comps = URLComponents(url: url, resolvingAgainstBaseURL: false) else { return }
+        var q: [String: String] = [:]
+        comps.queryItems?.forEach { q[$0.name] = $0.value ?? "" }
+        let action = q["action"] ?? "metrics"
+        let outFile = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("elmuslim_qa_\(action).json")
+
+        func writeJSON(_ dict: [String: Any]) {
+            if let data = try? JSONSerialization.data(withJSONObject: dict, options: [.prettyPrinted]) {
+                try? data.write(to: outFile, options: .atomic)
+            }
+        }
+
+        switch action {
+        case "nav":
+            let targetView = q["view"] ?? "home"
+            let theme = q["theme"] ?? ""
+            let lang = q["lang"] ?? ""
+            let js = """
+            (function(){
+              if ('\(theme)' && ['sanctuary','night','rawdah','andalus'].includes('\(theme)')) {
+                document.documentElement.setAttribute('data-theme', '\(theme)');
+              }
+              if ('\(lang)' === 'en' && document.documentElement.lang !== 'en') {
+                var lb = document.getElementById('btn-lang-toggle');
+                if (lb) lb.click();
+              } else if ('\(lang)' === 'ar' && document.documentElement.lang !== 'ar') {
+                var lb2 = document.getElementById('btn-lang-toggle');
+                if (lb2) lb2.click();
+              }
+              document.querySelectorAll('.modal-backdrop.open').forEach(function(m){ m.classList.remove('open'); });
+              var btn = document.querySelector('.dock-btn[data-nav="\(targetView)"], .nav-pill[data-nav="\(targetView)"]');
+              if (btn) btn.click();
+              window.scrollTo(0, 0);
+              return JSON.stringify({ ok: true, view: '\(targetView)', theme: document.documentElement.getAttribute('data-theme'), lang: document.documentElement.lang });
+            })();
+            """
+            webView?.evaluateJavaScript(js) { res, err in
+                writeJSON(["ok": err == nil, "result": (res as? String) ?? "", "error": err?.localizedDescription ?? ""])
+            }
+
+        case "modal":
+            let target = q["target"] ?? "auth"
+            let theme = q["theme"] ?? ""
+            let js = """
+            (function(){
+              if ('\(theme)') {
+                document.documentElement.setAttribute('data-theme', '\(theme)');
+              }
+              document.querySelectorAll('.modal-backdrop.open').forEach(function(m){ m.classList.remove('open'); });
+              if ('\(target)' === 'auth') {
+                document.getElementById('btn-auth-account')?.click();
+              } else if ('\(target)' === 'settings') {
+                document.getElementById('btn-theme-picker')?.click();
+              } else if ('\(target)' === 'delete') {
+                window.EL_OPEN_DELETE_ACCOUNT && window.EL_OPEN_DELETE_ACCOUNT();
+              }
+              return JSON.stringify({
+                ok: true,
+                target: '\(target)',
+                appleBtnVisible: !!(document.getElementById('btn-apple-signin') && getComputedStyle(document.getElementById('btn-apple-signin')).display !== 'none'),
+                appleBtnBg: document.getElementById('btn-apple-signin') ? getComputedStyle(document.getElementById('btn-apple-signin')).backgroundColor : '',
+                googleBtnVisible: !!(document.getElementById('btn-google-signin') && getComputedStyle(document.getElementById('btn-google-signin')).display !== 'none')
+              });
+            })();
+            """
+            webView?.evaluateJavaScript(js) { res, err in
+                writeJSON(["ok": err == nil, "result": (res as? String) ?? "", "error": err?.localizedDescription ?? ""])
+            }
+
+        case "gps":
+            let js = """
+            (function(){
+              var qBtn = document.querySelector('.dock-btn[data-nav="qibla"], .nav-pill[data-nav="qibla"]');
+              if (qBtn) qBtn.click();
+              setTimeout(function(){
+                var gpsBtn = document.getElementById('btn-detect-gps') || document.querySelector('[data-detect-gps]');
+                if (gpsBtn) gpsBtn.click();
+              }, 250);
+              return 'triggered';
+            })();
+            """
+            webView?.evaluateJavaScript(js) { _, _ in
+                DispatchQueue.main.asyncAfter(deadline: .now() + 2.2) { [weak self] in
+                    let checkJS = """
+                    JSON.stringify({
+                      toast: document.getElementById('toast')?.textContent || '',
+                      cityVal: document.getElementById('city-select')?.value || '',
+                      hasPrayerCards: document.querySelectorAll('[data-prayer-card], .prayer-card, .card').length
+                    })
+                    """
+                    self?.webView?.evaluateJavaScript(checkJS) { res, err in
+                        writeJSON(["ok": err == nil, "result": (res as? String) ?? "", "error": err?.localizedDescription ?? ""])
+                    }
+                }
+            }
+
+        case "audio":
+            let js = """
+            (function(){
+              var mBtn = document.querySelector('.dock-btn[data-nav="quran"], .nav-pill[data-nav="quran"]');
+              if (mBtn) mBtn.click();
+              setTimeout(function(){
+                var playBtn = document.getElementById('btn-play-page') || document.querySelector('[data-play-ayah]');
+                if (playBtn) playBtn.click();
+              }, 500);
+              return 'audio-triggered';
+            })();
+            """
+            webView?.evaluateJavaScript(js) { _, _ in
+                DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) { [weak self] in
+                    let checkJS = """
+                    JSON.stringify({
+                      audioReady: true,
+                      ayahCount: document.querySelectorAll('[data-ayah-key], .ayah-inline, .quran-text').length
+                    })
+                    """
+                    self?.webView?.evaluateJavaScript(checkJS) { res, err in
+                        writeJSON(["ok": err == nil, "result": (res as? String) ?? "", "error": err?.localizedDescription ?? ""])
+                    }
+                }
+            }
+
+        case "auth_e2e":
+            let testEmail = "ios26.qa.\(Int(Date().timeIntervalSince1970))@elmuslim.app"
+            let testPass = "ElmuslimQa#2026!"
+            let js = """
+            (async function(){
+              try {
+                window.__QA_AUTH_RESULT__ = { stage: 'starting' };
+                document.getElementById('btn-auth-account')?.click();
+                var fb = window.EL_FIREBASE;
+                await fb.ensureSdkLoaded();
+                var hasIframe = !!document.querySelector('iframe[src*="/__/auth/iframe"]');
+                var u = await fb.signUpWithEmail('مختبر iOS 26', '\(testEmail)', '\(testPass)');
+                var syncRes = await fb.ensureAndSyncProfile(u, { mushafPage: 12, tasbihTotalToday: 33 });
+                await fb.saveUserState(u, { theme: 'sanctuary', cityId: 'makkah', reciterId: 'Alafasy_128kbps', mushafPage: 12, tasbihTotalToday: 33 });
+                var modalClosed = false;
+                document.getElementById('auth-modal')?.classList.remove('open');
+                modalClosed = !document.getElementById('auth-modal')?.classList.contains('open');
+                var chipLabel = document.getElementById('auth-chip-label')?.textContent || '';
+                var delRes = await fb.deleteAccountAndCloudData(u, { reauthPassword: '\(testPass)' });
+                window.__QA_AUTH_RESULT__ = {
+                  ok: true,
+                  uid: u.uid,
+                  hasBlockedAuthIframe: hasIframe,
+                  profileCreated: !!syncRes,
+                  modalClosedAfterSync: modalClosed,
+                  chipLabelAfterLogin: chipLabel,
+                  deletedUid: delRes?.deletedUid || ''
+                };
+              } catch (e) {
+                window.__QA_AUTH_RESULT__ = { ok: false, code: e?.code || '', message: e?.message || String(e) };
+              }
+            })();
+            """
+            webView?.evaluateJavaScript(js, completionHandler: nil)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 7.5) { [weak self] in
+                self?.webView?.evaluateJavaScript("JSON.stringify(window.__QA_AUTH_RESULT__ || {stage:'timeout'})") { res, err in
+                    writeJSON(["ok": err == nil, "result": (res as? String) ?? "", "error": err?.localizedDescription ?? ""])
+                }
+            }
+
+        default:
+            let insets = view.window?.safeAreaInsets ?? view.safeAreaInsets
+            let js = """
+            (function(){
+              var r = document.documentElement;
+              var hdr = document.querySelector('.site-header');
+              var dock = document.querySelector('.mobile-dock');
+              var hdrRect = hdr ? hdr.getBoundingClientRect() : null;
+              var dockRect = dock ? dock.getBoundingClientRect() : null;
+              var dockSpan = document.querySelector('.dock-btn span');
+              var spanStyle = dockSpan ? getComputedStyle(dockSpan) : null;
+              return JSON.stringify({
+                viewportW: window.innerWidth,
+                viewportH: window.innerHeight,
+                cssSafeTop: r.style.getPropertyValue('--el-safe-top'),
+                cssSafeBottom: r.style.getPropertyValue('--el-safe-bottom'),
+                headerPadTop: hdr ? getComputedStyle(hdr).paddingTop : '',
+                headerHeight: hdrRect ? hdrRect.height : 0,
+                dockBottomGap: dockRect ? (window.innerHeight - dockRect.bottom) : 0,
+                dockLineHeight: spanStyle ? spanStyle.lineHeight : '',
+                dockOverflow: spanStyle ? spanStyle.overflow : '',
+                nativeFbInjected: !!window.__ELMUSLIM_NATIVE_FIREBASE__,
+                hasNativePlugin: !!(window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.ElmuslimNative)
+              });
+            })();
+            """
+            webView?.evaluateJavaScript(js) { [weak self] res, err in
+                let svInset = self?.webView?.scrollView.contentInset ?? .zero
+                writeJSON([
+                    "ok": err == nil,
+                    "uikitSafeTop": insets.top,
+                    "uikitSafeBottom": insets.bottom,
+                    "scrollViewInsetTop": svInset.top,
+                    "scrollViewInsetBottom": svInset.bottom,
+                    "dom": (res as? String) ?? "",
+                    "error": err?.localizedDescription ?? ""
+                ])
+            }
+        }
+    }
+    #endif
+}
+
+// MARK: - ElmuslimNativePlugin (Sign in with Apple, Google PKCE S256, Optional Location & Local Prayer Notifications)
+
+@objc(ElmuslimNativePlugin)
+class ElmuslimNativePlugin: CAPInstancePlugin,
+                            CAPBridgedPlugin,
+                            ASAuthorizationControllerDelegate,
+                            ASAuthorizationControllerPresentationContextProviding,
+                            ASWebAuthenticationPresentationContextProviding,
+                            CLLocationManagerDelegate {
+
+    public let identifier = "ElmuslimNativePlugin"
+    public let jsName = "ElmuslimNative"
+    public let pluginMethods: [CAPPluginMethod] = [
+        CAPPluginMethod(name: "signInWithApple", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "signInWithGoogle", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "getCurrentLocation", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "checkNotificationPermission", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "requestNotificationPermission", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "schedulePrayerNotifications", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "cancelPrayerNotifications", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "presentLocalNotification", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "setStatusBarStyle", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "openExternalUrl", returnType: CAPPluginReturnPromise)
+    ]
+
+    // Strong references retained throughout Face ID & OAuth lifecycles
+    private var authController: ASAuthorizationController?
+    private var pendingAppleCall: CAPPluginCall?
+    private var currentRawNonce: String?
+
+    private var webAuthSession: ASWebAuthenticationSession?
+    private var pendingGoogleCall: CAPPluginCall?
+
+    private var locationManager: CLLocationManager?
+    private var pendingLocationCall: CAPPluginCall?
+
+    // MARK: 1. Sign in with Apple (ASAuthorizationAppleIDProvider + SHA-256 Nonce + UserDefaults FullName Persistence)
+
+    @objc func signInWithApple(_ call: CAPPluginCall) {
+        let rawNonce = Self.generateSecureRandomString(length: 32)
+        let hashedNonce = Self.sha256Hex(rawNonce)
+
+        self.currentRawNonce = rawNonce
+        self.pendingAppleCall = call
+
+        DispatchQueue.main.async { [weak self] in
+            guard let self = self else { return }
+            let provider = ASAuthorizationAppleIDProvider()
+            let request = provider.createRequest()
+            request.requestedScopes = [.fullName, .email]
+            request.nonce = hashedNonce
+
+            let controller = ASAuthorizationController(authorizationRequests: [request])
+            controller.delegate = self
+            controller.presentationContextProvider = self
+            self.authController = controller
+            controller.performRequests()
+        }
+    }
+
+    func presentationAnchor(for controller: ASAuthorizationController) -> ASPresentationAnchor {
+        if let win = bridge?.viewController?.view.window {
+            return win
+        }
+        return UIApplication.shared.connectedScenes
+            .compactMap { $0 as? UIWindowScene }
+            .flatMap { $0.windows }
+            .first { $0.isKeyWindow } ?? ASPresentationAnchor()
+    }
+
+    func authorizationController(controller: ASAuthorizationController, didCompleteWithAuthorization authorization: ASAuthorization) {
+        defer {
+            self.authController = nil
+            self.pendingAppleCall = nil
+            self.currentRawNonce = nil
+        }
+
+        guard let call = self.pendingAppleCall else { return }
+        guard let credential = authorization.credential as? ASAuthorizationAppleIDCredential,
+              let tokenData = credential.identityToken,
+              let idToken = String(data: tokenData, encoding: .utf8),
+              !idToken.isEmpty else {
+            call.reject("Missing Apple identity token", "ERR_APPLE_TOKEN")
+            return
+        }
+
+        let authCode = credential.authorizationCode.flatMap { String(data: $0, encoding: .utf8) } ?? ""
+        let userId = credential.user
+        let defaults = UserDefaults.standard
+        let nameKey = "elmuslim.apple.fullname.\(userId)"
+        let emailKey = "elmuslim.apple.email.\(userId)"
+
+        var fullNameString = ""
+        if let nameComps = credential.fullName {
+            let parts = [nameComps.givenName, nameComps.familyName]
+                .compactMap { $0?.trimmingCharacters(in: .whitespacesAndNewlines) }
+                .filter { !$0.isEmpty }
+            fullNameString = parts.joined(separator: " ")
+            if !fullNameString.isEmpty {
+                defaults.set(fullNameString, forKey: nameKey)
+            }
+        }
+        if fullNameString.isEmpty {
+            fullNameString = defaults.string(forKey: nameKey) ?? ""
+        }
+
+        var emailString = credential.email ?? ""
+        if !emailString.isEmpty {
+            defaults.set(emailString, forKey: emailKey)
+        } else {
+            emailString = defaults.string(forKey: emailKey) ?? ""
+        }
+
+        call.resolve([
+            "idToken": idToken,
+            "rawNonce": self.currentRawNonce ?? "",
+            "authorizationCode": authCode,
+            "fullName": fullNameString,
+            "email": emailString,
+            "user": userId
+        ])
+    }
+
+    func authorizationController(controller: ASAuthorizationController, didCompleteWithError error: Error) {
+        let call = self.pendingAppleCall
+        self.authController = nil
+        self.pendingAppleCall = nil
+        self.currentRawNonce = nil
+
+        if let authError = error as? ASAuthorizationError, authError.code == .canceled {
+            call?.reject("User canceled Sign in with Apple", "ERR_CANCELED", error)
+        } else {
+            call?.reject(error.localizedDescription, "ERR_APPLE_AUTH", error)
+        }
+    }
+
+    // MARK: 2. Google Sign-In (ASWebAuthenticationSession + PKCE S256)
+
+    @objc func signInWithGoogle(_ call: CAPPluginCall) {
+        guard let plistURL = Bundle.main.url(forResource: "GoogleService-Info", withExtension: "plist"),
+              let data = try? Data(contentsOf: plistURL),
+              let plist = try? PropertyListSerialization.propertyList(from: data, options: [], format: nil) as? [String: Any],
+              let clientId = plist["CLIENT_ID"] as? String, !clientId.isEmpty,
+              let reversedClientId = plist["REVERSED_CLIENT_ID"] as? String, !reversedClientId.isEmpty else {
+            call.reject("GoogleService-Info.plist CLIENT_ID is missing", "ERR_CONFIG")
+            return
+        }
+
+        let codeVerifier = Self.generatePKCEVerifier()
+        let codeChallenge = Self.sha256Base64URL(codeVerifier)
+        let state = Self.generateSecureRandomString(length: 24)
+        let redirectURI = "\(reversedClientId):/oauth2redirect"
+
+        var comps = URLComponents(string: "https://accounts.google.com/o/oauth2/v2/auth")!
+        comps.queryItems = [
+            URLQueryItem(name: "client_id", value: clientId),
+            URLQueryItem(name: "redirect_uri", value: redirectURI),
+            URLQueryItem(name: "response_type", value: "code"),
+            URLQueryItem(name: "scope", value: "openid email profile"),
+            URLQueryItem(name: "code_challenge", value: codeChallenge),
+            URLQueryItem(name: "code_challenge_method", value: "S256"),
+            URLQueryItem(name: "state", value: state),
+            URLQueryItem(name: "prompt", value: "select_account")
+        ]
+
+        guard let authURL = comps.url else {
+            call.reject("Invalid Google OAuth URL", "ERR_OAUTH_URL")
+            return
+        }
+
+        self.pendingGoogleCall = call
+
+        DispatchQueue.main.async { [weak self] in
+            guard let self = self else { return }
+            let session = ASWebAuthenticationSession(url: authURL, callbackURLScheme: reversedClientId) { [weak self] callbackURL, error in
+                guard let self = self else { return }
+                let activeCall = self.pendingGoogleCall
+                self.webAuthSession = nil
+                self.pendingGoogleCall = nil
+
+                if let error = error {
+                    if (error as NSError).code == ASWebAuthenticationSessionError.canceledLogin.rawValue {
+                        activeCall?.reject("User canceled Google Sign-In", "ERR_CANCELED", error)
+                    } else {
+                        activeCall?.reject(error.localizedDescription, "ERR_GOOGLE_AUTH", error)
+                    }
+                    return
+                }
+
+                guard let callbackURL = callbackURL,
+                      let cbComps = URLComponents(url: callbackURL, resolvingAgainstBaseURL: false) else {
+                    activeCall?.reject("Missing OAuth callback URL", "ERR_GOOGLE_CALLBACK")
+                    return
+                }
+
+                let items = cbComps.queryItems ?? []
+                let returnedState = items.first(where: { $0.name == "state" })?.value ?? ""
+                if returnedState != state {
+                    activeCall?.reject("OAuth state mismatch", "ERR_GOOGLE_STATE")
+                    return
+                }
+                if let oauthErr = items.first(where: { $0.name == "error" })?.value {
+                    activeCall?.reject("Google OAuth error: \(oauthErr)", oauthErr == "access_denied" ? "ERR_CANCELED" : "ERR_GOOGLE_OAUTH")
+                    return
+                }
+                guard let code = items.first(where: { $0.name == "code" })?.value, !code.isEmpty else {
+                    activeCall?.reject("Missing authorization code", "ERR_GOOGLE_CODE")
+                    return
+                }
+
+                self.exchangeGoogleCodeForTokens(
+                    code: code,
+                    codeVerifier: codeVerifier,
+                    clientId: clientId,
+                    redirectURI: redirectURI,
+                    call: activeCall
+                )
+            }
+            session.presentationContextProvider = self
+            session.prefersEphemeralWebBrowserSession = false
+            self.webAuthSession = session
+            session.start()
+        }
+    }
+
+    func presentationAnchor(for session: ASWebAuthenticationSession) -> ASPresentationAnchor {
+        if let win = bridge?.viewController?.view.window {
+            return win
+        }
+        return UIApplication.shared.connectedScenes
+            .compactMap { $0 as? UIWindowScene }
+            .flatMap { $0.windows }
+            .first { $0.isKeyWindow } ?? ASPresentationAnchor()
+    }
+
+    private func exchangeGoogleCodeForTokens(code: String, codeVerifier: String, clientId: String, redirectURI: String, call: CAPPluginCall?) {
+        guard let tokenURL = URL(string: "https://oauth2.googleapis.com/token") else {
+            call?.reject("Invalid token endpoint", "ERR_TOKEN_URL")
+            return
+        }
+
+        var req = URLRequest(url: tokenURL)
+        req.httpMethod = "POST"
+        req.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
+
+        var bodyComps = URLComponents()
+        bodyComps.queryItems = [
+            URLQueryItem(name: "client_id", value: clientId),
+            URLQueryItem(name: "code", value: code),
+            URLQueryItem(name: "code_verifier", value: codeVerifier),
+            URLQueryItem(name: "grant_type", value: "authorization_code"),
+            URLQueryItem(name: "redirect_uri", value: redirectURI)
+        ]
+        req.httpBody = bodyComps.percentEncodedQuery?.data(using: .utf8)
+
+        URLSession.shared.dataTask(with: req) { data, _, err in
+            if let err = err {
+                call?.reject(err.localizedDescription, "ERR_TOKEN_NETWORK", err)
+                return
+            }
+            guard let data = data,
+                  let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+                call?.reject("Invalid token response", "ERR_TOKEN_PARSE")
+                return
+            }
+            let idToken = (json["id_token"] as? String) ?? ""
+            let accessToken = (json["access_token"] as? String) ?? ""
+            if idToken.isEmpty && accessToken.isEmpty {
+                let desc = (json["error_description"] as? String) ?? (json["error"] as? String) ?? "Token exchange failed"
+                call?.reject(desc, "ERR_TOKEN_EXCHANGE")
+                return
+            }
+            call?.resolve([
+                "idToken": idToken,
+                "accessToken": accessToken
+            ])
+        }.resume()
+    }
+
+    // MARK: 3. Optional Foreground Location (Guideline 5.1.1 — WhenInUse Only, User-Triggered Only)
+
+    @objc func getCurrentLocation(_ call: CAPPluginCall) {
+        DispatchQueue.main.async { [weak self] in
+            guard let self = self else { return }
+            if self.locationManager == nil {
+                let mgr = CLLocationManager()
+                mgr.delegate = self
+                mgr.desiredAccuracy = kCLLocationAccuracyHundredMeters
+                self.locationManager = mgr
+            }
+            guard let mgr = self.locationManager else {
+                call.reject("Location manager unavailable", "ERR_LOCATION_UNAVAILABLE")
+                return
+            }
+
+            let status = mgr.authorizationStatus
+            switch status {
+            case .notDetermined:
+                self.pendingLocationCall = call
+                mgr.requestWhenInUseAuthorization()
+            case .authorizedWhenInUse, .authorizedAlways:
+                if let cached = mgr.location, abs(cached.timestamp.timeIntervalSinceNow) < 300 {
+                    call.resolve([
+                        "latitude": cached.coordinate.latitude,
+                        "longitude": cached.coordinate.longitude,
+                        "altitude": cached.altitude
+                    ])
+                    return
+                }
+                self.pendingLocationCall = call
+                mgr.requestLocation()
+            case .denied, .restricted:
+                call.reject("Location permission denied", "ERR_LOCATION_DENIED")
+            @unknown default:
+                call.reject("Unknown location state", "ERR_LOCATION_UNKNOWN")
+            }
+        }
+    }
+
+    func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
+        guard let call = self.pendingLocationCall else { return }
+        switch manager.authorizationStatus {
+        case .authorizedWhenInUse, .authorizedAlways:
+            manager.requestLocation()
+        case .denied, .restricted:
+            self.pendingLocationCall = nil
+            call.reject("Location permission denied", "ERR_LOCATION_DENIED")
+        default:
+            break
+        }
+    }
+
+    func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
+        guard let call = self.pendingLocationCall else { return }
+        self.pendingLocationCall = nil
+        if let loc = locations.last {
+            call.resolve([
+                "latitude": loc.coordinate.latitude,
+                "longitude": loc.coordinate.longitude,
+                "altitude": loc.altitude
+            ])
+        } else {
+            call.reject("No coordinates returned", "ERR_LOCATION_EMPTY")
+        }
+    }
+
+    func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
+        guard let call = self.pendingLocationCall else { return }
+        self.pendingLocationCall = nil
+        call.reject(error.localizedDescription, "ERR_LOCATION_FAIL", error)
+    }
+
+    // MARK: 4. Local Prayer & Adhkar Notifications (UNUserNotificationCenter — User-Triggered Only)
+
+    @objc func checkNotificationPermission(_ call: CAPPluginCall) {
+        UNUserNotificationCenter.current().getNotificationSettings { settings in
+            let status: String
+            switch settings.authorizationStatus {
+            case .authorized, .provisional, .ephemeral:
+                status = "granted"
+            case .denied:
+                status = "denied"
+            case .notDetermined:
+                status = "default"
+            @unknown default:
+                status = "default"
+            }
+            call.resolve(["status": status])
+        }
+    }
+
+    @objc func requestNotificationPermission(_ call: CAPPluginCall) {
+        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge]) { granted, _ in
+            call.resolve(["status": granted ? "granted" : "denied"])
+        }
+    }
+
+    @objc func schedulePrayerNotifications(_ call: CAPPluginCall) {
+        let items = call.getArray("items", JSObject.self) ?? []
+        let center = UNUserNotificationCenter.current()
+
+        center.getPendingNotificationRequests { existing in
+            let oldIds = existing.map { $0.identifier }.filter { $0.hasPrefix("elmuslim_prayer_") }
+            if !oldIds.isEmpty {
+                center.removePendingNotificationRequests(withIdentifiers: oldIds)
+            }
+
+            let nowMs = Date().timeIntervalSince1970 * 1000.0
+            var scheduledCount = 0
+
+            for item in items.prefix(48) {
+                guard let rawId = item["id"] as? String,
+                      let title = item["title"] as? String,
+                      let body = item["body"] as? String else { continue }
+                let triggerMs: Double
+                if let num = item["triggerAtMs"] as? NSNumber {
+                    triggerMs = num.doubleValue
+                } else if let dbl = item["triggerAtMs"] as? Double {
+                    triggerMs = dbl
+                } else {
+                    continue
+                }
+                guard triggerMs > nowMs + 2000 else { continue }
+
+                let content = UNMutableNotificationContent()
+                content.title = title
+                content.body = body
+                content.sound = .default
+
+                let fireDate = Date(timeIntervalSince1970: triggerMs / 1000.0)
+                let comps = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute, .second], from: fireDate)
+                let trigger = UNCalendarNotificationTrigger(dateMatching: comps, repeats: false)
+                let req = UNNotificationRequest(identifier: "elmuslim_prayer_\(rawId)", content: content, trigger: trigger)
+                center.add(req, withCompletionHandler: nil)
+                scheduledCount += 1
+            }
+
+            call.resolve(["scheduled": scheduledCount])
+        }
+    }
+
+    @objc func cancelPrayerNotifications(_ call: CAPPluginCall) {
+        let center = UNUserNotificationCenter.current()
+        center.getPendingNotificationRequests { existing in
+            let ids = existing.map { $0.identifier }.filter { $0.hasPrefix("elmuslim_prayer_") }
+            if !ids.isEmpty {
+                center.removePendingNotificationRequests(withIdentifiers: ids)
+            }
+            call.resolve(["canceled": ids.count])
+        }
+    }
+
+    @objc func presentLocalNotification(_ call: CAPPluginCall) {
+        let id = call.getString("id") ?? UUID().uuidString
+        let title = call.getString("title") ?? "المسلم"
+        let body = call.getString("body") ?? ""
+
+        let content = UNMutableNotificationContent()
+        content.title = title
+        content.body = body
+        content.sound = .default
+
+        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: 1, repeats: false)
+        let req = UNNotificationRequest(identifier: "elmuslim_prayer_now_\(id)", content: content, trigger: trigger)
+        UNUserNotificationCenter.current().add(req) { err in
+            if let err = err {
+                call.reject(err.localizedDescription, "ERR_NOTIF_ADD", err)
+            } else {
+                call.resolve(["ok": true])
+            }
+        }
+    }
+
+    // MARK: 5. Dynamic Status Bar & External Browser
+
+    @objc func setStatusBarStyle(_ call: CAPPluginCall) {
+        let darkText = call.getBool("darkText") ?? true
+        DispatchQueue.main.async { [weak self] in
+            if let vc = self?.bridge?.viewController as? CAPBridgeViewController {
+                vc.setStatusBarStyle(darkText ? .darkContent : .lightContent)
+            }
+            call.resolve(["ok": true])
+        }
+    }
+
+    @objc func openExternalUrl(_ call: CAPPluginCall) {
+        guard let raw = call.getString("url"), let url = URL(string: raw) else {
+            call.reject("Invalid URL", "ERR_URL")
+            return
+        }
+        DispatchQueue.main.async {
+            UIApplication.shared.open(url, options: [:]) { ok in
+                call.resolve(["opened": ok])
+            }
+        }
+    }
+
+    // MARK: - Cryptographic Helpers (PKCE S256 & Apple Nonce)
+
+    private static func generateSecureRandomString(length: Int) -> String {
+        let charset = Array("0123456789ABCDEFGHIJKLMNOPQRSTUVXYZabcdefghijklmnopqrstuvwxyz-._")
+        var result = ""
+        result.reserveCapacity(length)
+        var randomBytes = [UInt8](repeating: 0, count: length)
+        let status = SecRandomCopyBytes(kSecRandomDefault, randomBytes.count, &randomBytes)
+        if status == errSecSuccess {
+            for b in randomBytes {
+                result.append(charset[Int(b) % charset.count])
+            }
+        } else {
+            for _ in 0..<length {
+                result.append(charset.randomElement()!)
+            }
+        }
+        return result
+    }
+
+    private static func generatePKCEVerifier() -> String {
+        var bytes = [UInt8](repeating: 0, count: 32)
+        _ = SecRandomCopyBytes(kSecRandomDefault, bytes.count, &bytes)
+        return Data(bytes).base64EncodedString()
+            .replacingOccurrences(of: "+", with: "-")
+            .replacingOccurrences(of: "/", with: "_")
+            .replacingOccurrences(of: "=", with: "")
+    }
+
+    private static func sha256Hex(_ input: String) -> String {
+        let digest = SHA256.hash(data: Data(input.utf8))
+        return digest.map { String(format: "%02x", $0) }.joined()
+    }
+
+    private static func sha256Base64URL(_ input: String) -> String {
+        let digest = SHA256.hash(data: Data(input.utf8))
+        return Data(digest).base64EncodedString()
+            .replacingOccurrences(of: "+", with: "-")
+            .replacingOccurrences(of: "/", with: "_")
+            .replacingOccurrences(of: "=", with: "")
+    }
+}

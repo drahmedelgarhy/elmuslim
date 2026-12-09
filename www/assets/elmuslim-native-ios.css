@@ -1,0 +1,184 @@
+/* ============================================================================
+   ELMUSLIM Native iOS (WKWebView) & Huawei HMS Safe-Area, CoreText Arabic
+   Diacritics Protection & Apple/Google Auth Styling
+   ============================================================================ */
+:root {
+  --el-safe-top: env(safe-area-inset-top, 0px);
+  --el-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --el-safe-left: env(safe-area-inset-left, 0px);
+  --el-safe-right: env(safe-area-inset-right, 0px);
+  --el-kb-height: 0px;
+}
+
+/* Android MainActivity already consumes WindowInsets natively on android.R.id.content */
+html.is-capacitor-android {
+  --el-safe-top: 0px;
+  --el-safe-bottom: 0px;
+  --el-safe-left: 0px;
+  --el-safe-right: 0px;
+}
+
+/* iOS Full-Bleed WKWebView (ios.contentInset = "never") Dynamic Island & Notch Clearance */
+html.is-capacitor-ios body {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  overscroll-behavior-y: none;
+}
+
+html.is-capacitor-ios .site-header {
+  padding-top: max(var(--el-safe-top, 0px), env(safe-area-inset-top, 0px));
+  padding-left: max(var(--el-safe-left, 0px), env(safe-area-inset-left, 0px));
+  padding-right: max(var(--el-safe-right, 0px), env(safe-area-inset-right, 0px));
+}
+
+@media (max-width: 720px) {
+  html.is-capacitor-ios .header-inner {
+    padding: 8px 12px 10px;
+    gap: 6px;
+  }
+  html.is-capacitor-ios .header-actions {
+    gap: 5px;
+  }
+  html.is-capacitor-ios .live-prayer-chip {
+    display: none;
+  }
+}
+
+/* Bottom Dock Clearance Above iOS Home Indicator + Keyboard Auto-Hide */
+html.is-capacitor-ios .mobile-dock {
+  bottom: calc(8px + max(var(--el-safe-bottom, 0px), env(safe-area-inset-bottom, 0px)));
+  left: calc(10px + max(var(--el-safe-left, 0px), env(safe-area-inset-left, 0px)));
+  right: calc(10px + max(var(--el-safe-right, 0px), env(safe-area-inset-right, 0px)));
+  padding: 7px 6px 8px;
+  transition: transform 0.22s ease, opacity 0.18s ease;
+}
+
+html.el-kb-open .mobile-dock {
+  transform: translateY(160%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (max-width: 960px) {
+  html.is-capacitor-ios .app-main {
+    padding-bottom: calc(96px + max(var(--el-safe-bottom, 0px), env(safe-area-inset-bottom, 0px)));
+  }
+  html.is-capacitor-ios .site-footer {
+    padding-bottom: calc(112px + max(var(--el-safe-bottom, 0px), env(safe-area-inset-bottom, 0px)));
+  }
+}
+
+/* CoreText Arabic Diacritics & Descenders Protection:
+   NEVER combine tight line-height (leading-none) with overflow:hidden/truncate on Arabic UI */
+.dock-btn {
+  line-height: 1.42 !important;
+  overflow: visible !important;
+  padding: 6px 2px 7px !important;
+}
+
+.dock-btn span {
+  line-height: 1.42 !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  padding-bottom: 1px;
+  display: inline-block;
+}
+
+.nav-pill,
+.nav-pill span,
+.pill-tag,
+.seg-item,
+.btn,
+.account-chip-label {
+  line-height: 1.45;
+}
+
+.account-chip-label {
+  padding-block: 2px;
+}
+
+.quran-text {
+  line-height: 2.15;
+  overflow: visible;
+  padding-block: 4px;
+}
+
+/* Modal Stack Above Bottom Dock (z >= 80, strictly covering z-index:45 dock) + Safe-Area Padding */
+.modal-backdrop {
+  z-index: 85 !important;
+  padding-top: calc(16px + max(var(--el-safe-top, 0px), env(safe-area-inset-top, 0px))) !important;
+  padding-bottom: calc(16px + max(var(--el-safe-bottom, 0px), env(safe-area-inset-bottom, 0px))) !important;
+  padding-left: calc(16px + max(var(--el-safe-left, 0px), env(safe-area-inset-left, 0px))) !important;
+  padding-right: calc(16px + max(var(--el-safe-right, 0px), env(safe-area-inset-right, 0px))) !important;
+}
+
+.modal-backdrop > .card,
+.modal-backdrop > .adhan-sanctuary {
+  max-height: calc(100dvh - 36px - max(var(--el-safe-top, 0px), env(safe-area-inset-top, 0px)) - max(var(--el-safe-bottom, 0px), env(safe-area-inset-bottom, 0px)));
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.toast {
+  z-index: 96 !important;
+  line-height: 1.5 !important;
+  padding-top: 10px !important;
+  padding-bottom: 10px !important;
+}
+
+html.is-capacitor-ios .toast {
+  bottom: calc(88px + max(var(--el-safe-bottom, 0px), env(safe-area-inset-bottom, 0px))) !important;
+}
+
+/* Official Sign in with Apple Button — Preserves Pure White High-Contrast Surface in Dark Mode */
+.btn-apple,
+.btn-apple[data-preserve-light="true"],
+html[data-theme="night"] .btn-apple[data-preserve-light="true"],
+html.high-contrast .btn-apple[data-preserve-light="true"] {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 16px;
+  margin-bottom: 10px;
+  border-radius: 14px;
+  background-color: #FFFFFF !important;
+  background: #FFFFFF !important;
+  color: #000000 !important;
+  border: 1.5px solid rgba(15, 23, 42, 0.22) !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-family: inherit;
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 1.4;
+  cursor: pointer;
+  transition: transform 0.16s ease, box-shadow 0.16s ease, opacity 0.16s ease;
+}
+
+.btn-apple svg {
+  width: 19px;
+  height: 19px;
+  fill: #000000 !important;
+  color: #000000 !important;
+  flex-shrink: 0;
+}
+
+.btn-apple span {
+  color: #000000 !important;
+}
+
+.btn-apple:active {
+  transform: scale(0.985);
+}
+
+.btn-apple:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Hide Apple Sign-In button on Android/Huawei native only (shown prominently on iOS) */
+html.is-capacitor-android #btn-apple-signin {
+  display: none !important;
+}

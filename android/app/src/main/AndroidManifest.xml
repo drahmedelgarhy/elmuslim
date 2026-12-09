@@ -2,7 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Minimal, justified permissions only -->
+    <!-- Minimal, justified permissions only (100% Zero-GMS / Huawei HMS Compatible) -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
@@ -10,10 +10,13 @@
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
 
+    <!-- Optional runtime local notifications for Prayer Times & Adhkar reminders (user-triggered only) -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
     <!-- Explicitly strip Advertising ID (zero ad SDKs, zero tracking, family-friendly compliance) -->
     <uses-permission android:name="com.google.android.gms.permission.AD_ID" tools:node="remove" />
 
-    <!-- Do not exclude Wi-Fi tablets or GPS-less devices on Google Play -->
+    <!-- Do not exclude Wi-Fi tablets, Huawei HMS devices, or GPS-less devices -->
     <uses-feature android:name="android.hardware.location" android:required="false" />
     <uses-feature android:name="android.hardware.location.gps" android:required="false" />
     <uses-feature android:name="android.hardware.location.network" android:required="false" />
@@ -44,7 +47,7 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
-            <!-- Verified Android App Links for https://elmuslim.app -->
+            <!-- Verified App Links for https://elmuslim.app -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -54,6 +57,28 @@
             </intent-filter>
 
         </activity>
+
+        <!-- Zero-GMS OAuth 2.0 PKCE Callback Trampoline for Google Sign-In on Huawei HMS & Android -->
+        <activity
+            android:name=".OAuthRedirectActivity"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            android:launchMode="singleTask"
+            android:noHistory="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:scheme="com.googleusercontent.apps.679122689369-mduc6flormthfo5pfn8fpt4dij55rlco"
+                    android:path="/oauth2redirect" />
+            </intent-filter>
+        </activity>
+
+        <!-- Local Prayer & Adhkar Alarm Receiver (Zero FCM / Zero GMS) -->
+        <receiver
+            android:name=".ElmuslimAlarmReceiver"
+            android:exported="false" />
 
         <provider
             android:name="androidx.core.content.FileProvider"

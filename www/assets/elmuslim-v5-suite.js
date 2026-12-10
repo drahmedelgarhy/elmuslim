@@ -439,19 +439,15 @@
   let mushafToolsDrawerOpen = false;
 
   function openFitScreenMushaf(keepToolsState = false) {
-    const app = getApp();
-    const st = app?.getState?.();
-    if (!st || st.view !== 'quran') {
-      app?.navigate?.('quran');
-      setTimeout(() => openFitScreenMushaf(false), 260);
-      return;
-    }
-
-    const innerSrc = document.getElementById('mushaf-body-inner');
-    if (!innerSrc) {
-      setTimeout(() => openFitScreenMushaf(keepToolsState), 220);
-      return;
-    }
+    try {
+      const app = getApp();
+      const st = app?.getState?.() || {};
+      const innerSrc = document.getElementById('mushaf-body-inner');
+      if (!innerSrc) {
+        if (st.view !== 'quran') app?.navigate?.('quran');
+        setTimeout(() => openFitScreenMushaf(false), 260);
+        return;
+      }
 
     if (!keepToolsState) mushafToolsDrawerOpen = false;
 
@@ -644,6 +640,10 @@
         const dx = (e.changedTouches?.[0]?.clientX || 0) - fitTouchStartX;
         if (Math.abs(dx) > 55) flipPage(dx > 0 ? 1 : -1);
       }, { passive: true });
+    }
+    } catch (err) {
+      console.error('[EL_V5] openFitScreenMushaf error:', err);
+      getApp()?.toast('خطأ في فتح المصحف: ' + (err?.message || String(err)));
     }
   }
 
@@ -1166,6 +1166,16 @@
     lockHeaderClearance();
     const moreBtn = document.getElementById('btn-more-drawer');
     if (moreBtn) moreBtn.onclick = () => openMoreDrawer();
+
+    // Capture-phase delegated click ensures Full-Screen Madinah Mushaf ALWAYS opens on first tap!
+    document.addEventListener('click', (ev) => {
+      const fitBtn = ev.target && ev.target.closest ? ev.target.closest('#btn-mushaf-fit-fullscreen') : null;
+      if (fitBtn) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        openFitScreenMushaf(false);
+      }
+    }, true);
 
     const authBody = document.getElementById('auth-modal-body');
     if (authBody) {

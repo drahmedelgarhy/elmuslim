@@ -1772,3 +1772,30 @@ body.mushaf-fit-mode .mobile-dock {
 .madinah-tools-sheet.open {
   display: block;
 }
+
+/* ============================================================================
+   PEARL WHITE DAY THEME (Default sanctuary = Luminous Pearl White; Andalus = Warm Cream)
+   ============================================================================ */
+html[data-theme="sanctuary"],
+:root {
+  --bg-canvas: #F8FAFC !important;
+  --bg-surface: #FFFFFF !important;
+  --bg-surface-soft: #F1F5F9 !important;
+  --border-hairline: rgba(15, 23, 42, 0.08) !important;
+  --border-medium: rgba(15, 23, 42, 0.13) !important;
+}
+
+@media (max-width: 1040px) {
+  html[data-theme="sanctuary"] .site-header,
+  html[data-theme="sanctuary"] .mobile-dock {
+    background: rgba(255, 255, 255, 0.95) !important;
+    border-color: rgba(15, 23, 42, 0.1) !important;
+  }
+}
+
+/* Keep Andalus as the dedicated Warm Cream / Parchment option users can choose in Theme Picker */
+html[data-theme="andalus"] {
+  --bg-canvas: #FAF6EE !important;
+  --bg-surface: #FFFDF8 !important;
+  --bg-surface-soft: #F3ECE0 !important;
+}

@@ -369,9 +369,9 @@
     const badge = document.getElementById('el-qibla-align-badge');
     if (badge) {
       if (q.atKaaba) {
-        badge.innerHTML = '✨ أنت في رحاب الكعبة المشرفة مباشرة';
+        badge.innerHTML = '۞ أنت في رحاب الكعبة المشرفة مباشرة';
       } else if (aligned) {
-        badge.innerHTML = '✨ القبلة صحيحة — الكعبة المشرفة أمامك مباشرة';
+        badge.innerHTML = '۞ القبلة صحيحة — الكعبة المشرفة أمامك مباشرة';
       } else {
         const dirWord = delta > 0 ? 'نحو اليمين ↻' : 'نحو اليسار ↺';
         badge.innerHTML = `أدِر الهاتف <strong>${Math.round(absDelta)}°</strong> ${dirWord}`;
@@ -913,7 +913,7 @@
     // Inject the 4 new encyclopedia tabs into the Library segment rail
     if (!rail.querySelector('[data-gem-tab]')) {
       const extraBtns = [
-        ['asma99', '✨ أسماء الله الـ ٩٩'],
+        ['asma99', '۞ أسماء الله الـ ٩٩'],
         ['nawawi42', '📜 الأربعون النووية'],
         ['ruqyah', '🤲 الرقية والأدعية'],
         ['fiqh', '🕌 دليل الصلاة والعمرة'],

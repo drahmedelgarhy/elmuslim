@@ -389,7 +389,7 @@
     if (prefs.hasanatEnabled) {
       const hasanatItems = prefs.hasanatSlots.map((slot, idx) => ({
         id: `elmuslim_hasanat_${idx + 1}`,
-        title: '✨ هل أخذت حسنات اليوم؟',
+        title: '۞ هل أخذت حسنات اليوم؟',
         body: HASANAT_MESSAGES[idx % HASANAT_MESSAGES.length],
         triggerAtMs: parseTodayTimeMs(slot, 0),
         repeatsDaily: true,
@@ -874,7 +874,7 @@
         <input type="checkbox" id="notif-wird-toggle" ${prefs.wirdEnabled ? 'checked' : ''} style="width:22px;height:22px;accent-color:var(--emerald);" />
       </div>
 
-      <h3 style="margin:14px 0 8px;font-size:14px;color:var(--emerald);">✨ تذكيرات الحسنات والأذكار (٥ إشعارات يومياً)</h3>
+      <h3 style="margin:14px 0 8px;font-size:14px;color:var(--emerald);">۞ تذكيرات الحسنات والأذكار (٥ إشعارات يومياً)</h3>
       <div class="notif-row">
         <div style="flex:1;">
           <strong style="font-size:13.5px;">هل أخذت حسنات اليوم؟</strong>

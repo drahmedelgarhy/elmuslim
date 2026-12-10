@@ -305,9 +305,10 @@
     const theme = document.documentElement.getAttribute('data-theme') || 'sanctuary';
 
     if (nativePlatform === 'ios') {
-      // On iOS, WKWebView is full-bleed behind Dynamic Island:
+      // On iOS, WKWebView is full-bleed behind Dynamic Island (overlaysWebView = true):
       // Light themes (sanctuary, rawdah, andalus) need dark status bar text; night needs light text.
       const useDarkText = theme !== 'night';
+      Plugins.StatusBar?.setOverlaysWebView?.({ overlay: true }).catch(() => {});
       Plugins.ElmuslimNative?.setStatusBarStyle?.({ darkText: useDarkText }).catch(() => {});
       Plugins.StatusBar?.setStyle?.({ style: useDarkText ? 'LIGHT' : 'DARK' }).catch(() => {});
       return;
@@ -316,6 +317,7 @@
     const StatusBar = Plugins.StatusBar;
     if (!StatusBar) return;
     const bg = theme === 'night' ? '#07120F' : (theme === 'andalus' ? '#07414B' : '#0B5E47');
+    StatusBar.setOverlaysWebView?.({ overlay: false }).catch(() => {});
     StatusBar.setBackgroundColor?.({ color: bg }).catch(() => {});
     StatusBar.setStyle?.({ style: 'DARK' }).catch(() => {});
   }

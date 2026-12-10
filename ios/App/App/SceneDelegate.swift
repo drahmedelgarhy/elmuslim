@@ -49,6 +49,10 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 @objc(ElmuslimBridgeViewController)
 class ElmuslimBridgeViewController: CAPBridgeViewController {
     private var loadingObservation: NSKeyValueObservation?
+    #if DEBUG
+    private var qaPollTimer: Timer?
+    private var qaBusy = false
+    #endif
 
     override func webViewConfiguration(for instanceConfiguration: InstanceConfiguration) -> WKWebViewConfiguration {
         let config = super.webViewConfiguration(for: instanceConfiguration)
@@ -147,6 +151,10 @@ class ElmuslimBridgeViewController: CAPBridgeViewController {
             name: UIResponder.keyboardWillHideNotification,
             object: nil
         )
+
+        #if DEBUG
+        startDebugQAFilePoller()
+        #endif
     }
 
     override func viewSafeAreaInsetsDidChange() {
@@ -234,10 +242,30 @@ class ElmuslimBridgeViewController: CAPBridgeViewController {
 
     deinit {
         loadingObservation?.invalidate()
+        #if DEBUG
+        qaPollTimer?.invalidate()
+        #endif
         NotificationCenter.default.removeObserver(self)
     }
 
     #if DEBUG
+    private func startDebugQAFilePoller() {
+        qaPollTimer = Timer.scheduledTimer(withTimeInterval: 0.22, repeats: true) { [weak self] _ in
+            guard let self = self, !self.qaBusy else { return }
+            let cmdURL = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("elmuslim_qa_cmd.json")
+            guard FileManager.default.fileExists(atPath: cmdURL.path),
+                  let data = try? Data(contentsOf: cmdURL),
+                  let obj = try? JSONSerialization.jsonObject(with: data) as? [String: String] else {
+                return
+            }
+            try? FileManager.default.removeItem(at: cmdURL)
+            var comps = URLComponents(string: "app.elmuslim://qa")!
+            comps.queryItems = obj.map { URLQueryItem(name: $0.key, value: $0.value) }
+            if let fakeURL = comps.url {
+                self.handleDebugQACommand(url: fakeURL)
+            }
+        }
+    }
     func handleDebugQACommand(url: URL) {
         guard let comps = URLComponents(url: url, resolvingAgainstBaseURL: false) else { return }
         var q: [String: String] = [:]

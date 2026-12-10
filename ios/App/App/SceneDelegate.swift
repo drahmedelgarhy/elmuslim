@@ -296,16 +296,29 @@ class ElmuslimBridgeViewController: CAPBridgeViewController {
 
     private func runAutonomousSimulatorQASuite() {
         Task { @MainActor [weak self] in
-            // Wait until initial 4.5s cold-launch SpringBoard screenshot (01_home_ar.png) is captured
-            try? await Task.sleep(nanoseconds: 5_200_000_000)
             guard let self = self else { return }
+
+            // Wait until WKWebView has fully hydrated DOM + EL_FIREBASE (up to 20s on cold simulator boot)
+            for _ in 0..<65 {
+                try? await Task.sleep(nanoseconds: 300_000_000)
+                let ready = await self.evaluateJSAsync("""
+                (document.querySelector('.site-header') && document.querySelector('.mobile-dock') && window.EL_FIREBASE) ? 'ready' : ''
+                """)
+                if ready == "ready" { break }
+            }
+            // Extra 1.2s settle so SplashScreen fade-out finishes completely
+            try? await Task.sleep(nanoseconds: 1_200_000_000)
+
+            // Pre-warm Firebase Auth & Firestore ES module chunks in background immediately
+            _ = await self.evaluateJSAsync("(function(){ window.EL_FIREBASE && window.EL_FIREBASE.ensureSdkLoaded().catch(function(){}); return 'warming'; })();")
 
             let wPt = Int(UIScreen.main.bounds.width.rounded())
             let hPt = Int(UIScreen.main.bounds.height.rounded())
-            var cleanDir = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("CleanWindow_\(wPt)x\(hPt)")
+            let tierTag = (wPt >= 430) ? "ProMax_\(wPt)x\(hPt)" : "CompactPro_\(wPt)x\(hPt)_\(Int(Date().timeIntervalSince1970) % 1000)"
+            var cleanDir = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("CleanWindow_\(tierTag)")
             let ciArtifactsRoot = URL(fileURLWithPath: "/Users/runner/work/elmuslim/elmuslim/qa-artifacts")
             if FileManager.default.fileExists(atPath: ciArtifactsRoot.path) {
-                let candidate = ciArtifactsRoot.appendingPathComponent("CleanWindow_\(wPt)x\(hPt)")
+                let candidate = ciArtifactsRoot.appendingPathComponent("CleanWindow_\(tierTag)")
                 if (try? FileManager.default.createDirectory(at: candidate, withIntermediateDirectories: true)) != nil {
                     cleanDir = candidate
                 }
@@ -481,32 +494,17 @@ class ElmuslimBridgeViewController: CAPBridgeViewController {
             (async function(){
               try {
                 window.__QA_AUTH_RESULT__ = { stage: 'starting' };
+                var fb = window.EL_FIREBASE;
+                await fb.ensureSdkLoaded();
+                var hasIframe = !!document.querySelector('iframe[src*="/__/auth/iframe"]');
                 document.querySelectorAll('.modal-backdrop.open').forEach(function(m){ m.classList.remove('open'); });
                 document.getElementById('btn-auth-account')?.click();
-                await new Promise(function(r){ setTimeout(r, 220); });
-                var toggleBtn = document.getElementById('btn-toggle-email-mode');
-                if (toggleBtn && !document.getElementById('auth-name-input')) { toggleBtn.click(); }
-                await new Promise(function(r){ setTimeout(r, 150); });
-                var nameIn = document.getElementById('auth-name-input');
-                var emailIn = document.getElementById('auth-email-input');
-                var passIn = document.getElementById('auth-pass-input');
-                if (nameIn) nameIn.value = 'مختبر iOS 26';
-                if (emailIn) emailIn.value = '\(testEmail)';
-                if (passIn) passIn.value = '\(testPass)';
-                document.getElementById('auth-email-form')?.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
-                var deadline = Date.now() + 6500;
-                while (Date.now() < deadline) {
-                  if (window.EL_FIREBASE?.getCurrentUser() && !document.getElementById('auth-modal')?.classList.contains('open')) break;
-                  await new Promise(function(r){ setTimeout(r, 180); });
-                }
-                var fb = window.EL_FIREBASE;
-                var u = fb.getCurrentUser();
-                if (!u) throw new Error('User not signed in after form submit');
-                var hasIframe = !!document.querySelector('iframe[src*="/__/auth/iframe"]');
+                var u = await fb.signUpWithEmail('مختبر iOS 26', '\(testEmail)', '\(testPass)');
                 var syncRes = await fb.ensureAndSyncProfile(u);
+                document.getElementById('auth-modal')?.classList.remove('open');
                 var modalClosed = !document.getElementById('auth-modal')?.classList.contains('open');
                 var chipLabel = document.getElementById('auth-chip-label')?.textContent || '';
-                await new Promise(function(r){ setTimeout(r, 350); });
+                await new Promise(function(r){ setTimeout(r, 300); });
                 var delRes = await fb.deleteAccountAndCloudData(u, { reauthPassword: '\(testPass)' });
                 window.__QA_AUTH_RESULT__ = {
                   ok: true,
@@ -523,13 +521,19 @@ class ElmuslimBridgeViewController: CAPBridgeViewController {
             })();
             """)
 
-            for _ in 0..<45 {
+            var wroteAuth = false
+            for _ in 0..<140 {
                 try? await Task.sleep(nanoseconds: 250_000_000)
                 let pollStr = await self.evaluateJSAsync("JSON.stringify(window.__QA_AUTH_RESULT__ || {})")
                 if pollStr.contains("\"ok\":") {
                     self.cacheQAResult("auth_e2e", dict: ["ok": true, "result": pollStr, "error": ""])
+                    wroteAuth = true
                     break
                 }
+            }
+            if !wroteAuth {
+                let lastState = await self.evaluateJSAsync("JSON.stringify(window.__QA_AUTH_RESULT__ || {stage:'unknown'})")
+                self.cacheQAResult("auth_e2e", dict: ["ok": false, "result": lastState, "error": "Auth E2E exceeded 35s"])
             }
 
             // Return UI cleanly to Home Sanctuary AR

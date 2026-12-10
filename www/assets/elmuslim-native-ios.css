@@ -269,12 +269,12 @@ svg, img, canvas {
     backdrop-filter: blur(30px) saturate(195%) !important;
     -webkit-backdrop-filter: blur(30px) saturate(195%) !important;
     box-shadow: 0 -6px 24px rgba(6, 40, 30, 0.07) !important;
-    grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
-    gap: 1px !important;
-    padding-top: 6px !important;
-    padding-bottom: calc(5px + max(var(--el-safe-bottom, 0px), env(safe-area-inset-bottom, 0px))) !important;
-    padding-left: max(4px, var(--el-safe-left, 0px), env(safe-area-inset-left, 0px)) !important;
-    padding-right: max(4px, var(--el-safe-right, 0px), env(safe-area-inset-right, 0px)) !important;
+    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+    gap: 4px !important;
+    padding-top: 7px !important;
+    padding-bottom: calc(6px + max(var(--el-safe-bottom, 0px), env(safe-area-inset-bottom, 0px))) !important;
+    padding-left: max(8px, var(--el-safe-left, 0px), env(safe-area-inset-left, 0px)) !important;
+    padding-right: max(8px, var(--el-safe-right, 0px), env(safe-area-inset-right, 0px)) !important;
     z-index: 62 !important;
     transition: transform 0.22s ease, opacity 0.18s ease;
   }
@@ -300,38 +300,68 @@ html.el-kb-open .mobile-dock {
   pointer-events: none;
 }
 
-/* CoreText Arabic Diacritics & Descenders Protection inside Tab Bar */
+/* CoreText Arabic Diacritics & Descenders Protection + Million-Dollar Prominent Navbar Icons */
 .dock-btn {
   position: relative;
   display: flex !important;
   flex-direction: column !important;
   align-items: center !important;
   justify-content: center !important;
-  gap: 2px !important;
+  gap: 3px !important;
   min-width: 0 !important;
   line-height: 1.38 !important;
   overflow: visible !important;
-  padding: 5px 1px 5px !important;
-  border-radius: 14px !important;
-  font-size: 10.5px !important;
-  font-weight: 600 !important;
+  padding: 6px 2px 5px !important;
+  border-radius: 15px !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  color: #2B463C !important;
+  border: 1px solid transparent !important;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.16s ease, box-shadow 0.2s ease;
+}
+
+html[data-theme="night"] .dock-btn {
+  color: #C3D8CF !important;
 }
 
 .dock-btn svg {
-  width: 20px !important;
-  height: 20px !important;
+  width: 22px !important;
+  height: 22px !important;
+  stroke-width: 2.15 !important;
   flex-shrink: 0;
-  transition: transform 0.2s ease;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s ease;
 }
 
 .dock-btn.active {
-  background: var(--emerald-soft) !important;
-  color: var(--emerald) !important;
-  font-weight: 700 !important;
+  background: linear-gradient(180deg, rgba(11, 94, 71, 0.16) 0%, rgba(11, 94, 71, 0.07) 100%) !important;
+  border-color: rgba(11, 94, 71, 0.22) !important;
+  color: #085741 !important;
+  font-weight: 800 !important;
+  box-shadow: 0 4px 12px -6px rgba(11, 94, 71, 0.35);
+}
+
+.dock-btn.active::before {
+  content: "";
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 24px;
+  height: 3px;
+  border-radius: 0 0 4px 4px;
+  background: linear-gradient(90deg, #0B5E47 0%, #D4AF37 100%);
+}
+
+html[data-theme="night"] .dock-btn.active {
+  background: linear-gradient(180deg, rgba(52, 211, 153, 0.22) 0%, rgba(16, 185, 129, 0.08) 100%) !important;
+  border-color: rgba(52, 211, 153, 0.32) !important;
+  color: #6EE7B7 !important;
 }
 
 .dock-btn.active svg {
-  transform: translateY(-1px) scale(1.06);
+  stroke-width: 2.35 !important;
+  transform: translateY(-1px) scale(1.1);
+  filter: drop-shadow(0 2px 5px rgba(11, 94, 71, 0.28));
 }
 
 .dock-btn span:last-child {

@@ -124,9 +124,10 @@ if !pbx.contains("\t\t\t\tar,\n") {
 // Update deployment target, bundle ID, version, entitlements, and team ID (3WY9H6TDR5)
 pbx = pbx.replacingOccurrences(of: "IPHONEOS_DEPLOYMENT_TARGET = 15.0;", with: "IPHONEOS_DEPLOYMENT_TARGET = 16.0;")
 pbx = pbx.replacingOccurrences(of: "MARKETING_VERSION = 1.0;", with: "MARKETING_VERSION = 2.0.0;")
-pbx = pbx.replacingOccurrences(of: "CURRENT_PROJECT_VERSION = 1;", with: "CURRENT_PROJECT_VERSION = 20005;")
-pbx = pbx.replacingOccurrences(of: "CURRENT_PROJECT_VERSION = 20001;", with: "CURRENT_PROJECT_VERSION = 20005;")
-pbx = pbx.replacingOccurrences(of: "CURRENT_PROJECT_VERSION = 20004;", with: "CURRENT_PROJECT_VERSION = 20005;")
+pbx = pbx.replacingOccurrences(of: "CURRENT_PROJECT_VERSION = 1;", with: "CURRENT_PROJECT_VERSION = 20006;")
+pbx = pbx.replacingOccurrences(of: "CURRENT_PROJECT_VERSION = 20001;", with: "CURRENT_PROJECT_VERSION = 20006;")
+pbx = pbx.replacingOccurrences(of: "CURRENT_PROJECT_VERSION = 20004;", with: "CURRENT_PROJECT_VERSION = 20006;")
+pbx = pbx.replacingOccurrences(of: "CURRENT_PROJECT_VERSION = 20005;", with: "CURRENT_PROJECT_VERSION = 20006;")
 pbx = pbx.replacingOccurrences(of: "\"-D\" \"COCOAPODS\" ", with: "")
 
 if !pbx.contains("CODE_SIGN_ENTITLEMENTS = App/App.entitlements;") {

@@ -196,6 +196,10 @@
     if (rotor) {
       rotor.style.transform = `rotateZ(${delta.toFixed(1)}deg)`;
     }
+    const kaabaAnchor = document.querySelector('#el-qibla-3d-hero .kaaba-3d-anchor');
+    if (kaabaAnchor) {
+      kaabaAnchor.style.setProperty('--kaaba-counter-rot', `${(-delta).toFixed(1)}deg`);
+    }
     const dialRing = document.getElementById('el-qibla-cardinal-svg');
     if (dialRing) {
       dialRing.style.transform = `rotate(${(-heading).toFixed(1)}deg)`;
@@ -344,7 +348,7 @@
             📍 ${esc(city.name)}
           </span>
           <span style="font-size:12px;padding:4px 11px;border-radius:999px;background:rgba(255,255,255,0.1);color:rgba(255,255,255,0.88);" class="tabular">
-            زاوية القبلة: <strong>${esc(q.bearing)}°</strong> • المسافة: <strong>${esc(q.distanceKm)} كم</strong>
+            زاوية القبلة: <strong>${esc(q.bearing)}°</strong> • المسافة: <strong>${esc(q.distKm ?? q.distanceKm ?? 0)} كم</strong>
           </span>
         </div>
 
@@ -407,11 +411,11 @@
         </div>
 
         <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;">
-          <button type="button" class="btn btn-gold" id="btn-el-qibla-activate" style="padding:9px 16px;font-size:13px;">
+          <button type="button" class="btn btn-gold" id="btn-el-qibla-activate" style="padding:9px 18px;font-size:13.5px;font-weight:700;">
             🧭 تفعيل البوصلة ثلاثية الأبعاد
           </button>
-          <button type="button" class="btn btn-glass" id="btn-el-qibla-snap-test" style="padding:9px 14px;font-size:12.5px;background:rgba(255,255,255,0.12);color:#fff;border-color:rgba(255,255,255,0.2);">
-            محاكاة محاذاة القبلة (${esc(Math.round(q.bearing))}°)
+          <button type="button" class="btn btn-glass" id="btn-el-qibla-gps-sync" style="padding:9px 15px;font-size:13px;background:rgba(255,255,255,0.13);color:#fff;border-color:rgba(255,255,255,0.22);">
+            📍 تحديث موقعي (GPS)
           </button>
         </div>
 
@@ -422,7 +426,7 @@
           <div style="padding-top:10px;">
             <input type="range" id="el-qibla-manual-slider" min="0" max="359" value="${Math.round(qibla3D.heading)}" style="width:100%;accent-color:#34D399;" aria-label="تدوير البوصلة يدوياً" />
             <div style="font-size:12px;color:rgba(255,255,255,0.78);margin-top:6px;line-height:1.7;">
-              تنحرف الكعبة المشرفة عن الشمال الحقيقي لمدينتك بزاوية <strong>${esc(q.bearing)}° (${esc(q.cardinalAr)})</strong> على مسافة كروية قدرها <strong>${esc(q.distanceKm)} كم</strong>.
+              تنحرف الكعبة المشرفة عن الشمال الحقيقي لمدينتك بزاوية <strong>${esc(q.bearing)}° (${esc(q.cardinalAr)})</strong> على مسافة كروية قدرها <strong>${esc(q.distKm ?? q.distanceKm ?? 0)} كم</strong>.
             </div>
           </div>
         </details>
@@ -436,12 +440,8 @@
       app.toast('تم تفعيل البوصلة التفاعلية ثلاثية الأبعاد');
     });
 
-    document.getElementById('btn-el-qibla-snap-test')?.addEventListener('click', () => {
-      qibla3D.heading = q.bearing;
-      st.compassHeading = Math.round(q.bearing);
-      const sl = document.getElementById('el-qibla-manual-slider');
-      if (sl) sl.value = String(Math.round(q.bearing));
-      updateQibla3DDOM();
+    document.getElementById('btn-el-qibla-gps-sync')?.addEventListener('click', () => {
+      document.getElementById('btn-qibla-gps')?.click();
     });
 
     document.getElementById('el-qibla-manual-slider')?.addEventListener('input', (ev) => {
@@ -2395,6 +2395,13 @@
     afterRender,
     speakArabic,
     stopArabicSpeech,
+    alignQiblaForPreview() {
+      const app = getApp();
+      if (!app) return;
+      const q = app.computeQibla();
+      qibla3D.heading = Number(q.bearing) || 0;
+      updateQibla3DDOM();
+    },
   };
 
   if (document.readyState === 'loading') {

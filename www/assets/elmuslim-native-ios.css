@@ -360,6 +360,40 @@ html.el-kb-open .mobile-dock {
   line-height: 1.45;
 }
 
+/* Unclipped Multi-Row Pill Rails & Above-the-Fold Story Reader on Mobile */
+@media (max-width: 960px) {
+  .seg-rail {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 5px !important;
+    border-radius: 18px !important;
+    padding: 6px !important;
+    width: 100% !important;
+    overflow: visible !important;
+    justify-content: flex-start !important;
+  }
+
+  .seg-rail .seg-item {
+    flex: 1 1 auto !important;
+    justify-content: center !important;
+    text-align: center !important;
+    white-space: nowrap !important;
+  }
+
+  #knowledge-dossiers-panel .split-panel > div:first-child {
+    max-height: 210px !important;
+    padding-bottom: 8px !important;
+    border-bottom: 1px solid var(--border-hairline);
+  }
+}
+
+.kids-banner span[style*="border-radius"] {
+  display: inline-block !important;
+  border-radius: 12px !important;
+  line-height: 1.55 !important;
+  padding: 4px 11px !important;
+}
+
 .quran-text {
   line-height: 2.15;
   overflow: visible;
@@ -553,17 +587,17 @@ html.is-capacitor-android #btn-apple-signin {
   transition: transform 0.12s linear;
 }
 
-/* Sculpted 3D Kaaba Monument positioned on the Qibla bearing vector & centered monument */
+/* Sculpted 3D Kaaba Monument positioned on the Qibla bearing vector — counter-rotated so Kaaba always stands upright */
 .kaaba-3d-anchor {
   position: absolute;
-  top: 22px;
+  top: 20px;
   left: 50%;
-  width: 64px;
-  height: 64px;
-  margin-left: -32px;
+  width: 66px;
+  height: 66px;
+  margin-left: -33px;
   transform-style: preserve-3d;
-  transform: translateZ(26px) rotateX(-26deg) scale(var(--kaaba-scale, 1));
-  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
+  transform: rotateZ(var(--kaaba-counter-rot, 0deg)) translateZ(26px) rotateX(-24deg) scale(var(--kaaba-scale, 1));
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
   z-index: 9;
 }
 

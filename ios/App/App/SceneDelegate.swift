@@ -335,8 +335,8 @@ class ElmuslimBridgeViewController: CAPBridgeViewController {
                 """)
                 if ready == "ready" { break }
             }
-            // Extra 1.2s settle so SplashScreen fade-out finishes completely
-            try? await Task.sleep(nanoseconds: 1_200_000_000)
+            // Extra 2.2s settle so SplashScreen fade-out finishes completely before 01_home_ar.png
+            try? await Task.sleep(nanoseconds: 2_200_000_000)
 
             // Pre-warm Firebase Auth & Firestore ES module chunks in background immediately
             _ = await self.evaluateJSAsync("(function(){ window.EL_FIREBASE && window.EL_FIREBASE.ensureSdkLoaded().catch(function(){}); return 'warming'; })();")
@@ -444,8 +444,8 @@ class ElmuslimBridgeViewController: CAPBridgeViewController {
                 self.captureCleanWindowPNG(to: cleanDir, name: fname)
 
                 if v == "qibla" {
-                    _ = await self.evaluateJSAsync("document.getElementById('btn-el-qibla-snap-test')?.click(); 'aligned';")
-                    try? await Task.sleep(nanoseconds: 450_000_000)
+                    _ = await self.evaluateJSAsync("(function(){ window.EL_EXPERIENCE_V4 && window.EL_EXPERIENCE_V4.alignQiblaForPreview(); return 'aligned'; })();")
+                    try? await Task.sleep(nanoseconds: 600_000_000)
                     self.captureCleanWindowPNG(to: cleanDir, name: "04b_qibla_3d_aligned_green_ar.png")
                 } else if v == "library" {
                     _ = await self.evaluateJSAsync("document.querySelector('[data-gem-tab=\"asma99\"]')?.click(); 'asma';")

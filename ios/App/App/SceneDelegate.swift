@@ -491,33 +491,39 @@ class ElmuslimBridgeViewController: CAPBridgeViewController {
             let testEmail = "ios26.qa.\(Int(Date().timeIntervalSince1970)).\(randSuffix)@elmuslim.app"
             let testPass = "ElmuslimQa#2026!"
             _ = await self.evaluateJSAsync("""
-            (async function(){
-              try {
-                window.__QA_AUTH_RESULT__ = { stage: 'starting' };
-                var fb = window.EL_FIREBASE;
-                await fb.ensureSdkLoaded();
-                var hasIframe = !!document.querySelector('iframe[src*="/__/auth/iframe"]');
-                document.querySelectorAll('.modal-backdrop.open').forEach(function(m){ m.classList.remove('open'); });
-                document.getElementById('btn-auth-account')?.click();
-                var u = await fb.signUpWithEmail('مختبر iOS 26', '\(testEmail)', '\(testPass)');
-                var syncRes = await fb.ensureAndSyncProfile(u);
-                document.getElementById('auth-modal')?.classList.remove('open');
-                var modalClosed = !document.getElementById('auth-modal')?.classList.contains('open');
-                var chipLabel = document.getElementById('auth-chip-label')?.textContent || '';
-                await new Promise(function(r){ setTimeout(r, 300); });
-                var delRes = await fb.deleteAccountAndCloudData(u, { reauthPassword: '\(testPass)' });
-                window.__QA_AUTH_RESULT__ = {
-                  ok: true,
-                  uid: u.uid,
-                  hasBlockedAuthIframe: hasIframe,
-                  profileSynced: !!syncRes,
-                  modalClosedAfterSync: modalClosed,
-                  chipLabelAfterLogin: chipLabel,
-                  deletedUid: delRes?.deletedUid || ''
-                };
-              } catch (e) {
-                window.__QA_AUTH_RESULT__ = { ok: false, code: e?.code || '', message: e?.message || String(e) };
-              }
+            (function(){
+              window.__QA_AUTH_RESULT__ = { stage: '1_starting' };
+              (async function(){
+                try {
+                  var fb = window.EL_FIREBASE;
+                  window.__QA_AUTH_RESULT__ = { stage: '2_loading_sdk' };
+                  await fb.ensureSdkLoaded();
+                  var hasIframe = !!document.querySelector('iframe[src*="/__/auth/iframe"]');
+                  window.__QA_AUTH_RESULT__ = { stage: '3_signing_up' };
+                  document.querySelectorAll('.modal-backdrop.open').forEach(function(m){ m.classList.remove('open'); });
+                  document.getElementById('btn-auth-account')?.click();
+                  var u = await fb.signUpWithEmail('مختبر iOS 26', '\(testEmail)', '\(testPass)');
+                  window.__QA_AUTH_RESULT__ = { stage: '4_syncing_firestore', uid: u.uid };
+                  var syncRes = await fb.ensureAndSyncProfile(u);
+                  document.getElementById('auth-modal')?.classList.remove('open');
+                  var modalClosed = !document.getElementById('auth-modal')?.classList.contains('open');
+                  var chipLabel = document.getElementById('auth-chip-label')?.textContent || '';
+                  window.__QA_AUTH_RESULT__ = { stage: '5_deleting_account', uid: u.uid };
+                  var delRes = await fb.deleteAccountAndCloudData(u, { reauthPassword: '\(testPass)' });
+                  window.__QA_AUTH_RESULT__ = {
+                    ok: true,
+                    uid: u.uid,
+                    hasBlockedAuthIframe: hasIframe,
+                    profileSynced: !!syncRes,
+                    modalClosedAfterSync: modalClosed,
+                    chipLabelAfterLogin: chipLabel,
+                    deletedUid: delRes?.deletedUid || ''
+                  };
+                } catch (e) {
+                  window.__QA_AUTH_RESULT__ = { ok: false, code: e?.code || '', message: e?.message || String(e), atStage: window.__QA_AUTH_RESULT__?.stage || '' };
+                }
+              })();
+              return 'started';
             })();
             """)
 

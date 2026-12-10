@@ -1025,14 +1025,15 @@ html.is-capacitor-android #btn-apple-signin {
     font-size: 11.5px !important;
   }
 
-  /* Compact 3D Glass Countdown Dial */
+  /* Sleek Soft-Neon Frosted Countdown Dial */
   .hero-sanctuary .prayer-dial-card {
     padding: 8px 6px 7px !important;
     border-radius: 18px !important;
-    background: linear-gradient(160deg, rgba(255, 255, 255, 0.14) 0%, rgba(4, 28, 21, 0.55) 100%) !important;
-    border: 1px solid rgba(232, 192, 110, 0.28) !important;
-    border-bottom: 3px solid rgba(2, 16, 11, 0.72) !important;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 8px 18px -6px rgba(0, 0, 0, 0.45) !important;
+    background: linear-gradient(155deg, rgba(255, 255, 255, 0.1) 0%, rgba(16, 185, 129, 0.08) 100%) !important;
+    border: 1px solid rgba(110, 231, 183, 0.34) !important;
+    box-shadow: 0 0 16px rgba(52, 211, 153, 0.16), inset 0 0 10px rgba(255, 255, 255, 0.06) !important;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     min-width: 0 !important;
     width: 114px !important;
   }
@@ -1046,6 +1047,7 @@ html.is-capacitor-android #btn-apple-signin {
   .hero-sanctuary .dial-ring-wrap svg {
     width: 90px !important;
     height: 90px !important;
+    filter: drop-shadow(0 0 6px rgba(232, 192, 110, 0.35));
   }
 
   .hero-sanctuary .dial-center span:first-child {
@@ -1066,14 +1068,14 @@ html.is-capacitor-android #btn-apple-signin {
     white-space: nowrap;
   }
 
-  /* Sculpted 3D Beveled Prayer Times Strip (6 3D Tiles: Fajr, Sunrise, Dhuhr, Asr, Maghrib, Isha) */
+  /* Serene Minimalist Soft-Neon Luminous Prayer Cards (Soothing Sky Palette per Prayer) */
   .hero-sanctuary .prayer-strip {
     display: grid !important;
     grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
     gap: 8px !important;
-    margin-top: 10px !important;
-    padding-top: 10px !important;
-    border-top: 1px solid rgba(255, 255, 255, 0.14) !important;
+    margin-top: 11px !important;
+    padding-top: 11px !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.11) !important;
   }
 
   .hero-sanctuary .prayer-slot {
@@ -1081,37 +1083,81 @@ html.is-capacitor-android #btn-apple-signin {
     padding: 9px 6px 8px !important;
     border-radius: 15px !important;
     text-align: center !important;
-    background: linear-gradient(165deg, rgba(255, 255, 255, 0.16) 0%, rgba(16, 72, 55, 0.56) 54%, rgba(4, 28, 21, 0.86) 100%) !important;
-    border: 1px solid rgba(255, 255, 255, 0.2) !important;
-    border-bottom: 3.5px solid rgba(2, 16, 11, 0.88) !important;
-    box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.28), inset 0 -1px 0 rgba(0, 0, 0, 0.32), 0 7px 14px -5px rgba(0, 0, 0, 0.48) !important;
-    transition: transform 0.16s ease, box-shadow 0.2s ease !important;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    transition: transform 0.16s ease, box-shadow 0.25s ease, border-color 0.25s ease !important;
   }
 
-  .hero-sanctuary .prayer-slot:active {
-    transform: translateY(2px) !important;
-    border-bottom-width: 1.5px !important;
+  /* 1. Fajr — Calm Dawn Aqua-Mint Glow */
+  .hero-sanctuary .prayer-slot:nth-child(1) {
+    background: linear-gradient(145deg, rgba(94, 234, 212, 0.14) 0%, rgba(15, 65, 58, 0.38) 100%) !important;
+    border: 1px solid rgba(94, 234, 212, 0.42) !important;
+    box-shadow: 0 0 14px rgba(45, 212, 191, 0.16), inset 0 0 8px rgba(94, 234, 212, 0.08) !important;
   }
+  .hero-sanctuary .prayer-slot:nth-child(1) > div:first-child { color: #99F6E4 !important; opacity: 1 !important; }
 
+  /* 2. Sunrise — Calm Warm Peach-Amber Glow */
+  .hero-sanctuary .prayer-slot:nth-child(2) {
+    background: linear-gradient(145deg, rgba(253, 186, 116, 0.14) 0%, rgba(68, 46, 26, 0.34) 100%) !important;
+    border: 1px solid rgba(253, 186, 116, 0.4) !important;
+    box-shadow: 0 0 14px rgba(251, 146, 60, 0.15), inset 0 0 8px rgba(253, 186, 116, 0.08) !important;
+  }
+  .hero-sanctuary .prayer-slot:nth-child(2) > div:first-child { color: #FED7AA !important; opacity: 1 !important; }
+
+  /* 3. Dhuhr — Calm Soft Sky-Azure Glow */
+  .hero-sanctuary .prayer-slot:nth-child(3) {
+    background: linear-gradient(145deg, rgba(125, 211, 252, 0.14) 0%, rgba(20, 52, 74, 0.36) 100%) !important;
+    border: 1px solid rgba(125, 211, 252, 0.4) !important;
+    box-shadow: 0 0 14px rgba(56, 189, 248, 0.15), inset 0 0 8px rgba(125, 211, 252, 0.08) !important;
+  }
+  .hero-sanctuary .prayer-slot:nth-child(3) > div:first-child { color: #BAE6FD !important; opacity: 1 !important; }
+
+  /* 4. Asr — Calm Warm Golden-Sand Glow */
+  .hero-sanctuary .prayer-slot:nth-child(4) {
+    background: linear-gradient(145deg, rgba(252, 211, 77, 0.14) 0%, rgba(64, 52, 22, 0.34) 100%) !important;
+    border: 1px solid rgba(252, 211, 77, 0.4) !important;
+    box-shadow: 0 0 14px rgba(245, 158, 11, 0.15), inset 0 0 8px rgba(252, 211, 77, 0.08) !important;
+  }
+  .hero-sanctuary .prayer-slot:nth-child(4) > div:first-child { color: #FDE68A !important; opacity: 1 !important; }
+
+  /* 5. Maghrib — Calm Sunset Rose-Blush Glow */
+  .hero-sanctuary .prayer-slot:nth-child(5) {
+    background: linear-gradient(145deg, rgba(253, 164, 175, 0.14) 0%, rgba(68, 30, 42, 0.34) 100%) !important;
+    border: 1px solid rgba(253, 164, 175, 0.4) !important;
+    box-shadow: 0 0 14px rgba(244, 63, 94, 0.15), inset 0 0 8px rgba(253, 164, 175, 0.08) !important;
+  }
+  .hero-sanctuary .prayer-slot:nth-child(5) > div:first-child { color: #FECDD3 !important; opacity: 1 !important; }
+
+  /* 6. Isha — Calm Night Soft Lavender Glow */
+  .hero-sanctuary .prayer-slot:nth-child(6) {
+    background: linear-gradient(145deg, rgba(196, 181, 253, 0.15) 0%, rgba(42, 34, 74, 0.38) 100%) !important;
+    border: 1px solid rgba(196, 181, 253, 0.42) !important;
+    box-shadow: 0 0 14px rgba(139, 92, 246, 0.17), inset 0 0 8px rgba(196, 181, 253, 0.08) !important;
+  }
+  .hero-sanctuary .prayer-slot:nth-child(6) > div:first-child { color: #DDD6FE !important; opacity: 1 !important; }
+
+  /* Next Upcoming Prayer — Gentle Luminous Emerald-Mint Neon Halo */
   .hero-sanctuary .prayer-slot.is-next {
-    background: linear-gradient(155deg, rgba(232, 192, 110, 0.34) 0%, rgba(15, 102, 76, 0.9) 50%, rgba(6, 52, 38, 0.96) 100%) !important;
-    border: 1.5px solid #E8C06E !important;
-    border-bottom: 3.5px solid #9E7019 !important;
-    box-shadow: inset 0 1.5px 0 rgba(255, 246, 204, 0.68), 0 8px 20px -4px rgba(232, 192, 110, 0.48), 0 4px 10px rgba(0, 0, 0, 0.42) !important;
-    transform: translateY(-2px) !important;
+    background: linear-gradient(145deg, rgba(52, 211, 153, 0.24) 0%, rgba(16, 185, 129, 0.14) 100%) !important;
+    border: 1.5px solid rgba(110, 231, 183, 0.88) !important;
+    box-shadow: 0 0 18px rgba(52, 211, 153, 0.38), inset 0 0 12px rgba(110, 231, 183, 0.18) !important;
+    transform: translateY(-1px) !important;
+  }
+  .hero-sanctuary .prayer-slot.is-next > div:first-child {
+    color: #A7F3D0 !important;
+    font-weight: 800 !important;
   }
 
   .hero-sanctuary .prayer-slot > div:first-child {
     font-size: 11.5px !important;
     font-weight: 700 !important;
-    letter-spacing: 0.1px;
   }
 
   .hero-sanctuary .prayer-slot > div:last-child {
     font-size: 13.5px !important;
     font-weight: 800 !important;
+    color: #FFFFFF !important;
     margin-top: 2px !important;
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
   }
 }
 

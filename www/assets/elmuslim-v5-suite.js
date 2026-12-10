@@ -119,6 +119,33 @@
     });
   }
 
+  const QURAN_LEVELS = [
+    { level: 1,  minPages: 0,   maxPages: 20,  badge: '🌱', titleAr: 'بداية الرحلة' },
+    { level: 2,  minPages: 21,  maxPages: 60,  badge: '📖', titleAr: 'قارئ مثابر' },
+    { level: 3,  minPages: 61,  maxPages: 120, badge: '🌙', titleAr: 'صاحب الورد' },
+    { level: 4,  minPages: 121, maxPages: 200, badge: '⭐', titleAr: 'متدبّر القرآن' },
+    { level: 5,  minPages: 201, maxPages: 300, badge: '🕌', titleAr: 'رفيق المصحف (نصف القرآن)' },
+    { level: 6,  minPages: 301, maxPages: 400, badge: '💎', titleAr: 'مجاهد بالقرآن' },
+    { level: 7,  minPages: 401, maxPages: 500, badge: '👑', titleAr: 'مقارب الختمة' },
+    { level: 8,  minPages: 501, maxPages: 603, badge: '🌟', titleAr: 'على أعتاب الختم' },
+    { level: 9,  minPages: 604, maxPages: 1207, badge: '🏆', titleAr: 'خاتم كتاب الله' },
+    { level: 10, minPages: 1208, maxPages: 99999, badge: '✨', titleAr: 'أهل القرآن وخاصته' },
+  ];
+
+  function getQuranLevel(totalPages) {
+    const p = Math.max(0, Number(totalPages) || 0);
+    let cur = QURAN_LEVELS[0];
+    for (const lv of QURAN_LEVELS) {
+      if (p >= lv.minPages) cur = lv;
+    }
+    const next = QURAN_LEVELS.find((lv) => lv.level === cur.level + 1) || null;
+    const span = next ? Math.max(1, next.minPages - cur.minPages) : 100;
+    const inLevel = Math.max(0, p - cur.minPages);
+    const levelPct = next ? Math.min(100, Math.round((inLevel / span) * 100)) : 100;
+    const remaining = next ? Math.max(0, next.minPages - p) : 0;
+    return { ...cur, next, levelPct, remaining };
+  }
+
   function loadWird() {
     try {
       const raw = JSON.parse(localStorage.getItem(LS_WIRD) || '{}');
@@ -130,9 +157,10 @@
         doneToday: raw.lastReadDate === todayKey() ? !!raw.doneToday : false,
         streakDays: Number(raw.streakDays || 0),
         totalPagesCompleted: Number(raw.totalPagesCompleted || 0),
+        readPageKeysToday: raw.lastReadDate === todayKey() && Array.isArray(raw.readPageKeysToday) ? raw.readPageKeysToday : [],
       };
     } catch {
-      return { dailyGoalPages: 4, khatmahDays: 30, lastReadDate: '', pagesToday: 0, doneToday: false, streakDays: 0, totalPagesCompleted: 0 };
+      return { dailyGoalPages: 4, khatmahDays: 30, lastReadDate: '', pagesToday: 0, doneToday: false, streakDays: 0, totalPagesCompleted: 0, readPageKeysToday: [] };
     }
   }
 
@@ -142,23 +170,59 @@
     } catch {}
   }
 
+  function markSinglePageRead(pageNum) {
+    const w = loadWird();
+    const today = todayKey();
+    const prevLv = getQuranLevel(w.totalPagesCompleted).level;
+    w.lastReadDate = today;
+    const pKey = String(pageNum || 1);
+    if (!w.readPageKeysToday.includes(pKey)) {
+      w.readPageKeysToday.push(pKey);
+      w.pagesToday = (w.pagesToday || 0) + 1;
+      w.totalPagesCompleted = (w.totalPagesCompleted || 0) + 1;
+    }
+    if (w.pagesToday >= w.dailyGoalPages && !w.doneToday) {
+      w.doneToday = true;
+      w.streakDays = (w.streakDays || 0) + 1;
+      getNative()?.cancelNotificationsByPrefix?.({ prefix: 'elmuslim_wird_today_' }).catch(() => {});
+    }
+    saveWird(w);
+    const newLv = getQuranLevel(w.totalPagesCompleted);
+    if (newLv.level > prevLv) {
+      getApp()?.toast(`🎉 مبارك! ارتقيت إلى المستوى ${toArNum(newLv.level)}: ${newLv.badge} ${newLv.titleAr}!`);
+    } else {
+      getApp()?.toast(`✓ تم تسجيل قراءة صفحة ${toArNum(pKey)} (${toArNum(w.pagesToday)}/${toArNum(w.dailyGoalPages)} من ورد اليوم)`);
+    }
+    document.getElementById('el-quran-v5-panel')?.remove();
+    document.getElementById('el-home-mushaf-v5')?.remove();
+    refreshDecorators();
+  }
+
   function markWirdDoneToday(pagesAdded = 0) {
     const w = loadWird();
     const today = todayKey();
+    const prevLv = getQuranLevel(w.totalPagesCompleted).level;
     const wasDone = w.doneToday && w.lastReadDate === today;
     w.lastReadDate = today;
-    w.pagesToday = Math.max(w.dailyGoalPages, (w.pagesToday || 0) + pagesAdded);
-    w.totalPagesCompleted = Math.min(604, (w.totalPagesCompleted || 0) + Math.max(pagesAdded, wasDone ? 0 : w.dailyGoalPages));
+    const delta = wasDone ? 0 : Math.max(1, w.dailyGoalPages - (w.pagesToday || 0));
+    w.pagesToday = Math.max(w.dailyGoalPages, (w.pagesToday || 0) + (pagesAdded || delta));
+    w.totalPagesCompleted = (w.totalPagesCompleted || 0) + delta;
     w.doneToday = true;
     if (!wasDone) w.streakDays = (w.streakDays || 0) + 1;
     saveWird(w);
 
-    // Immediately cancel all remaining daily Quran Wird notifications for today!
     const np = getNative();
     if (np?.cancelNotificationsByPrefix) {
       np.cancelNotificationsByPrefix({ prefix: 'elmuslim_wird_today_' }).catch(() => {});
     }
-    getApp()?.toast('ما شاء الله! أتممت وردك اليومي بنجاح ✓ وتم إيقاف تذكيرات الورد لبقية اليوم.');
+    const newLv = getQuranLevel(w.totalPagesCompleted);
+    if (newLv.level > prevLv) {
+      getApp()?.toast(`🎉 أتممت ورد اليوم وارتقيت للمستوى ${toArNum(newLv.level)}: ${newLv.badge} ${newLv.titleAr}!`);
+    } else {
+      getApp()?.toast('🏆 ما شاء الله! تم تأكيد إتمام وردك اليومي بنجاح ✓ وتوقفت تذكيرات الورد لبقية اليوم.');
+    }
+    document.getElementById('el-quran-v5-panel')?.remove();
+    document.getElementById('el-home-mushaf-v5')?.remove();
     refreshDecorators();
   }
 
@@ -720,19 +784,23 @@
     const themeId = getMushafTheme();
     const lastPage = getApp()?.getState?.()?.mushafPage || 1;
     const wird = loadWird();
+    const lv = getQuranLevel(wird.totalPagesCompleted);
     const pct = Math.min(100, Math.round((wird.pagesToday / Math.max(1, wird.dailyGoalPages)) * 100));
 
     const wrap = document.createElement('div');
     wrap.id = 'el-home-mushaf-v5';
     wrap.innerHTML = `
-      <!-- Card 2: Mushaf 10-Theme Showcase right under Prayer Times -->
+      <!-- Card 2: Mushaf 10-Theme Showcase + Quran Level & Daily Wird right under Prayer Times -->
       <section class="home-mushaf-showcase">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;">
           <div>
-            <div style="font-size:16px;font-weight:800;color:var(--ink-primary);">📖 المصحف الشريف • ١٠ نسخ وخلفيات</div>
-            <div style="font-size:12px;color:var(--ink-secondary);">آخر صفحة: <strong>صفحة ${toArNum(lastPage)}</strong> • ورد اليوم: ${toArNum(wird.pagesToday)} / ${toArNum(wird.dailyGoalPages)} (${toArNum(pct)}%)</div>
+            <div style="font-size:15.5px;font-weight:800;color:var(--ink-primary);">📖 المصحف الشريف • ١٠ نسخ</div>
+            <div style="font-size:12px;color:var(--ink-secondary);">${lv.badge} <strong>المستوى ${toArNum(lv.level)}: ${esc(lv.titleAr)}</strong> • ورد اليوم: ${toArNum(wird.pagesToday)}/${toArNum(wird.dailyGoalPages)} (${toArNum(pct)}%)</div>
           </div>
           <button type="button" class="btn btn-primary" id="home-open-mushaf-fit" style="padding:8px 14px;font-size:12.5px;border-radius:12px;white-space:nowrap;">فتح المصحف</button>
+        </div>
+        <div style="width:100%;height:6px;border-radius:99px;background:rgba(11,94,71,0.12);overflow:hidden;margin-bottom:10px;">
+          <div style="height:100%;width:${Math.max(4, pct)}%;border-radius:99px;background:linear-gradient(90deg,#0B5E47,#D4AF37);"></div>
         </div>
         <div class="mushaf-theme-swatches">
           ${MUSHAF_THEMES.map(
@@ -770,6 +838,69 @@
     });
   }
 
+  function autoFitInlineMushafPage() {
+    const sheet = document.getElementById('mushaf-sheet');
+    const inner = document.getElementById('mushaf-body-inner');
+    if (!sheet || !inner || window.innerWidth > 1040) return;
+
+    // Calculate exact available height on the phone screen between top header and bottom dock
+    const hdrH = Math.ceil(document.querySelector('.site-header')?.getBoundingClientRect().height || 56);
+    const dockH = Math.ceil(document.querySelector('.mobile-dock')?.getBoundingClientRect().height || 66);
+    const pagerH = 54;
+    const availH = Math.max(360, window.innerHeight - hdrH - dockH - pagerH - 28);
+
+    // Apply compact Mushaf auto-fit container so the ENTIRE page (even dense Surah Al-Baqarah 15 lines!) fits without scrolling!
+    sheet.classList.add('mushaf-autofit-active');
+    inner.style.maxHeight = `${availH}px`;
+    inner.style.overflow = 'hidden';
+
+    const textNodes = inner.querySelectorAll('.mushaf-text-flow, .quran-text, .ayah-inline');
+    const banner = inner.querySelector('.surah-banner');
+    if (banner) {
+      banner.style.padding = '8px 12px';
+      banner.style.margin = '4px 0 8px';
+    }
+
+    let lo = 11.5;
+    let hi = 24;
+    let best = 14;
+    for (let iter = 0; iter < 12; iter++) {
+      const mid = (lo + hi) / 2;
+      inner.style.fontSize = `${mid.toFixed(2)}px`;
+      inner.style.lineHeight = mid < 15 ? '1.68' : mid < 18 ? '1.82' : '1.96';
+      textNodes.forEach((n) => {
+        n.style.fontSize = `${mid.toFixed(2)}px`;
+        n.style.lineHeight = mid < 15 ? '1.68' : mid < 18 ? '1.82' : '1.96';
+      });
+      if (inner.scrollHeight <= availH + 2) {
+        best = mid;
+        lo = mid;
+      } else {
+        hi = mid;
+      }
+    }
+    inner.style.fontSize = `${best.toFixed(2)}px`;
+    inner.style.lineHeight = best < 15 ? '1.68' : best < 18 ? '1.82' : '1.96';
+    textNodes.forEach((n) => {
+      n.style.fontSize = `${best.toFixed(2)}px`;
+      n.style.lineHeight = best < 15 ? '1.68' : best < 18 ? '1.82' : '1.96';
+    });
+
+    // Bind swipe left/right directly on #mushaf-sheet for effortless page turning
+    if (!sheet.dataset.v5SwipeBound) {
+      sheet.dataset.v5SwipeBound = '1';
+      let sx = 0;
+      sheet.addEventListener('touchstart', (e) => { sx = e.changedTouches?.[0]?.clientX || 0; }, { passive: true });
+      sheet.addEventListener('touchend', (e) => {
+        const dx = (e.changedTouches?.[0]?.clientX || 0) - sx;
+        if (Math.abs(dx) > 55) {
+          const btn = dx > 0 ? document.getElementById('btn-next-page') : document.getElementById('btn-prev-page');
+          if (btn && !btn.disabled) btn.click();
+        }
+      }, { passive: true });
+    }
+  }
+
   function decorateQuranView() {
     const sheet = document.querySelector('.mushaf-sheet');
     if (!sheet) return;
@@ -777,38 +908,66 @@
     const themeId = getMushafTheme();
     sheet.setAttribute('data-mushaf-theme', themeId);
 
+    // Always auto-fit the current Quran page to phone screen height (even after flipping pages!)
+    requestAnimationFrame(() => {
+      autoFitInlineMushafPage();
+      setTimeout(autoFitInlineMushafPage, 90);
+    });
+
     if (document.getElementById('el-quran-v5-panel')) return;
 
+    const curPage = getApp()?.getState?.()?.mushafPage || 1;
     const wird = loadWird();
+    const lv = getQuranLevel(wird.totalPagesCompleted);
     const pct = Math.min(100, Math.round((wird.pagesToday / Math.max(1, wird.dailyGoalPages)) * 100));
-    const khatmahPct = Math.min(100, Math.round((wird.totalPagesCompleted / 604) * 100));
+    const khatmahPct = Math.min(100, Math.round(((wird.totalPagesCompleted % 604) / 604) * 100));
+    const pageDoneToday = wird.readPageKeysToday.includes(String(curPage));
 
     const panel = document.createElement('div');
     panel.id = 'el-quran-v5-panel';
     panel.innerHTML = `
-      <!-- Daily Wird & Motivating Khatmah Card -->
+      <!-- Daily Wird, Levels Progression & Confirmation Card -->
       <div class="wird-khatmah-card">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-          <div>
-            <div style="font-size:15px;font-weight:800;">🌙 وردك اليومي وخطة الختمة ${wird.streakDays > 0 ? `• 🔥 ${toArNum(wird.streakDays)} يوم` : ''}</div>
-            <div style="font-size:12px;opacity:0.88;">ورد اليوم: <strong>${toArNum(wird.pagesToday)} / ${toArNum(wird.dailyGoalPages)} صفحات</strong> • تقدم الختمة: <strong>${toArNum(khatmahPct)}%</strong> (${toArNum(wird.totalPagesCompleted)}/٦٠٤)</div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;flex-wrap:wrap;">
+          <div style="display:flex;align-items:center;gap:7px;">
+            <span style="font-size:20px;line-height:1;">${lv.badge}</span>
+            <div>
+              <div style="font-size:14px;font-weight:800;">المستوى ${toArNum(lv.level)}: ${esc(lv.titleAr)}</div>
+              <div style="font-size:11px;opacity:0.86;">${lv.next ? `باقي ${toArNum(lv.remaining)} صفحة للترقية إلى «${esc(lv.next.titleAr)}»` : 'بلغت أعلى مستوى! بارك الله فيك'}</div>
+            </div>
           </div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button type="button" class="btn btn-gold" id="btn-wird-complete-today" style="padding:7px 12px;font-size:12px;font-weight:800;">${wird.doneToday ? '✓ أتممت ورد اليوم' : '✓ إتمام ورد اليوم'}</button>
-            <button type="button" class="btn btn-glass" id="btn-mushaf-fit-fullscreen" style="padding:7px 12px;font-size:12px;font-weight:700;">📱 صفحة كاملة</button>
-          </div>
+          <span style="font-size:11.5px;padding:4px 10px;border-radius:99px;background:rgba(232,192,110,0.22);color:#FDE68A;font-weight:800;">
+            🔥 سلسلة ${toArNum(wird.streakDays)} يوم
+          </span>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;font-size:11.5px;opacity:0.9;margin-top:6px;">
+          <span>📖 ورد اليوم: <strong>${toArNum(wird.pagesToday)} / ${toArNum(wird.dailyGoalPages)} صفحات</strong></span>
+          <span>تقدم الختمة: <strong>${toArNum(khatmahPct)}%</strong> (${toArNum(wird.totalPagesCompleted)} صفحة)</span>
         </div>
         <div class="wird-progress-track"><div class="wird-progress-fill" style="width:${pct}%;"></div></div>
+
         <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
-          <button type="button" class="btn btn-glass" data-wird-goal="4" style="padding:4px 10px;font-size:11.5px;${wird.dailyGoalPages === 4 ? 'border-color:#E8C06E;' : ''}">٤ صفحات/يوم</button>
-          <button type="button" class="btn btn-glass" data-wird-goal="10" style="padding:4px 10px;font-size:11.5px;${wird.dailyGoalPages === 10 ? 'border-color:#E8C06E;' : ''}">ختمة ٦٠ يوماً (١٠ صفحات)</button>
-          <button type="button" class="btn btn-glass" data-wird-goal="20" style="padding:4px 10px;font-size:11.5px;${wird.dailyGoalPages === 20 ? 'border-color:#E8C06E;' : ''}">ختمة ٣٠ يوماً (٢٠ صفحة)</button>
+          <button type="button" class="btn btn-glass" id="btn-mark-page-read" style="flex:1;padding:7px 10px;font-size:12px;font-weight:700;${pageDoneToday ? 'border-color:#34D399;color:#A7F3D0;' : ''}">
+            ${pageDoneToday ? `✓ قُرئت صفحة ${toArNum(curPage)}` : `✓ تأكيد قراءة صفحة ${toArNum(curPage)} (+١)`}
+          </button>
+          <button type="button" class="btn btn-gold" id="btn-wird-complete-today" style="flex:1;padding:7px 10px;font-size:12px;font-weight:800;">
+            ${wird.doneToday ? '🏆 أتممت ورد اليوم ✓' : '🏆 تأكيد إتمام الورد اليومي'}
+          </button>
+        </div>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,0.12);">
+          <div style="display:flex;gap:5px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-glass" data-wird-goal="4" style="padding:3px 9px;font-size:11px;${wird.dailyGoalPages === 4 ? 'border-color:#E8C06E;' : ''}">٤ صفحات/يوم</button>
+            <button type="button" class="btn btn-glass" data-wird-goal="10" style="padding:3px 9px;font-size:11px;${wird.dailyGoalPages === 10 ? 'border-color:#E8C06E;' : ''}">ختمة ٦٠ يوماً</button>
+            <button type="button" class="btn btn-glass" data-wird-goal="20" style="padding:3px 9px;font-size:11px;${wird.dailyGoalPages === 20 ? 'border-color:#E8C06E;' : ''}">ختمة ٣٠ يوماً</button>
+          </div>
+          <button type="button" class="btn btn-glass" id="btn-mushaf-fit-fullscreen" style="padding:3px 9px;font-size:11px;font-weight:700;">📱 ملء الشاشة</button>
         </div>
       </div>
 
       <!-- 10 Authentic Mushaf Theme Selector -->
-      <div style="margin-bottom:10px;">
-        <div style="font-size:12px;font-weight:700;color:var(--ink-secondary);margin-bottom:5px;">🎨 اختر خلفية ونسخة المصحف (١٠ نسخ):</div>
+      <div style="margin-bottom:8px;">
         <div class="mushaf-theme-swatches">
           ${MUSHAF_THEMES.map(
             (t) => `<button type="button" class="mushaf-swatch-btn ${t.id === themeId ? 'active' : ''}" data-mushaf-theme-pick="${t.id}">
@@ -822,7 +981,8 @@
 
     sheet.insertAdjacentElement('beforebegin', panel);
 
-    panel.querySelector('#btn-wird-complete-today').onclick = () => markWirdDoneToday(wird.dailyGoalPages);
+    panel.querySelector('#btn-mark-page-read').onclick = () => markSinglePageRead(curPage);
+    panel.querySelector('#btn-wird-complete-today').onclick = () => markWirdDoneToday(0);
     panel.querySelector('#btn-mushaf-fit-fullscreen').onclick = () => openFitScreenMushaf();
     panel.querySelectorAll('[data-wird-goal]').forEach((b) => {
       b.onclick = () => {
@@ -859,7 +1019,7 @@
         clearTimeout(t);
         t = setTimeout(refreshDecorators, 45);
       });
-      obs.observe(root, { childList: true, subtree: false });
+      obs.observe(root, { childList: true, subtree: true });
     }
     setTimeout(refreshDecorators, 120);
     setTimeout(refreshDecorators, 500);

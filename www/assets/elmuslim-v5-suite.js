@@ -1105,11 +1105,159 @@
     });
   }
 
+  function ensureQuranSubmodeEscapeBar() {
+    const stateMode = getApp()?.getState?.()?.quranMode || '';
+    const isPlan = stateMode === 'plan' || !!document.querySelector('[data-qmode="plan"].active');
+    const isRoots = stateMode === 'roots' || !!document.querySelector('[data-qmode="roots"].active');
+    const existing = document.getElementById('el-quran-submode-bar');
+
+    if (!isPlan && !isRoots) {
+      if (existing) existing.remove();
+      return;
+    }
+
+    const host = document.getElementById('mushaf-content') || document.getElementById('mushaf-sheet');
+    if (!host) return;
+    if (existing && host.contains(existing)) return;
+    if (existing) existing.remove();
+
+    const bar = document.createElement('div');
+    bar.id = 'el-quran-submode-bar';
+    bar.style.cssText = [
+      'position:sticky',
+      'top:calc(var(--el-safe-top, env(safe-area-inset-top, 0px)) + 56px)',
+      'z-index:35',
+      'display:flex',
+      'align-items:center',
+      'justify-content:space-between',
+      'gap:10px',
+      'padding:10px 14px',
+      'margin-bottom:14px',
+      'border-radius:16px',
+      'background:var(--bg-surface, #FFFFFF)',
+      'border:1.5px solid rgba(11,94,71,0.28)',
+      'box-shadow:0 8px 24px -10px rgba(6,56,42,0.22)',
+    ].join(';');
+
+    const title = isPlan ? 'خطة الحفظ والمراجعة الذكية' : 'جذور القرآن الكريم';
+    bar.innerHTML = `
+      <strong style="font-size:14.5px;font-weight:800;color:var(--emerald, #0B5E47);">${title}</strong>
+      <button type="button" id="btn-exit-quran-submode" class="btn btn-primary" style="padding:7px 14px;font-size:12.5px;font-weight:800;border-radius:999px;white-space:nowrap;">
+        ✕ إغلاق والعودة للمصحف
+      </button>
+    `;
+    host.prepend(bar);
+
+    bar.querySelector('#btn-exit-quran-submode').onclick = () => {
+      const readBtn = document.querySelector('[data-qmode="read"]');
+      if (readBtn) {
+        readBtn.click();
+      } else {
+        const st = getApp()?.getState?.();
+        if (st) st.quranMode = 'read';
+        getApp()?.rerender?.();
+      }
+      bar.remove();
+      setTimeout(() => {
+        document.getElementById('mushaf-sheet')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 60);
+    };
+  }
+
+  function ensureOpenModalsClosable() {
+    document.querySelectorAll('.modal-backdrop.open').forEach((modal) => {
+      const card = modal.querySelector('.card, .adhan-sanctuary, .modal-card');
+      if (!card) return;
+      const hasClose = card.querySelector(
+        '[data-close-modal], .modal-close, [aria-label="إغلاق"], [aria-label="Close"], [id$="-close"], #el-auto-modal-close'
+      );
+      if (!hasClose) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.id = 'el-auto-modal-close';
+        btn.setAttribute('aria-label', 'إغلاق');
+        btn.textContent = '✕ إغلاق';
+        btn.style.cssText = 'position:sticky;top:0;z-index:10;float:left;margin-bottom:8px;padding:6px 12px;border-radius:999px;border:1px solid var(--border-hairline, rgba(15,23,42,0.14));background:var(--bg-surface-soft, #F1F5F9);color:var(--ink-primary, #0F172A);font-weight:800;font-size:12.5px;cursor:pointer;';
+        btn.onclick = () => {
+          modal.classList.remove('open');
+          document.body.style.overflow = '';
+        };
+        card.prepend(btn);
+      }
+    });
+  }
+
+  function installUniversalModalManager() {
+    // 1. Tap backdrop outside modal card OR tap any close trigger => ALWAYS close cleanly
+    document.addEventListener('click', (ev) => {
+      const target = ev.target;
+      if (!target || !target.closest) return;
+
+      // Direct click on dark backdrop outside modal card
+      if (target.classList && target.classList.contains('modal-backdrop') && target.classList.contains('open')) {
+        target.classList.remove('open');
+        document.body.style.overflow = '';
+        return;
+      }
+
+      // Click on any modal close button inside an open modal
+      const closeBtn = target.closest('.modal-backdrop.open [data-close-modal], .modal-backdrop.open .modal-close, .modal-backdrop.open [aria-label="إغلاق"], .modal-backdrop.open [aria-label="Close"], .modal-backdrop.open #el-auto-modal-close');
+      if (closeBtn) {
+        const openModal = closeBtn.closest('.modal-backdrop.open');
+        if (openModal) {
+          openModal.classList.remove('open');
+          document.body.style.overflow = '';
+        }
+        return;
+      }
+
+      // Tapping bottom navbar "المصحف" while trapped in Hifz Plan or Roots returns straight to Mushaf reading
+      const quranNav = target.closest('[data-go="quran"]');
+      if (quranNav) {
+        const st = getApp()?.getState?.();
+        if (st && st.view === 'quran' && (st.quranMode === 'plan' || st.quranMode === 'roots')) {
+          setTimeout(() => {
+            const readBtn = document.querySelector('[data-qmode="read"]');
+            if (readBtn) readBtn.click();
+          }, 30);
+        }
+      }
+
+      // Switching qmode (e.g. clicking خطة الحفظ SM-2 or جذور القرآن) => immediately attach escape bar
+      if (target.closest('[data-qmode], [data-home-open-plan]')) {
+        setTimeout(ensureQuranSubmodeEscapeBar, 80);
+        setTimeout(ensureQuranSubmodeEscapeBar, 260);
+      }
+
+      setTimeout(ensureOpenModalsClosable, 60);
+    }, false);
+
+    // 2. Escape key closes topmost open overlay/modal cleanly
+    document.addEventListener('keydown', (ev) => {
+      if (ev.key !== 'Escape') return;
+      const mushafOverlay = document.getElementById('mushaf-fit-overlay');
+      if (mushafOverlay) {
+        mushafOverlay.remove();
+        document.body.style.overflow = '';
+        return;
+      }
+      const openModals = Array.from(document.querySelectorAll('.modal-backdrop.open'));
+      if (openModals.length) {
+        openModals[openModals.length - 1].classList.remove('open');
+        document.body.style.overflow = '';
+      }
+    });
+  }
+
   function refreshDecorators() {
     lockHeaderClearance();
     const view = getApp()?.getState?.()?.view || 'home';
     if (view === 'home') decorateHomeView();
-    if (view === 'quran') decorateQuranView();
+    if (view === 'quran') {
+      decorateQuranView();
+      ensureQuranSubmodeEscapeBar();
+    }
+    ensureOpenModalsClosable();
   }
 
   // Bind More (☰) button & observe route changes
@@ -1180,6 +1328,7 @@
 
   function bootV5() {
     lockHeaderClearance();
+    installUniversalModalManager();
     const moreBtn = document.getElementById('btn-more-drawer');
     if (moreBtn) moreBtn.onclick = () => openMoreDrawer();
 

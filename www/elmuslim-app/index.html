@@ -82,7 +82,7 @@
       backdrop-filter: blur(20px);
       -webkit-backdrop-filter: blur(20px);
       border-bottom: 1px solid var(--border);
-      padding-top: max(env(safe-area-inset-top, 0px), var(--ios-safe-top, 0px));
+      padding-top: max(env(safe-area-inset-top, 0px), var(--el-safe-top, 0px), var(--ios-safe-top, 0px));
     }
     .topbar-inner {
       max-width: 960px;
@@ -120,7 +120,7 @@
     .container {
       max-width: 960px;
       margin: 0 auto;
-      padding: 20px 16px calc(56px + max(env(safe-area-inset-bottom, 0px), var(--ios-safe-bottom, 0px)));
+      padding: 20px 16px calc(56px + max(env(safe-area-inset-bottom, 0px), var(--el-safe-bottom, 0px), var(--ios-safe-bottom, 0px)));
     }
 
     /* Hero Card */

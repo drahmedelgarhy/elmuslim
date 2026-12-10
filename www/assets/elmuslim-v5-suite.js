@@ -460,10 +460,14 @@
     const juzLabel = JUZ_NAMES_AR[juzNum] || `الجزء ${toArNum(juzNum)}`;
     const surahName = pageObj?.ayahs?.[0]?.surahName ? `سورة ${pageObj.ayahs[0].surahName}` : `صفحة ${toArNum(curPage)}`;
 
-    // Extract ONLY clean Surah banner + verses (strip outer page-meta header to avoid duplication!)
+    // Extract ONLY clean Surah banner + verses (strip outer page-meta header & Tanzil footer to give 100% space to Quran!)
     const tempWrap = document.createElement('div');
     tempWrap.innerHTML = innerSrc.innerHTML;
-    tempWrap.querySelectorAll('.mushaf-page-header, .mushaf-header-meta, .mushaf-attribution, .tanzil-note').forEach((el) => el.remove());
+    tempWrap.querySelectorAll('.mushaf-page-header, .mushaf-header-meta, .mushaf-attribution, .tanzil-note, footer').forEach((el) => el.remove());
+    // Strip trailing attribution div if it mentions Tanzil
+    Array.from(tempWrap.querySelectorAll('div')).forEach((d) => {
+      if (d.children.length <= 2 && /Tanzil|تنزيل|الرسم العثماني/.test(d.textContent || '')) d.remove();
+    });
     const cleanVersesHtml = tempWrap.innerHTML;
 
     const wird = loadWird();
@@ -546,7 +550,7 @@
       const availH = Math.max(360, stage.clientHeight - 10);
       const targets = flow.querySelectorAll('.quran-text, .mushaf-flow, .ayah-span');
       const applyPx = (px) => {
-        const lh = px >= 20 ? '1.86' : px >= 17.5 ? '1.76' : '1.66';
+        const lh = px >= 20 ? '1.82' : px >= 17 ? '1.68' : '1.56';
         flow.style.setProperty('font-size', `${px.toFixed(1)}px`, 'important');
         flow.style.setProperty('line-height', lh, 'important');
         targets.forEach((n) => {
@@ -555,10 +559,10 @@
         });
       };
 
-      let lo = 13.5;
+      let lo = 12.5;
       let hi = 24.5;
-      let best = 16.5;
-      for (let i = 0; i < 10; i++) {
+      let best = 15.5;
+      for (let i = 0; i < 12; i++) {
         const mid = (lo + hi) / 2;
         applyPx(mid);
         if (flow.scrollHeight <= availH) {
@@ -568,7 +572,7 @@
           hi = mid;
         }
       }
-      const finalPx = Math.max(13.5, Math.min(28, best + mushafReaderFontOffset));
+      const finalPx = Math.max(12.5, Math.min(28, best + mushafReaderFontOffset));
       applyPx(finalPx);
       stage.style.overflowY = flow.scrollHeight > availH + 6 ? 'auto' : 'hidden';
       stage.style.justifyContent = flow.scrollHeight <= availH ? 'center' : 'flex-start';

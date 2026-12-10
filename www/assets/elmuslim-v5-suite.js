@@ -843,48 +843,48 @@
     const inner = document.getElementById('mushaf-body-inner');
     if (!sheet || !inner || window.innerWidth > 1040) return;
 
-    // Calculate exact available height on the phone screen between top header and bottom dock
     const hdrH = Math.ceil(document.querySelector('.site-header')?.getBoundingClientRect().height || 56);
-    const dockH = Math.ceil(document.querySelector('.mobile-dock')?.getBoundingClientRect().height || 66);
-    const pagerH = 54;
-    const availH = Math.max(360, window.innerHeight - hdrH - dockH - pagerH - 28);
+    const dockH = Math.ceil(document.querySelector('.mobile-dock')?.getBoundingClientRect().height || 68);
+    // Reserve clean room for #mushaf-sheet padding + compact pager + memorize footer so ENTIRE sheet fits 100% in viewport!
+    const totalSheetBudget = Math.max(420, window.innerHeight - hdrH - dockH - 24);
+    const availH = Math.max(300, totalSheetBudget - 118);
 
-    // Apply compact Mushaf auto-fit container so the ENTIRE page (even dense Surah Al-Baqarah 15 lines!) fits without scrolling!
     sheet.classList.add('mushaf-autofit-active');
-    inner.style.maxHeight = `${availH}px`;
-    inner.style.overflow = 'hidden';
+    sheet.style.setProperty('padding', '10px 11px 10px', 'important');
+    inner.style.removeProperty('max-height');
+    inner.style.setProperty('overflow', 'visible', 'important');
 
-    const textNodes = inner.querySelectorAll('.mushaf-text-flow, .quran-text, .ayah-inline');
-    const banner = inner.querySelector('.surah-banner');
+    const targets = inner.querySelectorAll('.quran-text, .mushaf-flow, .mushaf-text, .mushaf-surah-body, .ayah-span');
+    const banner = inner.querySelector('.surah-banner, .mushaf-surah-header');
     if (banner) {
-      banner.style.padding = '8px 12px';
-      banner.style.margin = '4px 0 8px';
+      banner.style.setProperty('padding', '6px 10px', 'important');
+      banner.style.setProperty('margin', '2px 0 6px', 'important');
     }
 
-    let lo = 11.5;
-    let hi = 24;
-    let best = 14;
-    for (let iter = 0; iter < 12; iter++) {
-      const mid = (lo + hi) / 2;
-      inner.style.fontSize = `${mid.toFixed(2)}px`;
-      inner.style.lineHeight = mid < 15 ? '1.68' : mid < 18 ? '1.82' : '1.96';
-      textNodes.forEach((n) => {
-        n.style.fontSize = `${mid.toFixed(2)}px`;
-        n.style.lineHeight = mid < 15 ? '1.68' : mid < 18 ? '1.82' : '1.96';
+    const applySize = (px) => {
+      const lh = px < 14.5 ? '1.62' : px < 17 ? '1.74' : '1.88';
+      inner.style.setProperty('font-size', `${px.toFixed(2)}px`, 'important');
+      inner.style.setProperty('line-height', lh, 'important');
+      targets.forEach((n) => {
+        n.style.setProperty('font-size', `${px.toFixed(2)}px`, 'important');
+        n.style.setProperty('line-height', lh, 'important');
       });
-      if (inner.scrollHeight <= availH + 2) {
+    };
+
+    let lo = 10.5;
+    let hi = 23.0;
+    let best = 13.5;
+    for (let iter = 0; iter < 14; iter++) {
+      const mid = (lo + hi) / 2;
+      applySize(mid);
+      if (inner.scrollHeight <= availH) {
         best = mid;
         lo = mid;
       } else {
         hi = mid;
       }
     }
-    inner.style.fontSize = `${best.toFixed(2)}px`;
-    inner.style.lineHeight = best < 15 ? '1.68' : best < 18 ? '1.82' : '1.96';
-    textNodes.forEach((n) => {
-      n.style.fontSize = `${best.toFixed(2)}px`;
-      n.style.lineHeight = best < 15 ? '1.68' : best < 18 ? '1.82' : '1.96';
-    });
+    applySize(best);
 
     // Bind swipe left/right directly on #mushaf-sheet for effortless page turning
     if (!sheet.dataset.v5SwipeBound) {

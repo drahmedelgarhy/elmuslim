@@ -1554,3 +1554,30 @@ body.mushaf-fit-mode .mobile-dock {
   background: var(--emerald);
   color: #FFFFFF;
 }
+
+/* Clean Auto-Fit Mushaf Pager & Ayah End Ornament Scaling on Mobile */
+@media (max-width: 1040px) {
+  .mushaf-sheet.mushaf-autofit-active .ayah-end-ornament {
+    font-size: 0.72em !important;
+    min-width: 1.5em !important;
+    height: 1.5em !important;
+    line-height: 1.45em !important;
+    padding: 0 3px !important;
+    margin: 0 2px !important;
+  }
+  .mushaf-sheet.mushaf-autofit-active .mushaf-pager {
+    margin-top: 8px !important;
+    padding-top: 8px !important;
+    gap: 6px !important;
+  }
+  .mushaf-sheet.mushaf-autofit-active .page-jump-wrap {
+    gap: 6px !important;
+    font-size: 12px !important;
+    white-space: nowrap !important;
+  }
+  .mushaf-sheet.mushaf-autofit-active .page-jump-input {
+    width: 52px !important;
+    padding: 4px 6px !important;
+    text-align: center !important;
+  }
+}

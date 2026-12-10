@@ -15,7 +15,7 @@ on:
 jobs:
   ios26-build-and-qa:
     name: Build, Multi-Device iOS 26 E2E QA & Archive Signed IPA
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 45
 
     steps:
@@ -88,7 +88,7 @@ jobs:
               raise RuntimeError("No available iOS simulator runtimes found!")
           chosen_rt = ios_runtimes[0]
           for rt in ios_runtimes:
-              if "iOS-26" in rt:
+              if "iOS-27" in rt:
                   chosen_rt = rt
                   break
 

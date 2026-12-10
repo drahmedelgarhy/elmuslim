@@ -15,6 +15,155 @@
 
   const AVATAR_COLORS = ['#0B5E47', '#1E5631', '#8A5A19', '#145374', '#5B3A70', '#0F766E', '#7C3AED'];
 
+  const VERIFIED_BADGE = `<span title="عضوية موثّقة • مؤسس المسلم" style="display:inline-flex;align-items:center;gap:3px;padding:1px 7px;border-radius:99px;background:linear-gradient(135deg,#0B5E47,#D4AF37);color:#FFF;font-size:10.5px;font-weight:800;vertical-align:middle;"><svg viewBox="0 0 20 20" width="12" height="12" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M10 1.5l2.2 1.8 2.8-.2 1 2.6 2.5 1.3-.7 2.8.7 2.8-2.5 1.3-1 2.6-2.8-.2L10 18.5l-2.2-1.8-2.8.2-1-2.6-2.5-1.3.7-2.8-.7-2.8 2.5-1.3 1-2.6 2.8.2L10 1.5zm3.7 6.8a.9.9 0 00-1.3-1.3L9 10.4 7.6 9a.9.9 0 10-1.3 1.3l2 2a.9.9 0 001.3 0l4.1-4z" clip-rule="evenodd"/></svg>موثّق</span>`;
+
+  function parseReelVideo(rawUrl) {
+    const u = String(rawUrl || '').trim();
+    if (!u) return null;
+    // YouTube / YouTube Shorts / youtu.be
+    const ytMatch = u.match(/(?:youtube\.com\/(?:shorts\/|watch\?v=|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+    if (ytMatch) {
+      return {
+        embedType: 'youtube',
+        videoId: ytMatch[1],
+        embedUrl: `https://www.youtube-nocookie.com/embed/${ytMatch[1]}?rel=0&modestbranding=1&playsinline=1`,
+        sourceLabel: 'YouTube Reels',
+      };
+    }
+    // Facebook Reel / Watch / Video
+    if (/(?:facebook\.com|fb\.watch)/i.test(u)) {
+      return {
+        embedType: 'facebook',
+        embedUrl: `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(u)}&show_text=false&width=360`,
+        sourceLabel: 'Facebook Video',
+      };
+    }
+    // Direct MP4 / WebM / MOV / Firebase Storage / any direct video URL
+    if (/^https?:\/\//i.test(u)) {
+      return {
+        embedType: 'direct',
+        embedUrl: u,
+        sourceLabel: 'فيديو مباشر',
+      };
+    }
+    return null;
+  }
+
+  const reelsState = {
+    items: [],
+    loaded: false,
+    loading: false,
+    publishing: false,
+    uploadingPct: 0,
+  };
+
+  async function loadCommunityReels() {
+    if (reelsState.loading) return;
+    reelsState.loading = true;
+    try {
+      const fb = await getFb();
+      if (fb) {
+        const { db, fsMod } = fb;
+        const q = fsMod.query(fsMod.collection(db, 'community_reels'), fsMod.orderBy('createdAt', 'desc'), fsMod.limit(40));
+        const snap = await fsMod.getDocs(q);
+        const list = [];
+        snap.forEach((d) => list.push({ id: d.id, ...d.data() }));
+        reelsState.items = list;
+        reelsState.loaded = true;
+      }
+    } catch {}
+    reelsState.loading = false;
+    if (getApp()?.getState()?.view === 'community' && commState.subTab === 'reels') {
+      getApp().rerender();
+    }
+  }
+
+  function renderReelsHTML(u, isAdmin) {
+    return `
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        ${
+          isAdmin
+            ? `
+          <div class="social-composer-card" style="border:1.5px solid rgba(212,175,55,0.55);">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
+              <strong style="font-size:15px;">🎬 نشر فيديو ريلز جديد (حصرياً للإدارة الموثّقة)</strong>
+              ${VERIFIED_BADGE}
+            </div>
+            <input type="text" id="reel-title-input" class="search-input" maxlength="160" placeholder="عنوان الريلز أو وصف قصير..." style="width:100%;padding:9px 12px;margin-bottom:8px;border-radius:12px;" />
+            <input type="url" id="reel-url-input" class="search-input" placeholder="ضع رابط YouTube أو YouTube Shorts أو Facebook أو رابط فيديو MP4 مباشر..." style="width:100%;padding:9px 12px;margin-bottom:8px;border-radius:12px;direction:ltr;text-align:left;" />
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+              <label class="social-action-pill" style="cursor:pointer;margin:0;background:rgba(11,94,71,0.1);color:var(--emerald);">
+                📁 أو رفع فيديو من جهازك (MP4/MOV)
+                <input type="file" id="reel-file-input" accept="video/mp4,video/quicktime,video/webm,video/*" style="display:none;" />
+              </label>
+              <button type="button" class="btn btn-primary" id="btn-publish-reel" ${reelsState.publishing ? 'disabled' : ''} style="padding:8px 18px;border-radius:999px;font-weight:800;">
+                ${reelsState.publishing ? 'جاري النشر...' : '🎬 نشر الريلز'}
+              </button>
+            </div>
+            <div id="reel-upload-status" style="font-size:11.5px;color:var(--ink-tertiary);margin-top:6px;">
+              يدعم روابط YouTube وShorts وFacebook وروابط الفيديو المباشرة ورفع الفيديوهات من جهازك.
+            </div>
+          </div>
+        `
+            : `
+          <div class="card" style="padding:12px 14px;border-radius:16px;font-size:12.5px;color:var(--ink-secondary);background:var(--bg-surface-soft);">
+            🎬 <strong>ريلز المسلم الدعوية</strong> — مقاطع إيمانية وتلاوات مختارة تُنشر حصرياً عبر الإدارة الموثّقة للتطبيق.
+          </div>
+        `
+        }
+
+        ${
+          reelsState.items.length === 0
+            ? `<div class="card" style="padding:26px 16px;text-align:center;border-radius:20px;color:var(--ink-secondary);">
+                <div style="font-size:32px;margin-bottom:8px;">🎬</div>
+                <div style="font-weight:700;font-size:15px;margin-bottom:4px;">لا توجد فيديوهات ريلز منشورة بعد</div>
+                <div style="font-size:12.5px;">${isAdmin ? 'ضع رابط أي فيديو يوتيوب أو فيسبوك أو ارفع فيديو من جهازك أعلاه ليظهر فوراً كريلز!' : 'ترقب أولى المقاطع الإيمانية قريباً.'}</div>
+              </div>`
+            : reelsState.items
+                .map((r) => {
+                  const parsed = parseReelVideo(r.videoUrl) || { embedType: r.embedType || 'direct', embedUrl: r.videoUrl, sourceLabel: 'فيديو' };
+                  const liked = u && Array.isArray(r.likedUids) && r.likedUids.includes(u.uid);
+                  return `
+                    <article class="social-post-card" style="padding:12px;overflow:hidden;">
+                      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
+                        <div style="display:flex;align-items:center;gap:8px;">
+                          <span class="post-avatar" style="background:linear-gradient(135deg,#0B5E47,#9A6700);">${esc((r.authorName || 'م').charAt(0))}</span>
+                          <div>
+                            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                              <strong style="font-size:14px;">${esc(r.authorName || 'إدارة المسلم')}</strong>
+                              ${VERIFIED_BADGE}
+                            </div>
+                            <div style="font-size:11px;color:var(--ink-tertiary);">${esc(parsed.sourceLabel)} • ${esc(formatTimeAgo(r.createdAt))}</div>
+                          </div>
+                        </div>
+                        ${isAdmin ? `<button type="button" class="admin-mod-btn" data-admin-del-reel="${esc(r.id)}">🗑 حذف</button>` : ''}
+                      </div>
+
+                      ${r.title ? `<div style="font-size:15px;font-weight:700;margin-bottom:10px;line-height:1.55;">${esc(r.title)}</div>` : ''}
+
+                      <div style="position:relative;width:100%;max-width:380px;margin:0 auto;aspect-ratio:9/16;border-radius:18px;overflow:hidden;background:#07130F;border:1px solid rgba(212,175,55,0.28);box-shadow:0 12px 30px -12px rgba(0,0,0,0.45);">
+                        ${
+                          parsed.embedType === 'youtube' || parsed.embedType === 'facebook'
+                            ? `<iframe src="${esc(parsed.embedUrl)}" title="${esc(r.title || 'ريلز المسلم')}" style="width:100%;height:100%;border:0;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe>`
+                            : `<video src="${esc(parsed.embedUrl)}" controls playsinline preload="metadata" style="width:100%;height:100%;object-fit:cover;background:#000;"></video>`
+                        }
+                      </div>
+
+                      <div class="social-action-bar">
+                        <button type="button" class="social-action-pill ${liked ? 'liked' : ''}" data-like-reel="${esc(r.id)}">
+                          ${liked ? '💚' : '🤍'} أعجبني (${toArNum(r.likesCount || 0)})
+                        </button>
+                        <a href="${esc(r.videoUrl)}" target="_blank" rel="noopener noreferrer" class="social-action-pill" style="text-decoration:none;">🔗 فتح المصدر</a>
+                      </div>
+                    </article>
+                  `;
+                })
+                .join('')
+        }
+      </div>
+    `;
+  }
+
   // Owner Admin emails (works identically whether signed in via Google, Apple, or linked)
   const ADMIN_EMAILS = new Set(['ahmed.elgarhy10@gmail.com', 'ahmedzarey1@gmail.com']);
   function isOwnerAdmin(u) {
@@ -1505,13 +1654,14 @@
             ${
               !u
                 ? `<button type="button" class="btn btn-gold" id="btn-comm-signin" style="padding:8px 14px;font-size:12.5px;">دخول للمشاركة</button>`
-                : `<span style="font-size:12px;padding:4px 11px;border-radius:99px;background:${isAdmin ? 'rgba(232,192,110,0.28)' : 'rgba(52,211,153,0.22)'};color:#FFF;font-weight:700;">${isAdmin ? '🛡️ إدارة المجتمع • ' : '✓ '}${esc(displayNameFor(u))}</span>`
+                : `<span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:4px 11px;border-radius:99px;background:${isAdmin ? 'rgba(232,192,110,0.28)' : 'rgba(52,211,153,0.22)'};color:#FFF;font-weight:700;">${esc(displayNameFor(u))} ${isAdmin ? VERIFIED_BADGE : '✓'}</span>`
             }
           </div>
         </div>
 
         <div class="community-tabs" role="tablist">
           <button type="button" class="community-tab-btn ${sub === 'feed' ? 'active' : ''}" data-comm-tab="feed">📝 الرئيسية</button>
+          <button type="button" class="community-tab-btn ${sub === 'reels' ? 'active' : ''}" data-comm-tab="reels">🎬 ريلز</button>
           <button type="button" class="community-tab-btn ${sub === 'messages' ? 'active' : ''}" data-comm-tab="messages">💬 الرسائل</button>
           <button type="button" class="community-tab-btn ${sub === 'khatmah' ? 'active' : ''}" data-comm-tab="khatmah">📖 الختمة</button>
         </div>
@@ -1615,6 +1765,7 @@
                       <div style="min-width:0;">
                         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
                           <span style="font-weight:800;font-size:14.5px;">${esc(p.authorName || 'عضو المسلم')}</span>
+                          ${p.authorVerified || (isAdmin && isMine) ? VERIFIED_BADGE : ''}
                           ${p.pinned ? `<span style="font-size:10.5px;padding:2px 7px;border-radius:99px;background:rgba(199,154,67,0.18);color:#9A6700;font-weight:700;">📌 مثبّت</span>` : ''}
                         </div>
                         <div style="font-size:11.5px;color:var(--ink-tertiary);">
@@ -1724,9 +1875,11 @@
               .join('')}
           </div>
         `
-            : sub === 'messages'
-              ? renderDirectMessagesHTML(u)
-              : renderSharedKhatmahHTML(u)
+            : sub === 'reels'
+              ? renderReelsHTML(u, isAdmin)
+              : sub === 'messages'
+                ? renderDirectMessagesHTML(u)
+                : renderSharedKhatmahHTML(u)
         }
       </div>
     `;
@@ -1939,7 +2092,128 @@
           commState.dmUnsub();
           commState.dmUnsub = null;
         }
+        if (commState.subTab === 'reels' && !reelsState.loaded) {
+          loadCommunityReels();
+        }
         app.rerender();
+      };
+    });
+
+    // Owner-Only Reels Publishing (YouTube / Facebook / Direct Video URL / Device Upload)
+    const reelFileInp = document.getElementById('reel-file-input');
+    if (reelFileInp) {
+      reelFileInp.onchange = async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const statusEl = document.getElementById('reel-upload-status');
+        if (file.size > 45 * 1024 * 1024) {
+          app.toast('الحد الأقصى لرفع الفيديو المباشر 45 ميجابايت (أو استخدم رابط YouTube لأي حجم).');
+          return;
+        }
+        try {
+          if (statusEl) statusEl.textContent = '⏳ جارٍ رفع الفيديو إلى السحابة...';
+          const u = currentUser();
+          const token = await u?.getIdToken?.();
+          const bucket = window.__ELMUSLIM_NATIVE_FIREBASE__?.storageBucket || 'elmuslim-de038.firebasestorage.app';
+          const safeName = encodeURIComponent(`community_reels/${u?.uid || 'admin'}/${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`);
+          const upRes = await fetch(`https://firebasestorage.googleapis.com/v0/b/${bucket}/o?uploadType=media&name=${safeName}`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': file.type || 'video/mp4',
+              ...(token ? { Authorization: `Bearer ${token}` } : {}),
+            },
+            body: file,
+          });
+          if (!upRes.ok) throw new Error(`HTTP ${upRes.status}`);
+          const meta = await upRes.json();
+          const dlToken = meta.downloadTokens || '';
+          const dlUrl = `https://firebasestorage.googleapis.com/v0/b/${bucket}/o/${encodeURIComponent(meta.name)}?alt=media${dlToken ? `&token=${dlToken}` : ''}`;
+          const urlInp = document.getElementById('reel-url-input');
+          if (urlInp) urlInp.value = dlUrl;
+          if (statusEl) statusEl.textContent = '✓ تم رفع الفيديو بنجاح! اضغط «🎬 نشر الريلز» الآن.';
+          app.toast('✓ تم رفع الفيديو بنجاح — اضغط نشر الريلز!');
+        } catch (err) {
+          if (statusEl) statusEl.textContent = 'تعذّر الرفع المباشر؛ يمكنك وضع رابط YouTube أو رابط MP4 مباشر.';
+          app.toast('تعذّر رفع الملف: ' + (err?.message || ''));
+        }
+      };
+    }
+
+    const pubReelBtn = document.getElementById('btn-publish-reel');
+    if (pubReelBtn) {
+      pubReelBtn.onclick = async () => {
+        const u = currentUser();
+        if (!isOwnerAdmin(u)) return app.toast('نشر الريلز حصري لإدارة التطبيق الموثّقة.');
+        const title = (document.getElementById('reel-title-input')?.value || '').trim();
+        const videoUrl = (document.getElementById('reel-url-input')?.value || '').trim();
+        const parsed = parseReelVideo(videoUrl);
+        if (!parsed) return app.toast('يرجى إدخال رابط YouTube أو Facebook أو رابط فيديو صحيح.');
+        reelsState.publishing = true;
+        app.rerender();
+        try {
+          const { db, fsMod } = await getFb();
+          const ref = await fsMod.addDoc(fsMod.collection(db, 'community_reels'), {
+            title: title.slice(0, 160),
+            videoUrl,
+            embedType: parsed.embedType,
+            authorUid: u.uid,
+            authorName: displayNameFor(u),
+            likesCount: 0,
+            likedUids: [],
+            createdAt: fsMod.serverTimestamp(),
+          });
+          reelsState.items.unshift({
+            id: ref.id,
+            title: title.slice(0, 160),
+            videoUrl,
+            embedType: parsed.embedType,
+            authorUid: u.uid,
+            authorName: displayNameFor(u),
+            likesCount: 0,
+            likedUids: [],
+            createdAt: new Date(),
+          });
+          app.toast('🎬 تم نشر الريلز بنجاح في مجتمع المسلم ✓');
+        } catch (err) {
+          app.toast('تعذّر نشر الريلز: ' + (err?.message || ''));
+        }
+        reelsState.publishing = false;
+        app.rerender();
+      };
+    }
+
+    document.querySelectorAll('[data-admin-del-reel]').forEach((b) => {
+      b.onclick = async () => {
+        const rid = b.dataset.adminDelReel;
+        try {
+          const { db, fsMod } = await getFb();
+          await fsMod.deleteDoc(fsMod.doc(db, 'community_reels', rid));
+          reelsState.items = reelsState.items.filter((x) => x.id !== rid);
+          app.toast('تم حذف الريلز ✓');
+          app.rerender();
+        } catch {}
+      };
+    });
+
+    document.querySelectorAll('[data-like-reel]').forEach((b) => {
+      b.onclick = async () => {
+        const u = currentUser();
+        if (!u?.uid) return app.openAuthModal();
+        const rid = b.dataset.likeReel;
+        const r = reelsState.items.find((x) => x.id === rid);
+        if (!r) return;
+        const prev = Array.isArray(r.likedUids) ? r.likedUids : [];
+        const has = prev.includes(u.uid);
+        r.likedUids = has ? prev.filter((x) => x !== u.uid) : [...prev, u.uid];
+        r.likesCount = Math.max(0, (r.likesCount || 0) + (has ? -1 : 1));
+        app.rerender();
+        try {
+          const { db, fsMod } = await getFb();
+          await fsMod.updateDoc(fsMod.doc(db, 'community_reels', rid), {
+            likedUids: r.likedUids,
+            likesCount: r.likesCount,
+          });
+        } catch {}
       };
     });
 

@@ -150,6 +150,32 @@ rules_version = '2';
 //   - adminNote: string (optional, admin-only, 0..500 chars)
 //   - updatedAt: timestamp (optional)
 //
+// Collection: community_reels
+// Document ID: {reelId} (auto-generated ID)
+// Access: Publicly readable; Owner Admin-only create/delete/edit/pin; signed-in members can only like/unlike
+// Fields:
+//   - title: string (required, 1..200 chars)
+//   - videoUrl: string (required, 8..1000 chars, https:// or http://)
+//   - embedType: string (required, enum: 'youtube' | 'facebook' | 'direct')
+//   - embedUrl: string (optional, '' or 8..1000 chars https:// or http://)
+//   - videoId: string (optional, 0..120 chars)
+//   - thumbnailUrl: string (optional, '' or 8..1000 chars https:// or http://)
+//   - description: string (optional, 0..1000 chars)
+//   - caption: string (optional, 0..1000 chars)
+//   - category: string (optional, 0..40 chars)
+//   - duration: string (0..24 chars) or int (0..36000) (optional)
+//   - authorUid: string (required, immutable, == request.auth.uid on create)
+//   - authorName: string (required, 1..60 chars)
+//   - authorColor: string (optional, 0..24 chars)
+//   - likesCount: int (optional, 0 on create, 0..1000000 on update)
+//   - likedUids: list (optional, [] on create, size <= 500 on update)
+//   - viewsCount: int (optional, 0..100000000)
+//   - pinned / isPinned: bool (optional, admin-only)
+//   - pinnedAt: timestamp or null (optional, admin-only)
+//   - pinnedBy: string (optional, admin-only, '' or safe UID)
+//   - createdAt: timestamp (required, immutable, == request.time on create)
+//   - updatedAt: timestamp (optional)
+//
 // ===============================================================
 
 service cloud.firestore {
@@ -263,6 +289,13 @@ service cloud.firestore {
       return val is string &&
         val.size() <= 420000 &&
         (val == '' || val.matches("^data:image/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$"));
+    }
+
+    function isValidHttpUrl(url) {
+      return url is string &&
+        url.size() >= 8 &&
+        url.size() <= 1000 &&
+        (url.matches("^https://.*") || url.matches("^http://.*"));
     }
 
     function notBlockedPair(u1, u2) {
@@ -520,6 +553,44 @@ service cloud.firestore {
         (!('displayName' in data) || validStringLength(data.displayName, 0, 100)) &&
         (!('bannedBy' in data) || isValidSafeUid(data.bannedBy)) &&
         (!('createdAt' in data) || data.createdAt is timestamp) &&
+        (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
+    function isValidCommunityReel(data) {
+      return hasOnlyAllowedFields([
+          'title', 'videoUrl', 'embedType', 'embedUrl', 'videoId',
+          'thumbnailUrl', 'description', 'caption', 'category', 'duration',
+          'authorUid', 'authorName', 'authorColor',
+          'likesCount', 'likedUids', 'viewsCount',
+          'pinned', 'isPinned', 'pinnedAt', 'pinnedBy',
+          'createdAt', 'updatedAt'
+        ]) &&
+        hasRequiredFields([
+          'title', 'videoUrl', 'embedType',
+          'authorUid', 'authorName', 'createdAt'
+        ]) &&
+        validStringLength(data.title, 1, 200) &&
+        isValidHttpUrl(data.videoUrl) &&
+        data.embedType is string &&
+        data.embedType in ['youtube', 'facebook', 'direct'] &&
+        (!('embedUrl' in data) || data.embedUrl == '' || isValidHttpUrl(data.embedUrl)) &&
+        (!('videoId' in data) || validStringLength(data.videoId, 0, 120)) &&
+        (!('thumbnailUrl' in data) || data.thumbnailUrl == '' || isValidHttpUrl(data.thumbnailUrl)) &&
+        (!('description' in data) || validStringLength(data.description, 0, 1000)) &&
+        (!('caption' in data) || validStringLength(data.caption, 0, 1000)) &&
+        (!('category' in data) || validStringLength(data.category, 0, 40)) &&
+        (!('duration' in data) || validStringLength(data.duration, 0, 24) || isIntInRange(data.duration, 0, 36000)) &&
+        isValidSafeUid(data.authorUid) &&
+        validStringLength(data.authorName, 1, 60) &&
+        (!('authorColor' in data) || validStringLength(data.authorColor, 0, 24)) &&
+        (!('likesCount' in data) || isIntInRange(data.likesCount, 0, 1000000)) &&
+        (!('likedUids' in data) || (data.likedUids is list && data.likedUids.size() <= 500)) &&
+        (!('viewsCount' in data) || isIntInRange(data.viewsCount, 0, 100000000)) &&
+        (!('pinned' in data) || data.pinned is bool) &&
+        (!('isPinned' in data) || data.isPinned is bool) &&
+        (!('pinnedAt' in data) || data.pinnedAt is timestamp || data.pinnedAt == null) &&
+        (!('pinnedBy' in data) || data.pinnedBy == '' || isValidSafeUid(data.pinnedBy)) &&
+        data.createdAt is timestamp &&
         (!('updatedAt' in data) || data.updatedAt is timestamp);
     }
 
@@ -801,6 +872,53 @@ service cloud.firestore {
         ]) &&
         request.resource.data.reporterUid == resource.data.reporterUid &&
         request.resource.data.createdAt == resource.data.createdAt;
+    }
+
+    // Owner-Only Islamic Reels Videos (YouTube / YouTube Shorts / Facebook / Direct Video)
+    match /community_reels/{reelId} {
+      allow read: if true;
+
+      allow create: if isAdmin() &&
+        request.resource.data.authorUid == request.auth.uid &&
+        isValidCommunityReel(request.resource.data) &&
+        (!('likesCount' in request.resource.data) || request.resource.data.likesCount == 0) &&
+        (!('likedUids' in request.resource.data) || request.resource.data.likedUids.size() == 0) &&
+        request.resource.data.createdAt == request.time &&
+        (!('updatedAt' in request.resource.data) || request.resource.data.updatedAt == request.time);
+
+      allow update: if isValidCommunityReel(request.resource.data) &&
+        areImmutableFieldsUnchanged(['authorUid', 'createdAt']) &&
+        request.resource.data.authorUid == resource.data.authorUid &&
+        request.resource.data.createdAt == resource.data.createdAt &&
+        (
+          isAdmin() ||
+          (
+            isSignedIn() &&
+            isNotBanned() &&
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly(['likesCount', 'likedUids']) &&
+            (
+              !('likedUids' in request.resource.data) ||
+              (
+                !('likedUids' in resource.data)
+                  ? request.resource.data.likedUids.hasOnly([request.auth.uid])
+                  : (
+                      request.resource.data.likedUids.removeAll(resource.data.likedUids).hasOnly([request.auth.uid]) &&
+                      resource.data.likedUids.removeAll(request.resource.data.likedUids).hasOnly([request.auth.uid])
+                    )
+              )
+            ) &&
+            (
+              !('likesCount' in request.resource.data) ||
+              (
+                !('likesCount' in resource.data)
+                  ? request.resource.data.likesCount in [0, 1]
+                  : math.abs(request.resource.data.likesCount - resource.data.likesCount) <= 1
+              )
+            )
+          )
+        );
+
+      allow delete: if isAdmin();
     }
 
     // Default deny all other collections and paths

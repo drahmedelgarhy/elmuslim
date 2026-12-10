@@ -1007,10 +1007,80 @@
   }
 
   // Bind More (☰) button & observe route changes
+  function decorateAuthAccountModal() {
+    const body = document.getElementById('auth-modal-body');
+    const u = currentUser();
+    if (!body || !u || document.getElementById('el-auth-linking-card')) return;
+
+    const isAdmin = isOwnerAdmin(u);
+    const providers = (u.providerData || []).map((p) => p?.providerId || '');
+    const hasGoogle = providers.includes('google.com');
+    const hasApple = providers.includes('apple.com');
+
+    const card = document.createElement('div');
+    card.id = 'el-auth-linking-card';
+    card.style.cssText = 'margin:12px 0;padding:13px;border-radius:16px;background:var(--bg-surface-soft,#F2EDE4);border:1px solid var(--border-medium);';
+    card.innerHTML = `
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
+        <strong style="font-size:13.5px;">🔗 ربط حسابات الدخول (Apple + Google)</strong>
+        ${isAdmin ? '<span style="padding:2px 8px;border-radius:99px;background:linear-gradient(135deg,#0B5E47,#D4AF37);color:#FFF;font-size:10.5px;font-weight:800;">✓ عضوية موثّقة • إدارة</span>' : ''}
+      </div>
+      <div style="font-size:11.5px;color:var(--ink-secondary);margin-bottom:8px;">اربط حسابي Apple وGoogle معاً لتسجيل الدخول بأي منهما على نفس حسابك وبياناتك وصلاحياتك.</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        ${
+          hasGoogle
+            ? '<span class="social-action-pill liked" style="cursor:default;">✓ Google مرتبط</span>'
+            : '<button type="button" class="btn btn-soft" id="auth-link-google-btn" style="padding:6px 12px;font-size:12px;">🔗 ربط حساب Google</button>'
+        }
+        ${
+          hasApple
+            ? '<span class="social-action-pill liked" style="cursor:default;">✓ Apple مرتبط</span>'
+            : '<button type="button" class="btn btn-soft" id="auth-link-apple-btn" style="padding:6px 12px;font-size:12px;">🔗 ربط حساب Apple</button>'
+        }
+      </div>
+    `;
+    body.appendChild(card);
+
+    card.querySelector('#auth-link-google-btn')?.addEventListener('click', async () => {
+      try {
+        await window.EL_FIREBASE.linkWithGoogle();
+        getApp()?.toast('✓ تم ربط حساب Google بنفس حسابك بنجاح!');
+        card.remove();
+        decorateAuthAccountModal();
+      } catch (err) {
+        if (err?.code === 'auth/credential-already-in-use') {
+          getApp()?.toast('حساب Google مرتبط بحساب آخر مسبقاً.');
+        } else if (err?.code !== 'ERR_CANCELED') {
+          getApp()?.toast('تعذّر ربط Google: ' + (err?.message || ''));
+        }
+      }
+    });
+
+    card.querySelector('#auth-link-apple-btn')?.addEventListener('click', async () => {
+      try {
+        await window.EL_FIREBASE.linkWithApple();
+        getApp()?.toast('✓ تم ربط حساب Apple بنفس حسابك بنجاح!');
+        card.remove();
+        decorateAuthAccountModal();
+      } catch (err) {
+        if (err?.code === 'auth/credential-already-in-use') {
+          getApp()?.toast('حساب Apple مرتبط بحساب آخر مسبقاً.');
+        } else if (err?.code !== 'ERR_CANCELED') {
+          getApp()?.toast('تعذّر ربط Apple: ' + (err?.message || ''));
+        }
+      }
+    });
+  }
+
   function bootV5() {
     lockHeaderClearance();
     const moreBtn = document.getElementById('btn-more-drawer');
     if (moreBtn) moreBtn.onclick = () => openMoreDrawer();
+
+    const authBody = document.getElementById('auth-modal-body');
+    if (authBody) {
+      new MutationObserver(() => setTimeout(decorateAuthAccountModal, 40)).observe(authBody, { childList: true });
+    }
 
     const root = document.getElementById('app-root');
     if (root) {

@@ -7,8 +7,8 @@
    • Never intercepts Firebase Auth, Firestore, or non-GET requests
    ========================================================================== */
 
-const SHELL_CACHE = 'elmuslim-shell-v2.3.6';
-const CONTENT_CACHE = 'elmuslim-content-v2.3.6';
+const SHELL_CACHE = 'elmuslim-shell-v2.3.7';
+const CONTENT_CACHE = 'elmuslim-content-v2.3.7';
 const ACTIVE_CACHES = new Set([SHELL_CACHE, CONTENT_CACHE]);
 
 const PRECACHE_URLS = [

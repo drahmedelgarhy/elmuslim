@@ -1,4 +1,6 @@
 "CFBundleDisplayName" = "elmuslim";
 "CFBundleName" = "elmuslim";
 "NSLocationWhenInUseUsageDescription" = "elmuslim uses your location only when you tap GPS to calculate accurate astronomical prayer times and Qibla direction for your current area. You can always select any city manually without granting location access.";
-"NSMotionUsageDescription" = "elmuslim uses the compass sensor to align the live Qibla pointer toward the Holy Kaaba when you open the Qibla screen.";
+"NSMotionUsageDescription" = "elmuslim uses the compass sensor to align the interactive 3D Kaaba compass toward the Qibla when you open the Qibla screen.";
+"NSPhotoLibraryUsageDescription" = "elmuslim lets you choose a photo from your library only when you attach an image to a community post or message.";
+"NSCameraUsageDescription" = "elmuslim lets you capture a photo only when you choose to share an image in the community.";

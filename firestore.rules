@@ -38,6 +38,99 @@ rules_version = '2';
 //   - dateLabel: string (required, 1..40 chars) - Display date label
 //   - createdAt: timestamp (required, immutable, == request.time on create)
 //
+// Collection: community_profiles
+// Document ID: {userId} (must match Firebase Auth request.auth.uid)
+// Access: Publicly readable (contains NO PII); owner-only create/update/delete
+// Fields:
+//   - uid: string (required, immutable, must equal {userId} and request.auth.uid)
+//   - displayName: string (required, 1..60 chars)
+//   - bio: string (required, 0..240 chars)
+//   - avatarColor: string (required, 1..24 chars)
+//   - dmPolicy: string (required, enum: 'everyone' | 'none')
+//   - charterAccepted: bool (required)
+//   - createdAt: timestamp (required, immutable, == request.time on create)
+//   - updatedAt: timestamp (required, == request.time on create and update)
+//
+// Collection: community_posts
+// Document ID: {postId} (auto-generated ID)
+// Access: Publicly readable; authenticated author create/edit/delete; authenticated counter updates
+// Fields:
+//   - authorUid: string (required, immutable, == request.auth.uid on create)
+//   - authorName: string (required, immutable, 1..60 chars)
+//   - authorColor: string (required, immutable, 1..24 chars)
+//   - category: string (required, enum: 'tadabbur' | 'dua' | 'khatmah' | 'benefit' | 'general')
+//   - text: string (required, 0..2500 chars; text.size() >= 1 || imageDataUrl.size() >= 20)
+//   - imageDataUrl: string (required, immutable, 0..420000 chars, '' or base64 data:image)
+//   - sharedRef: string (required, 0..400 chars)
+//   - amanCount: int (required, 0 on create, 0..1000000 on update)
+//   - likedUids: list (required, [] on create, size <= 500 on update)
+//   - commentCount: int (required, 0 on create, 0..100000 on update)
+//   - createdAt: timestamp (required, immutable, == request.time on create)
+//   - updatedAt: timestamp (required, == request.time on create and update)
+//
+// Subcollection: community_posts/{postId}/comments
+// Document ID: {commentId} (auto-generated ID)
+// Access: Publicly readable; authenticated author create/delete; immutable (no update)
+// Fields:
+//   - authorUid: string (required, == request.auth.uid)
+//   - authorName: string (required, 1..60 chars)
+//   - authorColor: string (required, 1..24 chars)
+//   - text: string (required, 1..800 chars)
+//   - createdAt: timestamp (required, == request.time on create)
+//
+// Collection: community_khatmah
+// Document ID: {khatmahId} (auto-generated ID)
+// Access: Publicly readable; authenticated create & Juz progress update; creator-only delete
+// Fields:
+//   - title: string (required, immutable, 1..100 chars)
+//   - creatorUid: string (required, immutable, == request.auth.uid on create)
+//   - creatorName: string (required, immutable, 1..60 chars)
+//   - completedCount: int (required, 0..30)
+//   - juzMapJson: string (required, 2..8000 chars)
+//   - createdAt: timestamp (required, immutable, == request.time on create)
+//   - updatedAt: timestamp (required, == request.time on create and update)
+//
+// Collection: community_blocks
+// Document ID: {blockId} (deterministic '{blockerUid}_{blockedUid}')
+// Access: Private to blocker/blocked (get) and blocker (list/create/delete); no update
+// Fields:
+//   - blockerUid: string (required, == request.auth.uid)
+//   - blockedUid: string (required, 1..128 chars, != request.auth.uid)
+//   - blockedName: string (required, 0..60 chars)
+//   - createdAt: timestamp (required, == request.time on create)
+//
+// Collection: community_threads
+// Document ID: {threadId}
+// Access: Strictly private to the 2 thread participants; blocked pairs denied on create/update
+// Fields:
+//   - participants: list<string> (required, immutable, exact size 2, distinct UIDs, includes request.auth.uid)
+//   - participantNames: map (required, <= 4 keys)
+//   - lastMessage: string (required, 0..500 chars)
+//   - lastSenderUid: string (required, == request.auth.uid on create/update)
+//   - createdAt: timestamp (required, immutable, == request.time on create)
+//   - updatedAt: timestamp (required, == request.time on create and update)
+//
+// Subcollection: community_threads/{threadId}/messages
+// Document ID: {messageId} (auto-generated ID)
+// Access: Participant-only read/create (if pair not blocked); sender-only delete; no update
+// Fields:
+//   - senderUid: string (required, == request.auth.uid)
+//   - senderName: string (required, 1..60 chars)
+//   - text: string (required, 0..1500 chars; text.size() >= 1 || imageDataUrl.size() >= 20)
+//   - imageDataUrl: string (required, 0..420000 chars, '' or base64 data:image)
+//   - createdAt: timestamp (required, == request.time on create)
+//
+// Collection: community_reports
+// Document ID: {reportId} (auto-generated ID)
+// Access: Authenticated reporter-only create/read/delete; no update
+// Fields:
+//   - reporterUid: string (required, == request.auth.uid)
+//   - targetType: string (required, enum: 'post' | 'comment' | 'message' | 'user')
+//   - targetId: string (required, 1..160 chars)
+//   - targetAuthorUid: string (required, 0..128 chars)
+//   - reason: string (required, 1..500 chars)
+//   - createdAt: timestamp (required, == request.time on create)
+//
 // ===============================================================
 
 service cloud.firestore {
@@ -118,6 +211,28 @@ service cloud.firestore {
       return exists(/databases/$(database)/documents/users/$(userId));
     }
 
+    function isValidSafeUid(val) {
+      return val is string &&
+        val.size() >= 1 &&
+        val.size() <= 128 &&
+        !val.matches("(?s).*/.*");
+    }
+
+    function isValidImageDataUrl(val) {
+      return val is string &&
+        val.size() <= 420000 &&
+        (val == '' || val.matches("^data:image/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$"));
+    }
+
+    function notBlockedPair(u1, u2) {
+      return !exists(/databases/$(database)/documents/community_blocks/$(u1 + '_' + u2)) &&
+        !exists(/databases/$(database)/documents/community_blocks/$(u2 + '_' + u1));
+    }
+
+    function postDocExists(postId) {
+      return existsAfter(/databases/$(database)/documents/community_posts/$(postId));
+    }
+
     // ===============================================================
     // Domain Validators (Called on BOTH create and update)
     // ===============================================================
@@ -177,6 +292,174 @@ service cloud.firestore {
         data.createdAt is timestamp;
     }
 
+    function isValidCommunityProfile(data, userId) {
+      return hasOnlyAllowedFields([
+          'uid', 'displayName', 'bio', 'avatarColor',
+          'dmPolicy', 'charterAccepted', 'createdAt', 'updatedAt'
+        ]) &&
+        hasRequiredFields([
+          'uid', 'displayName', 'bio', 'avatarColor',
+          'dmPolicy', 'charterAccepted', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidSafeUid(data.uid) &&
+        data.uid == userId &&
+        data.uid == request.auth.uid &&
+        validStringLength(data.displayName, 1, 60) &&
+        validStringLength(data.bio, 0, 240) &&
+        validStringLength(data.avatarColor, 1, 24) &&
+        data.dmPolicy is string &&
+        data.dmPolicy in ['everyone', 'none'] &&
+        data.charterAccepted is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidCommunityPost(data) {
+      return hasOnlyAllowedFields([
+          'authorUid', 'authorName', 'authorColor', 'category',
+          'text', 'imageDataUrl', 'sharedRef',
+          'amanCount', 'likedUids', 'commentCount',
+          'createdAt', 'updatedAt'
+        ]) &&
+        hasRequiredFields([
+          'authorUid', 'authorName', 'authorColor', 'category',
+          'text', 'imageDataUrl', 'sharedRef',
+          'amanCount', 'likedUids', 'commentCount',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidSafeUid(data.authorUid) &&
+        validStringLength(data.authorName, 1, 60) &&
+        validStringLength(data.authorColor, 1, 24) &&
+        data.category is string &&
+        data.category in ['tadabbur', 'dua', 'khatmah', 'benefit', 'general'] &&
+        validStringLength(data.text, 0, 2500) &&
+        isValidImageDataUrl(data.imageDataUrl) &&
+        (data.text.size() >= 1 || data.imageDataUrl.size() >= 20) &&
+        validStringLength(data.sharedRef, 0, 400) &&
+        isIntInRange(data.amanCount, 0, 1000000) &&
+        data.likedUids is list &&
+        data.likedUids.size() <= 500 &&
+        isIntInRange(data.commentCount, 0, 100000) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidCommunityComment(data) {
+      return hasOnlyAllowedFields([
+          'authorUid', 'authorName', 'authorColor', 'text', 'createdAt'
+        ]) &&
+        hasRequiredFields([
+          'authorUid', 'authorName', 'authorColor', 'text', 'createdAt'
+        ]) &&
+        isValidSafeUid(data.authorUid) &&
+        data.authorUid == request.auth.uid &&
+        validStringLength(data.authorName, 1, 60) &&
+        validStringLength(data.authorColor, 1, 24) &&
+        validStringLength(data.text, 1, 800) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidCommunityKhatmah(data) {
+      return hasOnlyAllowedFields([
+          'title', 'creatorUid', 'creatorName',
+          'completedCount', 'juzMapJson',
+          'createdAt', 'updatedAt'
+        ]) &&
+        hasRequiredFields([
+          'title', 'creatorUid', 'creatorName',
+          'completedCount', 'juzMapJson',
+          'createdAt', 'updatedAt'
+        ]) &&
+        validStringLength(data.title, 1, 100) &&
+        isValidSafeUid(data.creatorUid) &&
+        validStringLength(data.creatorName, 1, 60) &&
+        isIntInRange(data.completedCount, 0, 30) &&
+        validStringLength(data.juzMapJson, 2, 8000) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidCommunityBlock(data, blockId) {
+      return hasOnlyAllowedFields([
+          'blockerUid', 'blockedUid', 'blockedName', 'createdAt'
+        ]) &&
+        hasRequiredFields([
+          'blockerUid', 'blockedUid', 'blockedName', 'createdAt'
+        ]) &&
+        isValidSafeUid(data.blockerUid) &&
+        data.blockerUid == request.auth.uid &&
+        isValidSafeUid(data.blockedUid) &&
+        data.blockedUid != request.auth.uid &&
+        blockId == request.auth.uid + '_' + data.blockedUid &&
+        validStringLength(data.blockedName, 0, 60) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidCommunityThread(data) {
+      return hasOnlyAllowedFields([
+          'participants', 'participantNames',
+          'lastMessage', 'lastSenderUid',
+          'createdAt', 'updatedAt'
+        ]) &&
+        hasRequiredFields([
+          'participants', 'participantNames',
+          'lastMessage', 'lastSenderUid',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.participants is list &&
+        data.participants.size() == 2 &&
+        isValidSafeUid(data.participants[0]) &&
+        isValidSafeUid(data.participants[1]) &&
+        data.participants[0] != data.participants[1] &&
+        request.auth.uid in data.participants &&
+        data.participantNames is map &&
+        data.participantNames.keys().size() <= 4 &&
+        (!(data.participants[0] in data.participantNames) ||
+          validStringLength(data.participantNames[data.participants[0]], 0, 120)) &&
+        (!(data.participants[1] in data.participantNames) ||
+          validStringLength(data.participantNames[data.participants[1]], 0, 120)) &&
+        validStringLength(data.lastMessage, 0, 500) &&
+        isValidSafeUid(data.lastSenderUid) &&
+        data.lastSenderUid == request.auth.uid &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidCommunityMessage(data) {
+      return hasOnlyAllowedFields([
+          'senderUid', 'senderName', 'text', 'imageDataUrl', 'createdAt'
+        ]) &&
+        hasRequiredFields([
+          'senderUid', 'senderName', 'text', 'imageDataUrl', 'createdAt'
+        ]) &&
+        isValidSafeUid(data.senderUid) &&
+        data.senderUid == request.auth.uid &&
+        validStringLength(data.senderName, 1, 60) &&
+        validStringLength(data.text, 0, 1500) &&
+        isValidImageDataUrl(data.imageDataUrl) &&
+        (data.text.size() >= 1 || data.imageDataUrl.size() >= 20) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidCommunityReport(data) {
+      return hasOnlyAllowedFields([
+          'reporterUid', 'targetType', 'targetId',
+          'targetAuthorUid', 'reason', 'createdAt'
+        ]) &&
+        hasRequiredFields([
+          'reporterUid', 'targetType', 'targetId',
+          'targetAuthorUid', 'reason', 'createdAt'
+        ]) &&
+        isValidSafeUid(data.reporterUid) &&
+        data.reporterUid == request.auth.uid &&
+        data.targetType is string &&
+        data.targetType in ['post', 'comment', 'message', 'user'] &&
+        validStringLength(data.targetId, 1, 160) &&
+        validStringLength(data.targetAuthorUid, 0, 128) &&
+        validStringLength(data.reason, 1, 500) &&
+        data.createdAt is timestamp;
+    }
+
     // ===============================================================
     // Collection Rules
     // ===============================================================
@@ -221,6 +504,193 @@ service cloud.firestore {
 
         allow delete: if isOwner(userId) && isDocOwner();
       }
+    }
+
+    // Public non-PII Islamic Community Profiles
+    match /community_profiles/{userId} {
+      allow read: if true;
+
+      allow create: if isOwner(userId) &&
+        uidUnchanged() &&
+        isValidCommunityProfile(request.resource.data, userId) &&
+        request.resource.data.createdAt == request.time &&
+        request.resource.data.updatedAt == request.time;
+
+      allow update: if isOwner(userId) &&
+        isDocOwner() &&
+        uidNotModified() &&
+        areImmutableFieldsUnchanged(['uid', 'createdAt']) &&
+        request.resource.data.createdAt == resource.data.createdAt &&
+        request.resource.data.updatedAt == request.time &&
+        isValidCommunityProfile(request.resource.data, userId);
+
+      allow delete: if isOwner(userId);
+    }
+
+    // Public Islamic Community Feed Posts (Tadabbur, Dua, Khatmah, Benefits, General)
+    match /community_posts/{postId} {
+      allow read: if true;
+
+      allow create: if isAuthenticated() &&
+        request.resource.data.authorUid == request.auth.uid &&
+        isValidCommunityPost(request.resource.data) &&
+        request.resource.data.amanCount == 0 &&
+        request.resource.data.likedUids.size() == 0 &&
+        request.resource.data.commentCount == 0 &&
+        request.resource.data.createdAt == request.time &&
+        request.resource.data.updatedAt == request.time;
+
+      allow update: if isAuthenticated() &&
+        isValidCommunityPost(request.resource.data) &&
+        request.resource.data.authorUid == resource.data.authorUid &&
+        request.resource.data.createdAt == resource.data.createdAt &&
+        request.resource.data.updatedAt == request.time &&
+        (
+          (
+            resource.data.authorUid == request.auth.uid &&
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+              'text', 'category', 'sharedRef', 'updatedAt'
+            ])
+          ) ||
+          (
+            request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+              'likedUids', 'amanCount', 'commentCount', 'updatedAt'
+            ]) &&
+            request.resource.data.likedUids.removeAll(resource.data.likedUids).hasOnly([request.auth.uid])
+          )
+        );
+
+      allow delete: if isAuthenticated() &&
+        resource.data.authorUid == request.auth.uid;
+
+      // Post Comments Subcollection
+      match /comments/{commentId} {
+        allow read: if true;
+
+        allow create: if isAuthenticated() &&
+          postDocExists(postId) &&
+          isValidCommunityComment(request.resource.data) &&
+          request.resource.data.createdAt == request.time;
+
+        allow update: if false;
+
+        allow delete: if isAuthenticated() &&
+          resource.data.authorUid == request.auth.uid;
+      }
+    }
+
+    // Shared Community 30-Juz Khatmah Circles
+    match /community_khatmah/{khatmahId} {
+      allow read: if true;
+
+      allow create: if isAuthenticated() &&
+        request.resource.data.creatorUid == request.auth.uid &&
+        isValidCommunityKhatmah(request.resource.data) &&
+        request.resource.data.createdAt == request.time &&
+        request.resource.data.updatedAt == request.time;
+
+      allow update: if isAuthenticated() &&
+        isValidCommunityKhatmah(request.resource.data) &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'completedCount', 'juzMapJson', 'updatedAt'
+        ]) &&
+        request.resource.data.creatorUid == resource.data.creatorUid &&
+        request.resource.data.createdAt == resource.data.createdAt &&
+        request.resource.data.updatedAt == request.time;
+
+      allow delete: if isAuthenticated() &&
+        resource.data.creatorUid == request.auth.uid;
+    }
+
+    // User Blocking (Apple Guideline 1.2 — deterministic ID '{blockerUid}_{blockedUid}')
+    match /community_blocks/{blockId} {
+      allow get: if isAuthenticated() &&
+        (
+          resource == null ||
+          resource.data.blockerUid == request.auth.uid ||
+          resource.data.blockedUid == request.auth.uid
+        );
+
+      allow list: if isAuthenticated() &&
+        resource.data.blockerUid == request.auth.uid;
+
+      allow create: if isAuthenticated() &&
+        isValidCommunityBlock(request.resource.data, blockId) &&
+        request.resource.data.createdAt == request.time;
+
+      allow update: if false;
+
+      allow delete: if isAuthenticated() &&
+        resource.data.blockerUid == request.auth.uid;
+    }
+
+    // 1-to-1 Direct Messaging Threads
+    match /community_threads/{threadId} {
+      function threadDoc() {
+        return get(/databases/$(database)/documents/community_threads/$(threadId));
+      }
+
+      function threadDocAfter() {
+        return getAfter(/databases/$(database)/documents/community_threads/$(threadId));
+      }
+
+      allow get: if isAuthenticated() &&
+        (
+          resource == null ||
+          request.auth.uid in resource.data.participants
+        );
+
+      allow list: if isAuthenticated() &&
+        request.auth.uid in resource.data.participants;
+
+      allow create: if isAuthenticated() &&
+        isValidCommunityThread(request.resource.data) &&
+        notBlockedPair(request.resource.data.participants[0], request.resource.data.participants[1]) &&
+        request.resource.data.createdAt == request.time &&
+        request.resource.data.updatedAt == request.time;
+
+      allow update: if isAuthenticated() &&
+        request.auth.uid in resource.data.participants &&
+        areImmutableFieldsUnchanged(['participants', 'createdAt']) &&
+        request.resource.data.participants == resource.data.participants &&
+        request.resource.data.createdAt == resource.data.createdAt &&
+        notBlockedPair(resource.data.participants[0], resource.data.participants[1]) &&
+        isValidCommunityThread(request.resource.data) &&
+        request.resource.data.updatedAt == request.time;
+
+      allow delete: if isAuthenticated() &&
+        request.auth.uid in resource.data.participants;
+
+      // Direct Messages Subcollection
+      match /messages/{messageId} {
+        allow read: if isAuthenticated() &&
+          threadDoc() != null &&
+          request.auth.uid in threadDoc().data.participants;
+
+        allow create: if isAuthenticated() &&
+          threadDocAfter() != null &&
+          request.auth.uid in threadDocAfter().data.participants &&
+          notBlockedPair(threadDocAfter().data.participants[0], threadDocAfter().data.participants[1]) &&
+          isValidCommunityMessage(request.resource.data) &&
+          request.resource.data.createdAt == request.time;
+
+        allow update: if false;
+
+        allow delete: if isAuthenticated() &&
+          resource.data.senderUid == request.auth.uid;
+      }
+    }
+
+    // Abuse & Content Moderation Reports (Apple Guideline 1.2)
+    match /community_reports/{reportId} {
+      allow read, delete: if isAuthenticated() &&
+        resource.data.reporterUid == request.auth.uid;
+
+      allow create: if isAuthenticated() &&
+        isValidCommunityReport(request.resource.data) &&
+        request.resource.data.createdAt == request.time;
+
+      allow update: if false;
     }
 
     // Default deny all other collections and paths

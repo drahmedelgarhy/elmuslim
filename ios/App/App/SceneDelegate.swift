@@ -49,6 +49,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 @objc(ElmuslimBridgeViewController)
 class ElmuslimBridgeViewController: CAPBridgeViewController {
     private var loadingObservation: NSKeyValueObservation?
+    private var zoomObservation: NSKeyValueObservation?
     #if DEBUG
     private var qaPollTimer: Timer?
     private var qaBusy = false
@@ -131,6 +132,23 @@ class ElmuslimBridgeViewController: CAPBridgeViewController {
         webView?.scrollView.contentInsetAdjustmentBehavior = .never
         webView?.scrollView.contentInset = .zero
         webView?.scrollView.scrollIndicatorInsets = .zero
+        webView?.scrollView.bouncesZoom = false
+        webView?.scrollView.minimumZoomScale = 1.0
+        webView?.scrollView.maximumZoomScale = 1.0
+        webView?.scrollView.alwaysBounceHorizontal = false
+        webView?.scrollView.showsHorizontalScrollIndicator = false
+        webView?.scrollView.pinchGestureRecognizer?.isEnabled = false
+
+        zoomObservation = webView?.scrollView.observe(\.zoomScale, options: [.new]) { [weak self] sv, _ in
+            if abs(sv.zoomScale - 1.0) > 0.001 {
+                DispatchQueue.main.async {
+                    sv.minimumZoomScale = 1.0
+                    sv.maximumZoomScale = 1.0
+                    sv.setZoomScale(1.0, animated: false)
+                    self?.zeroScrollViewInsets()
+                }
+            }
+        }
 
         // Observe WKWebView.isLoading to synchronize UIKit safeAreaInsets immediately upon load completion
         loadingObservation = webView?.observe(\.isLoading, options: [.initial, .new]) { [weak self] _, _ in
@@ -177,6 +195,16 @@ class ElmuslimBridgeViewController: CAPBridgeViewController {
         }
         if scrollView.scrollIndicatorInsets != .zero {
             scrollView.scrollIndicatorInsets = .zero
+        }
+        scrollView.bouncesZoom = false
+        scrollView.minimumZoomScale = 1.0
+        scrollView.maximumZoomScale = 1.0
+        scrollView.pinchGestureRecognizer?.isEnabled = false
+        if abs(scrollView.zoomScale - 1.0) > 0.001 {
+            scrollView.setZoomScale(1.0, animated: false)
+        }
+        if scrollView.contentOffset.x != 0 {
+            scrollView.contentOffset = CGPoint(x: 0, y: scrollView.contentOffset.y)
         }
     }
 
@@ -243,6 +271,7 @@ class ElmuslimBridgeViewController: CAPBridgeViewController {
 
     deinit {
         loadingObservation?.invalidate()
+        zoomObservation?.invalidate()
         #if DEBUG
         qaPollTimer?.invalidate()
         #endif
@@ -341,17 +370,34 @@ class ElmuslimBridgeViewController: CAPBridgeViewController {
               var dock = document.querySelector('.mobile-dock');
               var hdrRect = hdr ? hdr.getBoundingClientRect() : null;
               var dockRect = dock ? dock.getBoundingClientRect() : null;
-              var dockSpan = document.querySelector('.dock-btn span');
+              var dockSpan = document.querySelector('.dock-btn span:last-child');
               var spanStyle = dockSpan ? getComputedStyle(dockSpan) : null;
+              var dockBtns = Array.from(document.querySelectorAll('.mobile-dock .dock-btn'));
+              var allTabsFit = dockBtns.length === 7 && dockBtns.every(function(b){
+                var br = b.getBoundingClientRect();
+                return br.left >= -1 && br.right <= window.innerWidth + 1 && br.width >= 38;
+              });
+              window.scrollTo(0, 460);
+              var hdrAfterScroll = hdr ? hdr.getBoundingClientRect().top : -1;
+              var dockAfterScroll = dock ? (window.innerHeight - dock.getBoundingClientRect().bottom) : -1;
+              window.scrollTo(0, 0);
+              var selEl = document.querySelector('select, input');
+              var inputFontPx = selEl ? parseFloat(getComputedStyle(selEl).fontSize) : 16;
               return JSON.stringify({
                 viewportW: window.innerWidth,
                 viewportH: window.innerHeight,
+                docScrollW: document.documentElement.scrollWidth,
+                noHorizontalOverflow: document.documentElement.scrollWidth <= window.innerWidth + 1,
+                all7TabsFitInViewport: allTabsFit,
+                inputFontSizePx: inputFontPx,
                 cssSafeTop: r.style.getPropertyValue('--el-safe-top'),
                 cssSafeBottom: r.style.getPropertyValue('--el-safe-bottom'),
                 headerPadTop: hdr ? getComputedStyle(hdr).paddingTop : '',
                 headerTop: hdrRect ? hdrRect.top : -1,
+                headerTopAfterScroll: hdrAfterScroll,
                 headerHeight: hdrRect ? hdrRect.height : 0,
-                dockBottomGap: dockRect ? (window.innerHeight - dockRect.bottom) : 0,
+                dockBottomGap: dockRect ? Math.round(window.innerHeight - dockRect.bottom) : -1,
+                dockBottomGapAfterScroll: Math.round(dockAfterScroll),
                 dockLineHeight: spanStyle ? spanStyle.lineHeight : '',
                 dockOverflow: spanStyle ? spanStyle.overflow : '',
                 nativeFbInjected: !!window.__ELMUSLIM_NATIVE_FIREBASE__,
@@ -369,14 +415,19 @@ class ElmuslimBridgeViewController: CAPBridgeViewController {
                 "error": ""
             ])
             self.captureCleanWindowPNG(to: cleanDir, name: "01_home_ar.png")
+            _ = await self.evaluateJSAsync("window.scrollTo(0, 440); 'scrolled';")
+            try? await Task.sleep(nanoseconds: 350_000_000)
+            self.captureCleanWindowPNG(to: cleanDir, name: "01b_home_scrolled_fixed_bars_ar.png")
+            _ = await self.evaluateJSAsync("window.scrollTo(0, 0); 'top';")
 
-            // 2. Navigate and capture every core Arabic view cleanly
+            // 2. Navigate and capture every core Arabic view cleanly (including 3D Qibla Aligned Green, Community, Full Prophets, Asma99, Multi-Scene Kids)
             let arViews: [(String, String)] = [
                 ("quran", "02_quran_mushaf_ar.png"),
                 ("adhkar", "03_adhkar_hisn_ar.png"),
                 ("qibla", "04_prayer_qibla_ar.png"),
-                ("library", "05_library_hadith_ar.png"),
-                ("kids", "06_kids_academy_ar.png")
+                ("community", "04c_community_feed_ar.png"),
+                ("library", "05_library_prophets_full_ar.png"),
+                ("kids", "06_kids_multi_scene_ar.png")
             ]
             for (v, fname) in arViews {
                 _ = await self.evaluateJSAsync("""
@@ -389,8 +440,18 @@ class ElmuslimBridgeViewController: CAPBridgeViewController {
                   return 'ok';
                 })();
                 """)
-                try? await Task.sleep(nanoseconds: 950_000_000)
+                try? await Task.sleep(nanoseconds: 1_150_000_000)
                 self.captureCleanWindowPNG(to: cleanDir, name: fname)
+
+                if v == "qibla" {
+                    _ = await self.evaluateJSAsync("document.getElementById('btn-el-qibla-snap-test')?.click(); 'aligned';")
+                    try? await Task.sleep(nanoseconds: 450_000_000)
+                    self.captureCleanWindowPNG(to: cleanDir, name: "04b_qibla_3d_aligned_green_ar.png")
+                } else if v == "library" {
+                    _ = await self.evaluateJSAsync("document.querySelector('[data-gem-tab=\"asma99\"]')?.click(); 'asma';")
+                    try? await Task.sleep(nanoseconds: 750_000_000)
+                    self.captureCleanWindowPNG(to: cleanDir, name: "05b_library_asma99_ar.png")
+                }
             }
 
             // 3. Auth Modal Light + Night (verify pure white Sign in with Apple button data-preserve-light="true")
@@ -465,7 +526,7 @@ class ElmuslimBridgeViewController: CAPBridgeViewController {
             (function(){
               if (document.documentElement.lang !== 'ar') { document.getElementById('btn-lang-toggle')?.click(); }
               document.querySelector('.dock-btn[data-nav="qibla"]')?.click();
-              var citySel = document.getElementById('city-select');
+              var citySel = document.getElementById('city-select') || document.getElementById('prayer-city-select');
               return JSON.stringify({
                 manualCityAvailable: !!(citySel && citySel.options && citySel.options.length > 5),
                 selectedCity: citySel ? citySel.value : 'cairo',
@@ -508,6 +569,29 @@ class ElmuslimBridgeViewController: CAPBridgeViewController {
                   document.getElementById('auth-modal')?.classList.remove('open');
                   var modalClosed = !document.getElementById('auth-modal')?.classList.contains('open');
                   var chipLabel = document.getElementById('auth-chip-label')?.textContent || '';
+                  window.__QA_AUTH_RESULT__ = { stage: '4b_testing_community_post', uid: u.uid };
+                  var commPostOk = false;
+                  if (typeof window.__ELMUSLIM_FB_RUNTIME__ === 'function') {
+                    var rt = await window.__ELMUSLIM_FB_RUNTIME__();
+                    var tinyImg = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+                    var pRef = await rt.fsMod.addDoc(rt.fsMod.collection(rt.db, 'community_posts'), {
+                      authorUid: u.uid,
+                      authorName: 'مختبر iOS 26',
+                      authorColor: '#0B5E47',
+                      category: 'tadabbur',
+                      text: 'اختبار نشر منشور وصورة في مجتمع المسلم على iOS 26',
+                      imageDataUrl: tinyImg,
+                      sharedRef: '',
+                      amanCount: 0,
+                      likedUids: [],
+                      commentCount: 0,
+                      createdAt: rt.fsMod.serverTimestamp(),
+                      updatedAt: rt.fsMod.serverTimestamp()
+                    });
+                    var pSnap = await rt.fsMod.getDoc(pRef);
+                    commPostOk = !!(pSnap && pSnap.exists());
+                    await rt.fsMod.deleteDoc(pRef);
+                  }
                   window.__QA_AUTH_RESULT__ = { stage: '5_deleting_account', uid: u.uid };
                   var delRes = await fb.deleteAccountAndCloudData(u, { reauthPassword: '\(testPass)' });
                   window.__QA_AUTH_RESULT__ = {
@@ -515,6 +599,7 @@ class ElmuslimBridgeViewController: CAPBridgeViewController {
                     uid: u.uid,
                     hasBlockedAuthIframe: hasIframe,
                     profileSynced: !!syncRes,
+                    communityPhotoPostVerified: commPostOk,
                     modalClosedAfterSync: modalClosed,
                     chipLabelAfterLogin: chipLabel,
                     deletedUid: delRes?.deletedUid || ''
@@ -825,7 +910,12 @@ class ElmuslimNativePlugin: CAPInstancePlugin,
         CAPPluginMethod(name: "cancelPrayerNotifications", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "presentLocalNotification", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "setStatusBarStyle", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "openExternalUrl", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "openExternalUrl", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "startQiblaHeading", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "stopQiblaHeading", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "triggerHaptic", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "speakArabicText", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "stopArabicSpeech", returnType: CAPPluginReturnPromise)
     ]
 
     // Strong references retained throughout Face ID & OAuth lifecycles
@@ -838,6 +928,8 @@ class ElmuslimNativePlugin: CAPInstancePlugin,
 
     private var locationManager: CLLocationManager?
     private var pendingLocationCall: CAPPluginCall?
+    private var headingActive = false
+    private let speechSynthesizer = AVSpeechSynthesizer()
 
     // MARK: 1. Sign in with Apple (ASAuthorizationAppleIDProvider + SHA-256 Nonce + UserDefaults FullName Persistence)
 
@@ -1150,9 +1242,118 @@ class ElmuslimNativePlugin: CAPInstancePlugin,
     }
 
     func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
-        guard let call = self.pendingLocationCall else { return }
-        self.pendingLocationCall = nil
-        call.reject(error.localizedDescription, "ERR_LOCATION_FAIL", error)
+        if let call = self.pendingLocationCall {
+            self.pendingLocationCall = nil
+            call.reject(error.localizedDescription, "ERR_LOCATION_FAIL", error)
+        }
+    }
+
+    func locationManagerShouldDisplayHeadingCalibration(_ manager: CLLocationManager) -> Bool {
+        return false
+    }
+
+    func locationManager(_ manager: CLLocationManager, didUpdateHeading newHeading: CLHeading) {
+        guard self.headingActive else { return }
+        let isTrue = newHeading.trueHeading >= 0
+        let heading = isTrue ? newHeading.trueHeading : newHeading.magneticHeading
+        guard heading >= 0 else { return }
+        let acc = newHeading.headingAccuracy
+        let needsCal = acc < 0 || acc > 38
+        let payload: [String: Any] = [
+            "heading": heading,
+            "accuracy": acc,
+            "isTrueNorth": isTrue,
+            "needsCalibration": needsCal
+        ]
+        self.notifyListeners("qiblaHeading", data: payload)
+        if let jsonData = try? JSONSerialization.data(withJSONObject: payload, options: []),
+           let jsonStr = String(data: jsonData, encoding: .utf8) {
+            DispatchQueue.main.async { [weak self] in
+                self?.bridge?.webView?.evaluateJavaScript(
+                    "window.dispatchEvent(new CustomEvent('elmuslim:native-heading',{detail:\(jsonStr)}));",
+                    completionHandler: nil
+                )
+            }
+        }
+    }
+
+    @objc func startQiblaHeading(_ call: CAPPluginCall) {
+        DispatchQueue.main.async { [weak self] in
+            guard let self = self else { return }
+            guard CLLocationManager.headingAvailable() else {
+                call.resolve(["available": false])
+                return
+            }
+            if self.locationManager == nil {
+                let mgr = CLLocationManager()
+                mgr.delegate = self
+                mgr.desiredAccuracy = kCLLocationAccuracyHundredMeters
+                self.locationManager = mgr
+            }
+            self.headingActive = true
+            self.locationManager?.headingFilter = 0.8
+            self.locationManager?.startUpdatingHeading()
+            call.resolve(["available": true])
+        }
+    }
+
+    @objc func stopQiblaHeading(_ call: CAPPluginCall) {
+        DispatchQueue.main.async { [weak self] in
+            self?.headingActive = false
+            self?.locationManager?.stopUpdatingHeading()
+            call.resolve(["stopped": true])
+        }
+    }
+
+    @objc func triggerHaptic(_ call: CAPPluginCall) {
+        let kind = call.getString("type") ?? "light"
+        DispatchQueue.main.async {
+            if kind == "success" {
+                let gen = UINotificationFeedbackGenerator()
+                gen.prepare()
+                gen.notificationOccurred(.success)
+            } else if kind == "medium" {
+                let gen = UIImpactFeedbackGenerator(style: .medium)
+                gen.prepare()
+                gen.impactOccurred()
+            } else {
+                let gen = UIImpactFeedbackGenerator(style: .light)
+                gen.prepare()
+                gen.impactOccurred()
+            }
+            call.resolve(["ok": true])
+        }
+    }
+
+    @objc func speakArabicText(_ call: CAPPluginCall) {
+        let text = (call.getString("text") ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty else {
+            call.resolve(["ok": false])
+            return
+        }
+        DispatchQueue.main.async { [weak self] in
+            guard let self = self else { return }
+            if self.speechSynthesizer.isSpeaking {
+                self.speechSynthesizer.stopSpeaking(at: .immediate)
+            }
+            try? AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio, options: [.duckOthers])
+            try? AVAudioSession.sharedInstance().setActive(true)
+            let utterance = AVSpeechUtterance(string: text)
+            utterance.voice = AVSpeechSynthesisVoice(language: "ar-SA") ?? AVSpeechSynthesisVoice(language: "ar")
+            utterance.rate = 0.46
+            utterance.pitchMultiplier = 1.03
+            self.speechSynthesizer.speak(utterance)
+            call.resolve(["ok": true])
+        }
+    }
+
+    @objc func stopArabicSpeech(_ call: CAPPluginCall) {
+        DispatchQueue.main.async { [weak self] in
+            if self?.speechSynthesizer.isSpeaking == true {
+                self?.speechSynthesizer.stopSpeaking(at: .immediate)
+            }
+            call.resolve(["ok": true])
+        }
     }
 
     // MARK: 4. Local Prayer & Adhkar Notifications (UNUserNotificationCenter — User-Triggered Only)

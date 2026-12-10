@@ -1,6 +1,7 @@
 /* ============================================================================
-   ELMUSLIM Native iOS (WKWebView) & Huawei HMS Safe-Area, CoreText Arabic
-   Diacritics Protection & Apple/Google Auth Styling
+   ELMUSLIM v4 — Apple Design Award-Grade Native iOS & Android UI Polish,
+   Zero-Zoom Lock, Edge-to-Edge Anchored Tab Bar, Fixed Frosted Header,
+   3D Interactive Glowing Kaaba Qibla, Community + DMs & Rich Story Modules
    ============================================================================ */
 :root {
   --el-safe-top: env(safe-area-inset-top, 0px);
@@ -8,6 +9,7 @@
   --el-safe-left: env(safe-area-inset-left, 0px);
   --el-safe-right: env(safe-area-inset-right, 0px);
   --el-kb-height: 0px;
+  --el-header-h: 56px;
 }
 
 /* Android MainActivity already consumes WindowInsets natively on android.R.id.content */
@@ -18,70 +20,335 @@ html.is-capacitor-android {
   --el-safe-right: 0px;
 }
 
-/* iOS Full-Bleed WKWebView (ios.contentInset = "never") Dynamic Island & Notch Clearance */
-html.is-capacitor-ios body {
+/* --------------------------------------------------------------------------
+   1. Strict Anti-Zoom & Zero Horizontal Overflow Containment
+   -------------------------------------------------------------------------- */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  width: 100%;
+  max-width: 100vw;
+  overflow-x: clip !important;
+  -webkit-text-size-adjust: 100% !important;
+  text-size-adjust: 100% !important;
+}
+
+body {
+  width: 100%;
+  max-width: 100vw;
+  overflow-x: clip !important;
   -webkit-tap-highlight-color: transparent;
+}
+
+html.is-capacitor body {
   -webkit-touch-callout: none;
   overscroll-behavior-y: none;
 }
 
-html.is-capacitor-ios .site-header {
-  padding-top: max(var(--el-safe-top, 0px), env(safe-area-inset-top, 0px));
-  padding-left: max(var(--el-safe-left, 0px), env(safe-area-inset-left, 0px));
-  padding-right: max(var(--el-safe-right, 0px), env(safe-area-inset-right, 0px));
+/* Hide web-only footer inside native iOS/Android Capacitor apps */
+html.is-capacitor .site-footer {
+  display: none !important;
 }
 
-@media (max-width: 720px) {
-  html.is-capacitor-ios .header-inner {
-    padding: 8px 12px 10px;
-    gap: 6px;
-  }
-  html.is-capacitor-ios .header-actions {
-    gap: 5px;
-  }
-  html.is-capacitor-ios .live-prayer-chip {
-    display: none;
+/* Prevent iOS WebKit automatic focus zoom (< 16px triggers ~1.18x zoom on iPhone!) */
+@media (max-width: 1040px), (hover: none) and (pointer: coarse) {
+  input,
+  select,
+  textarea,
+  .prayer-select,
+  .search-input,
+  .auth-input,
+  .page-jump-input,
+  #kids-limit-select {
+    font-size: 16px !important;
   }
 }
 
-/* Bottom Dock Clearance Above iOS Home Indicator + Keyboard Auto-Hide */
-html.is-capacitor-ios .mobile-dock {
-  bottom: calc(8px + max(var(--el-safe-bottom, 0px), env(safe-area-inset-bottom, 0px)));
-  left: calc(10px + max(var(--el-safe-left, 0px), env(safe-area-inset-left, 0px)));
-  right: calc(10px + max(var(--el-safe-right, 0px), env(safe-area-inset-right, 0px)));
-  padding: 7px 6px 8px;
-  transition: transform 0.22s ease, opacity 0.18s ease;
+/* Prevent any child container, SVG, or grid from pushing layout wider than viewport */
+.app-main,
+.view-fade,
+.card,
+.qibla-card,
+.hero-sanctuary,
+.mushaf-sheet,
+.grid-2,
+.grid-3,
+.split-panel,
+.kids-layout,
+.page-header {
+  max-width: 100%;
+  min-width: 0;
+}
+
+svg, img, canvas {
+  max-width: 100%;
+}
+
+/* --------------------------------------------------------------------------
+   2. True Native Fixed Frosted Top Bar (Never disappears behind Status Bar)
+   -------------------------------------------------------------------------- */
+@media (max-width: 1040px) {
+  .site-header {
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+    z-index: 65 !important;
+    padding-top: max(var(--el-safe-top, 0px), env(safe-area-inset-top, 0px)) !important;
+    padding-left: max(var(--el-safe-left, 0px), env(safe-area-inset-left, 0px)) !important;
+    padding-right: max(var(--el-safe-right, 0px), env(safe-area-inset-right, 0px)) !important;
+    background: rgba(250, 248, 243, 0.93) !important;
+    backdrop-filter: blur(28px) saturate(190%) !important;
+    -webkit-backdrop-filter: blur(28px) saturate(190%) !important;
+    border-bottom: 0.5px solid var(--border-medium) !important;
+    box-shadow: 0 2px 14px rgba(6, 40, 30, 0.05);
+  }
+
+  html[data-theme="night"] .site-header {
+    background: rgba(9, 17, 15, 0.94) !important;
+    border-bottom-color: rgba(255, 255, 255, 0.1) !important;
+    box-shadow: 0 2px 18px rgba(0, 0, 0, 0.38);
+  }
+
+  html[data-theme="rawdah"] .site-header {
+    background: rgba(244, 249, 246, 0.94) !important;
+  }
+
+  html[data-theme="andalus"] .site-header {
+    background: rgba(251, 246, 238, 0.94) !important;
+  }
+
+  .header-inner {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding: 8px 14px 9px !important;
+    gap: 8px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+  }
+
+  .brand {
+    gap: 8px !important;
+    min-width: 0;
+    flex-shrink: 0;
+  }
+
+  .brand-mark {
+    width: 34px !important;
+    height: 34px !important;
+    border-radius: 10px !important;
+  }
+
+  .brand-wordmark img {
+    height: 27px !important;
+    width: auto !important;
+  }
+
+  .header-actions {
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    min-width: 0;
+    flex-shrink: 1;
+  }
+
+  /* Keep Search accessible on mobile while hiding redundant Academy/Preview chips */
+  .btn-header-search {
+    display: inline-flex !important;
+  }
+
+  .live-prayer-chip,
+  .btn-phone-preview,
+  .btn-header-qibla,
+  .btn-header-academy-mobile {
+    display: none !important;
+  }
+
+  .header-actions .icon-btn {
+    width: 34px !important;
+    height: 34px !important;
+    border-radius: 11px !important;
+    flex-shrink: 0;
+  }
+
+  .header-actions .lang-btn {
+    height: 34px !important;
+    padding: 0 8px !important;
+    border-radius: 11px !important;
+    font-size: 12px !important;
+    flex-shrink: 0;
+  }
+
+  .header-actions .account-chip {
+    height: 34px !important;
+    padding: 0 9px !important;
+    max-width: 106px !important;
+    min-width: 0 !important;
+    border-radius: 11px !important;
+    font-size: 12px !important;
+    gap: 5px !important;
+    overflow: hidden !important;
+    flex-shrink: 1;
+  }
+
+  .header-actions .account-chip-label {
+    max-width: 58px !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+  }
+
+  /* Content clearance below fixed header and above anchored bottom tab bar */
+  .app-main {
+    padding-top: calc(var(--el-header-h, 54px) + max(var(--el-safe-top, 0px), env(safe-area-inset-top, 0px)) + 14px) !important;
+    padding-left: max(14px, calc(12px + var(--el-safe-left, 0px))) !important;
+    padding-right: max(14px, calc(12px + var(--el-safe-right, 0px))) !important;
+    padding-bottom: calc(92px + max(var(--el-safe-bottom, 0px), env(safe-area-inset-bottom, 0px))) !important;
+  }
+
+  /* When JS ResizeObserver sets --el-header-total-h (which already includes safe-top), use it cleanly */
+  html.el-header-measured .app-main {
+    padding-top: calc(var(--el-header-total-h, 112px) + 14px) !important;
+  }
+}
+
+@media (max-width: 375px) {
+  .header-inner {
+    padding: 7px 10px 8px !important;
+    gap: 5px !important;
+  }
+  .brand-wordmark img {
+    height: 24px !important;
+  }
+  .header-actions {
+    gap: 4px !important;
+  }
+  .header-actions .icon-btn {
+    width: 31px !important;
+    height: 31px !important;
+  }
+  .header-actions .lang-btn {
+    height: 31px !important;
+    padding: 0 6px !important;
+  }
+  .header-actions .account-chip {
+    height: 31px !important;
+    max-width: 88px !important;
+    padding: 0 7px !important;
+  }
+  .header-actions .account-chip-label {
+    max-width: 44px !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   3. Apple HIG Edge-to-Edge Anchored Bottom Tab Bar (Zero Gap Underneath!)
+   -------------------------------------------------------------------------- */
+@media (max-width: 1040px) {
+  .mobile-dock {
+    display: grid !important;
+    position: fixed !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+    border-left: none !important;
+    border-right: none !important;
+    border-bottom: none !important;
+    border-top: 0.5px solid var(--border-medium) !important;
+    background: rgba(250, 248, 243, 0.96) !important;
+    backdrop-filter: blur(30px) saturate(195%) !important;
+    -webkit-backdrop-filter: blur(30px) saturate(195%) !important;
+    box-shadow: 0 -6px 24px rgba(6, 40, 30, 0.07) !important;
+    grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+    gap: 1px !important;
+    padding-top: 6px !important;
+    padding-bottom: calc(5px + max(var(--el-safe-bottom, 0px), env(safe-area-inset-bottom, 0px))) !important;
+    padding-left: max(4px, var(--el-safe-left, 0px), env(safe-area-inset-left, 0px)) !important;
+    padding-right: max(4px, var(--el-safe-right, 0px), env(safe-area-inset-right, 0px)) !important;
+    z-index: 62 !important;
+    transition: transform 0.22s ease, opacity 0.18s ease;
+  }
+
+  html[data-theme="night"] .mobile-dock {
+    background: rgba(9, 17, 15, 0.96) !important;
+    border-top-color: rgba(255, 255, 255, 0.11) !important;
+    box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.45) !important;
+  }
+
+  html[data-theme="rawdah"] .mobile-dock {
+    background: rgba(244, 249, 246, 0.96) !important;
+  }
+
+  html[data-theme="andalus"] .mobile-dock {
+    background: rgba(251, 246, 238, 0.96) !important;
+  }
 }
 
 html.el-kb-open .mobile-dock {
-  transform: translateY(160%);
+  transform: translateY(120%);
   opacity: 0;
   pointer-events: none;
 }
 
-@media (max-width: 960px) {
-  html.is-capacitor-ios .app-main {
-    padding-bottom: calc(96px + max(var(--el-safe-bottom, 0px), env(safe-area-inset-bottom, 0px)));
-  }
-  html.is-capacitor-ios .site-footer {
-    padding-bottom: calc(112px + max(var(--el-safe-bottom, 0px), env(safe-area-inset-bottom, 0px)));
-  }
-}
-
-/* CoreText Arabic Diacritics & Descenders Protection:
-   NEVER combine tight line-height (leading-none) with overflow:hidden/truncate on Arabic UI */
+/* CoreText Arabic Diacritics & Descenders Protection inside Tab Bar */
 .dock-btn {
-  line-height: 1.42 !important;
+  position: relative;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 2px !important;
+  min-width: 0 !important;
+  line-height: 1.38 !important;
   overflow: visible !important;
-  padding: 6px 2px 7px !important;
+  padding: 5px 1px 5px !important;
+  border-radius: 14px !important;
+  font-size: 10.5px !important;
+  font-weight: 600 !important;
 }
 
-.dock-btn span {
-  line-height: 1.42 !important;
+.dock-btn svg {
+  width: 20px !important;
+  height: 20px !important;
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+}
+
+.dock-btn.active {
+  background: var(--emerald-soft) !important;
+  color: var(--emerald) !important;
+  font-weight: 700 !important;
+}
+
+.dock-btn.active svg {
+  transform: translateY(-1px) scale(1.06);
+}
+
+.dock-btn span:last-child {
+  line-height: 1.38 !important;
   overflow: visible !important;
   text-overflow: clip !important;
+  white-space: nowrap !important;
   padding-bottom: 1px;
   display: inline-block;
+}
+
+@media (max-width: 368px) {
+  .dock-btn {
+    font-size: 9.6px !important;
+    padding: 4px 0 !important;
+  }
+  .dock-btn svg {
+    width: 18px !important;
+    height: 18px !important;
+  }
 }
 
 .nav-pill,
@@ -93,28 +360,26 @@ html.el-kb-open .mobile-dock {
   line-height: 1.45;
 }
 
-.account-chip-label {
-  padding-block: 2px;
-}
-
 .quran-text {
   line-height: 2.15;
   overflow: visible;
   padding-block: 4px;
 }
 
-/* Modal Stack Above Bottom Dock (z >= 80, strictly covering z-index:45 dock) + Safe-Area Padding */
+/* --------------------------------------------------------------------------
+   4. Modal & Toast Stack Above Fixed Header & Anchored Tab Bar
+   -------------------------------------------------------------------------- */
 .modal-backdrop {
-  z-index: 85 !important;
+  z-index: 88 !important;
   padding-top: calc(16px + max(var(--el-safe-top, 0px), env(safe-area-inset-top, 0px))) !important;
   padding-bottom: calc(16px + max(var(--el-safe-bottom, 0px), env(safe-area-inset-bottom, 0px))) !important;
-  padding-left: calc(16px + max(var(--el-safe-left, 0px), env(safe-area-inset-left, 0px))) !important;
-  padding-right: calc(16px + max(var(--el-safe-right, 0px), env(safe-area-inset-right, 0px))) !important;
+  padding-left: calc(14px + max(var(--el-safe-left, 0px), env(safe-area-inset-left, 0px))) !important;
+  padding-right: calc(14px + max(var(--el-safe-right, 0px), env(safe-area-inset-right, 0px))) !important;
 }
 
 .modal-backdrop > .card,
 .modal-backdrop > .adhan-sanctuary {
-  max-height: calc(100dvh - 36px - max(var(--el-safe-top, 0px), env(safe-area-inset-top, 0px)) - max(var(--el-safe-bottom, 0px), env(safe-area-inset-bottom, 0px)));
+  max-height: calc(100dvh - 34px - max(var(--el-safe-top, 0px), env(safe-area-inset-top, 0px)) - max(var(--el-safe-bottom, 0px), env(safe-area-inset-bottom, 0px)));
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
 }
@@ -124,13 +389,11 @@ html.el-kb-open .mobile-dock {
   line-height: 1.5 !important;
   padding-top: 10px !important;
   padding-bottom: 10px !important;
+  bottom: calc(78px + max(var(--el-safe-bottom, 0px), env(safe-area-inset-bottom, 0px))) !important;
+  max-width: calc(100vw - 28px) !important;
 }
 
-html.is-capacitor-ios .toast {
-  bottom: calc(88px + max(var(--el-safe-bottom, 0px), env(safe-area-inset-bottom, 0px))) !important;
-}
-
-/* Official Sign in with Apple Button — Preserves Pure White High-Contrast Surface in Dark Mode */
+/* Official Sign in with Apple Button — Pure White High-Contrast Surface */
 .btn-apple,
 .btn-apple[data-preserve-light="true"],
 html[data-theme="night"] .btn-apple[data-preserve-light="true"],
@@ -150,7 +413,7 @@ html.high-contrast .btn-apple[data-preserve-light="true"] {
   justify-content: center;
   gap: 10px;
   font-family: inherit;
-  font-size: 14.5px;
+  font-size: 15px;
   font-weight: 700;
   line-height: 1.4;
   cursor: pointer;
@@ -169,16 +432,467 @@ html.high-contrast .btn-apple[data-preserve-light="true"] {
   color: #000000 !important;
 }
 
-.btn-apple:active {
-  transform: scale(0.985);
-}
-
-.btn-apple:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-/* Hide Apple Sign-In button on Android/Huawei native only (shown prominently on iOS) */
 html.is-capacitor-android #btn-apple-signin {
   display: none !important;
+}
+
+/* --------------------------------------------------------------------------
+   5. Interactive 3D Qibla Sanctuary — Sculpted 3D Kaaba + Emerald Lock Glow
+   -------------------------------------------------------------------------- */
+.qibla-3d-hero {
+  position: relative;
+  border-radius: 26px;
+  padding: 24px 16px 22px;
+  background: radial-gradient(circle at 50% 24%, #104938 0%, #072A20 58%, #041913 100%);
+  color: #FFFFFF;
+  overflow: hidden;
+  border: 1px solid rgba(232, 192, 110, 0.25);
+  box-shadow: 0 22px 48px -18px rgba(4, 25, 19, 0.65);
+  transition: border-color 0.4s ease, box-shadow 0.4s ease, background 0.5s ease;
+  text-align: center;
+}
+
+.qibla-3d-hero.is-aligned {
+  background: radial-gradient(circle at 50% 28%, #0D7A56 0%, #074431 54%, #041F17 100%);
+  border-color: #34D399;
+  box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.38), 0 24px 60px -12px rgba(16, 185, 129, 0.55);
+}
+
+.qibla-3d-viewport {
+  position: relative;
+  width: min(310px, 82vw);
+  height: min(310px, 82vw);
+  margin: 12px auto 14px;
+  perspective: 860px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+}
+
+/* Top alignment pointer notch */
+.qibla-top-pointer {
+  position: absolute;
+  top: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 12;
+  width: 0;
+  height: 0;
+  border-left: 9px solid transparent;
+  border-right: 9px solid transparent;
+  border-bottom: 14px solid #E8C06E;
+  filter: drop-shadow(0 0 8px rgba(232, 192, 110, 0.7));
+  transition: border-bottom-color 0.3s ease, filter 0.3s ease, transform 0.3s ease;
+}
+
+.qibla-3d-hero.is-aligned .qibla-top-pointer {
+  border-bottom-color: #34D399;
+  filter: drop-shadow(0 0 14px rgba(52, 211, 153, 0.98));
+  transform: translateX(-50%) scale(1.22);
+}
+
+/* Luminous green beam shooting from user to Kaaba when aligned */
+.qibla-emerald-beam {
+  position: absolute;
+  top: 18px;
+  left: 50%;
+  width: 6px;
+  height: 44%;
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, rgba(110, 231, 183, 0.98) 0%, rgba(16, 185, 129, 0.55) 65%, rgba(16, 185, 129, 0) 100%);
+  border-radius: 99px;
+  filter: blur(1px);
+  box-shadow: 0 0 22px 6px rgba(52, 211, 153, 0.75);
+  opacity: 0;
+  transition: opacity 0.32s ease;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.qibla-3d-hero.is-aligned .qibla-emerald-beam {
+  opacity: 1;
+}
+
+.qibla-3d-plane {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--qibla-tilt-x, 32deg)) rotateY(var(--qibla-tilt-y, 0deg));
+  transition: transform 0.14s ease-out;
+}
+
+/* Mataf marble floor & degree bezel in 3D plane */
+.qibla-3d-dial {
+  position: absolute;
+  inset: 10px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, rgba(255, 255, 255, 0.08) 0%, rgba(232, 192, 110, 0.05) 48%, rgba(4, 22, 16, 0.72) 100%);
+  border: 2px solid rgba(232, 192, 110, 0.36);
+  box-shadow:
+    inset 0 0 32px rgba(232, 192, 110, 0.14),
+    0 18px 34px rgba(0, 0, 0, 0.55);
+  transform-style: preserve-3d;
+  transition: border-color 0.35s ease, box-shadow 0.35s ease;
+}
+
+.qibla-3d-hero.is-aligned .qibla-3d-dial {
+  border-color: #34D399;
+  box-shadow:
+    inset 0 0 44px rgba(52, 211, 153, 0.36),
+    0 0 38px rgba(16, 185, 129, 0.55),
+    0 18px 34px rgba(0, 0, 0, 0.55);
+}
+
+.qibla-3d-rotor {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transition: transform 0.12s linear;
+}
+
+/* Sculpted 3D Kaaba Monument positioned on the Qibla bearing vector & centered monument */
+.kaaba-3d-anchor {
+  position: absolute;
+  top: 22px;
+  left: 50%;
+  width: 64px;
+  height: 64px;
+  margin-left: -32px;
+  transform-style: preserve-3d;
+  transform: translateZ(26px) rotateX(-26deg) scale(var(--kaaba-scale, 1));
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
+  z-index: 9;
+}
+
+.qibla-3d-hero.is-aligned .kaaba-3d-anchor {
+  --kaaba-scale: 1.28;
+  filter: drop-shadow(0 0 24px rgba(52, 211, 153, 0.98)) drop-shadow(0 0 48px rgba(16, 185, 129, 0.78));
+}
+
+/* Emerald halo pulse behind 3D Kaaba */
+.kaaba-emerald-halo {
+  position: absolute;
+  inset: -18px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(52, 211, 153, 0.72) 0%, rgba(16, 185, 129, 0.25) 55%, rgba(16, 185, 129, 0) 75%);
+  opacity: 0;
+  transform: scale(0.75);
+  transition: opacity 0.35s ease, transform 0.4s ease;
+  pointer-events: none;
+}
+
+.qibla-3d-hero.is-aligned .kaaba-emerald-halo {
+  opacity: 1;
+  transform: scale(1.18);
+  animation: kaabaEmeraldPulse 1.8s ease-in-out infinite;
+}
+
+@keyframes kaabaEmeraldPulse {
+  0%, 100% { transform: scale(1.08); opacity: 0.85; }
+  50% { transform: scale(1.32); opacity: 1; }
+}
+
+/* True 3D CSS Cube for Al-Kaaba Al-Musharrafa (52x58x52) */
+.kaaba-cube {
+  position: relative;
+  width: 52px;
+  height: 56px;
+  margin: 4px auto 0;
+  transform-style: preserve-3d;
+  transform: rotateX(-16deg) rotateY(32deg);
+}
+
+.kaaba-face {
+  position: absolute;
+  width: 52px;
+  height: 56px;
+  background: linear-gradient(180deg, #191E1D 0%, #0E1211 100%);
+  border: 1px solid rgba(232, 192, 110, 0.38);
+  backface-visibility: visible;
+}
+
+/* Gold Kiswah Hizam Band across all 4 vertical faces */
+.kaaba-face::before {
+  content: "";
+  position: absolute;
+  top: 11px;
+  left: 0;
+  right: 0;
+  height: 8px;
+  background: linear-gradient(90deg, #B8862D 0%, #F7D98C 35%, #D9A441 65%, #FCE7A8 100%);
+  border-top: 1px solid rgba(255, 248, 220, 0.65);
+  border-bottom: 1px solid rgba(120, 78, 12, 0.8);
+  box-shadow: 0 0 8px rgba(232, 192, 110, 0.35);
+}
+
+/* Golden Door of Al-Kaaba (Multazam side) */
+.kaaba-face.front::after {
+  content: "";
+  position: absolute;
+  bottom: 9px;
+  right: 11px;
+  width: 12px;
+  height: 21px;
+  border-radius: 2px 2px 0 0;
+  background: linear-gradient(180deg, #FCE7A8 0%, #D9A441 55%, #9E6E18 100%);
+  border: 1px solid #FFF7D6;
+  box-shadow: 0 0 6px rgba(247, 217, 140, 0.55);
+}
+
+.kaaba-face.front  { transform: translateZ(26px); }
+.kaaba-face.back   { transform: rotateY(180deg) translateZ(26px); background: #0B0E0D; }
+.kaaba-face.right  { transform: rotateY(90deg) translateZ(26px); background: linear-gradient(180deg, #131716 0%, #090C0B 100%); }
+.kaaba-face.left   { transform: rotateY(-90deg) translateZ(26px); background: linear-gradient(180deg, #1E2422 0%, #101413 100%); }
+.kaaba-face.top {
+  width: 52px;
+  height: 52px;
+  top: 2px;
+  background: linear-gradient(135deg, #252B29 0%, #141817 100%);
+  border: 1.5px solid rgba(232, 192, 110, 0.55);
+  transform: rotateX(90deg) translateZ(28px);
+}
+.kaaba-face.top::before { display: none; }
+
+/* When aligned with Qibla, Kaaba trim & aura shimmer bright emerald + gold */
+.qibla-3d-hero.is-aligned .kaaba-face {
+  border-color: #6EE7B7;
+  box-shadow: inset 0 0 12px rgba(52, 211, 153, 0.35);
+}
+
+.qibla-3d-hero.is-aligned .kaaba-face.top {
+  border-color: #A7F3D0;
+  background: linear-gradient(135deg, #0D5C43 0%, #15382D 100%);
+}
+
+.qibla-align-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 18px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.11);
+  border: 1px solid rgba(232, 192, 110, 0.35);
+  color: #FDE68A;
+  transition: all 0.3s ease;
+}
+
+.qibla-3d-hero.is-aligned .qibla-align-badge {
+  background: linear-gradient(135deg, #10B981, #059669);
+  border-color: #A7F3D0;
+  color: #FFFFFF;
+  box-shadow: 0 6px 22px rgba(16, 185, 129, 0.5);
+  transform: scale(1.04);
+}
+
+/* --------------------------------------------------------------------------
+   6. Islamic Community Feed, Photo Posts, Shared Khatmah & Direct Messages
+   -------------------------------------------------------------------------- */
+.community-shell {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.community-hero {
+  border-radius: 24px;
+  padding: 20px 18px;
+  background: linear-gradient(140deg, #073B2C 0%, #0D6149 58%, #15755B 100%);
+  color: #FFFFFF;
+  box-shadow: 0 16px 38px -18px rgba(6, 44, 33, 0.55);
+}
+
+.community-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  padding: 5px;
+  border-radius: 16px;
+  background: var(--bg-surface-soft);
+  border: 1px solid var(--border-hairline);
+}
+
+.community-tab-btn {
+  padding: 9px 8px;
+  border-radius: 12px;
+  border: none;
+  background: transparent;
+  color: var(--ink-secondary);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: all 0.18s ease;
+}
+
+.community-tab-btn.active {
+  background: var(--bg-surface);
+  color: var(--emerald);
+  box-shadow: 0 2px 10px rgba(6, 40, 30, 0.09);
+}
+
+.post-composer-card {
+  padding: 16px;
+  border-radius: 20px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.post-card {
+  padding: 16px;
+  border-radius: 20px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  box-shadow: var(--shadow-xs);
+}
+
+.post-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 15px;
+  color: #FFFFFF;
+  flex-shrink: 0;
+}
+
+.post-photo-img {
+  width: 100%;
+  max-height: 360px;
+  object-fit: cover;
+  border-radius: 16px;
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-surface-soft);
+  display: block;
+}
+
+.dm-thread-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 14px;
+  border-radius: 16px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  cursor: pointer;
+  text-align: right;
+  width: 100%;
+}
+
+.dm-bubble {
+  max-width: 82%;
+  padding: 10px 14px;
+  border-radius: 18px;
+  font-size: 14.5px;
+  line-height: 1.65;
+  word-break: break-word;
+}
+
+.dm-bubble.mine {
+  align-self: flex-start;
+  background: var(--emerald);
+  color: #FFFFFF;
+  border-bottom-right-radius: 5px;
+}
+
+.dm-bubble.theirs {
+  align-self: flex-end;
+  background: var(--bg-surface-soft);
+  color: var(--ink-primary);
+  border: 1px solid var(--border-hairline);
+  border-bottom-left-radius: 5px;
+}
+
+.khatmah-juz-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 8px;
+}
+
+.khatmah-juz-tile {
+  padding: 10px 8px;
+  border-radius: 14px;
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-surface-soft);
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.khatmah-juz-tile.done {
+  background: var(--emerald-soft);
+  border-color: var(--emerald);
+}
+
+/* --------------------------------------------------------------------------
+   7. Kids Multi-Scene Story Book Theater & Rich Reference Hubs
+   -------------------------------------------------------------------------- */
+.kids-story-shelf {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+}
+
+.kids-scene-dots {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin: 10px 0;
+}
+
+.kids-scene-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.28);
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.kids-scene-dot.active {
+  width: 24px;
+  background: #FDE68A;
+}
+
+.asma-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+  gap: 10px;
+}
+
+.asma-card {
+  padding: 14px 12px;
+  border-radius: 18px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.16s ease, border-color 0.16s ease;
+}
+
+.asma-card:active,
+.asma-card.active {
+  border-color: var(--emerald);
+  background: var(--emerald-soft);
 }

@@ -339,8 +339,9 @@
 
     const themeId = getMushafTheme();
     const th = MUSHAF_THEMES.find((t) => t.id === themeId) || MUSHAF_THEMES[0];
-    const pageMeta = document.querySelector('.mushaf-page-num, .mushaf-header-meta')?.textContent?.trim() || `صفحة ${toArNum(getApp()?.getState?.()?.mushafPage || 1)}`;
-    const flowEl = sheet.querySelector('.mushaf-text-flow') || sheet.querySelector('.quran-text') || sheet;
+    const curPage = getApp()?.getState?.()?.mushafPage || 1;
+    const pageMeta = `صفحة ${toArNum(curPage)} من ٦٠٤`;
+    const flowEl = document.getElementById('mushaf-body-inner') || sheet.querySelector('.mushaf-text-flow') || sheet;
     const cloneHtml = flowEl.innerHTML;
 
     const overlay = document.createElement('div');
@@ -352,7 +353,7 @@
     overlay.innerHTML = `
       <div class="mushaf-fit-topbar">
         <button type="button" class="btn btn-soft" id="fit-mushaf-close" style="padding:5px 11px;font-size:12px;">✕ خروج</button>
-        <span>📖 ${esc(pageMeta)} • اسحب يميناً أو يساراً</span>
+        <span>📖 ${esc(pageMeta)}</span>
         <button type="button" class="btn btn-primary" id="fit-mushaf-wird-done" style="padding:5px 10px;font-size:11.5px;">✓ أتممت وردي</button>
       </div>
       <div class="mushaf-theme-swatches" style="padding:6px 12px;border-bottom:1px solid rgba(199,154,67,0.2);">
@@ -363,12 +364,12 @@
         ).join('')}
       </div>
       <div class="mushaf-fit-stage" id="mushaf-fit-stage">
-        <div id="mushaf-fit-inner" class="quran-text" style="line-height:1.95;width:100%;">${cloneHtml}</div>
+        <div id="mushaf-fit-inner" class="quran-text" style="line-height:1.9;width:100%;">${cloneHtml}</div>
       </div>
       <div class="mushaf-fit-bottombar">
-        <button type="button" class="btn btn-soft" id="fit-page-prev" style="padding:7px 14px;font-size:12.5px;">→ الصفحة السابقة</button>
-        <span style="opacity:0.75;font-size:11.5px;">صفحة كاملة تناسب شاشة هاتفك</span>
-        <button type="button" class="btn btn-primary" id="fit-page-next" style="padding:7px 14px;font-size:12.5px;">الصفحة التالية ←</button>
+        <button type="button" class="btn btn-soft" id="fit-page-prev" style="padding:7px 14px;font-size:12.5px;white-space:nowrap;">→ السابقة</button>
+        <span style="opacity:0.75;font-size:11.5px;white-space:nowrap;">اسحب يميناً أو يساراً</span>
+        <button type="button" class="btn btn-primary" id="fit-page-next" style="padding:7px 14px;font-size:12.5px;white-space:nowrap;">التالية ←</button>
       </div>
     `;
 
@@ -469,7 +470,7 @@
       </div>
 
       <!-- Account & Google + Apple Provider Linking Card -->
-      <div class="card" style="padding:14px;border-radius:18px;margin-bottom:14px;background:var(--surface-soft);">
+      <div class="card" style="padding:14px;border-radius:18px;margin-bottom:14px;background:var(--bg-surface-soft, #F2EDE4);color:var(--ink-primary);">
         ${
           !u
             ? `

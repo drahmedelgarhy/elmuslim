@@ -966,10 +966,18 @@ html.is-capacitor-android #btn-apple-signin {
     gap: 12px !important;
   }
 
-  /* Hide verbose marketing headline & long paragraph on mobile so Prayer Times appear immediately above the fold */
-  .hero-sanctuary .hero-title,
-  .hero-sanctuary .hero-desc,
-  .hero-sanctuary .hero-cta-row {
+  /* Hide verbose marketing headline, long intro paragraph & bulky hero buttons on mobile so Prayer Times + Mushaf appear immediately above the fold */
+  .hero-sanctuary .hero-grid > div:first-child h1,
+  .hero-sanctuary .hero-grid > div:first-child p,
+  .hero-sanctuary .hero-grid > div:first-child .sky-switch,
+  .hero-sanctuary .hero-grid > div:first-child #btn-open-quran-hero,
+  .hero-sanctuary .hero-grid > div:first-child #btn-home-unified-search,
+  .hero-sanctuary .hero-grid > div:first-child #btn-open-adhan-hero,
+  .hero-sanctuary .hero-grid > div:first-child [data-go="qibla"] {
+    display: none !important;
+  }
+
+  .hero-sanctuary .hero-grid > div:first-child > div:last-child:has(#btn-home-unified-search) {
     display: none !important;
   }
 
@@ -998,7 +1006,7 @@ html.is-capacitor-android #btn-apple-signin {
 
 /* Luxury Home Mushaf & 10-Theme Quick Access Card */
 .home-mushaf-showcase {
-  background: linear-gradient(140deg, var(--surface) 0%, var(--surface-soft) 100%);
+  background: linear-gradient(140deg, var(--bg-surface, #FAF8F3) 0%, var(--bg-surface-soft, #F2EDE4) 100%);
   border: 1px solid var(--border-medium);
   border-radius: 22px;
   padding: 16px;
@@ -1024,7 +1032,7 @@ html.is-capacitor-android #btn-apple-signin {
   padding: 7px 11px;
   border-radius: 999px;
   border: 1.5px solid var(--border-medium);
-  background: var(--surface);
+  background: var(--bg-surface, #FAF8F3);
   color: var(--ink-primary);
   font-family: inherit;
   font-size: 12px;
@@ -1062,7 +1070,7 @@ html.is-capacitor-android #btn-apple-signin {
   gap: 6px;
   padding: 13px 8px;
   border-radius: 18px;
-  background: var(--surface);
+  background: var(--bg-surface, #FAF8F3);
   border: 1px solid var(--border-hairline);
   color: var(--ink-primary);
   font-family: inherit;
@@ -1205,7 +1213,7 @@ body.mushaf-fit-mode .mobile-dock {
    3. Facebook / Threads-Grade Community Feed & Owner Admin Controls
    -------------------------------------------------------------------------- */
 .social-composer-card {
-  background: var(--surface);
+  background: var(--bg-surface, #FAF8F3);
   border: 1px solid var(--border-medium);
   border-radius: 20px;
   padding: 14px;
@@ -1214,7 +1222,7 @@ body.mushaf-fit-mode .mobile-dock {
 }
 
 .social-post-card {
-  background: var(--surface);
+  background: var(--bg-surface, #FAF8F3);
   border: 1px solid var(--border-hairline);
   border-radius: 20px;
   padding: 14px;
@@ -1224,7 +1232,7 @@ body.mushaf-fit-mode .mobile-dock {
 
 .social-post-card.is-pinned {
   border: 1.5px solid rgba(232, 192, 110, 0.72);
-  background: linear-gradient(180deg, rgba(232, 192, 110, 0.06) 0%, var(--surface) 45%);
+  background: linear-gradient(180deg, rgba(232, 192, 110, 0.06) 0%, var(--bg-surface, #FAF8F3) 45%);
 }
 
 .social-post-image {
@@ -1255,7 +1263,7 @@ body.mushaf-fit-mode .mobile-dock {
   padding: 7px 11px;
   border-radius: 999px;
   border: none;
-  background: var(--surface-soft);
+  background: var(--bg-surface-soft, #F2EDE4);
   color: var(--ink-secondary);
   font-family: inherit;
   font-size: 12.5px;
@@ -1306,11 +1314,11 @@ body.mushaf-fit-mode .mobile-dock {
   max-height: 88vh;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
-  background: var(--surface);
-  color: var(--ink-primary);
+  background: var(--bg-surface, #FAF8F3) !important;
+  color: var(--ink-primary, #10201A) !important;
   border-radius: 26px 26px 20px 20px;
   padding: 18px 16px calc(22px + max(var(--el-safe-bottom, 0px), env(safe-area-inset-bottom, 0px)));
-  box-shadow: 0 -10px 44px rgba(0, 0, 0, 0.28);
+  box-shadow: 0 -10px 44px rgba(0, 0, 0, 0.34);
   border: 1px solid var(--border-medium);
 }
 
@@ -1327,9 +1335,9 @@ body.mushaf-fit-mode .mobile-dock {
   gap: 10px;
   padding: 12px;
   border-radius: 16px;
-  border: 1px solid var(--border-hairline);
-  background: var(--surface-soft);
-  color: var(--ink-primary);
+  border: 1px solid var(--border-medium, rgba(16, 32, 26, 0.12));
+  background: var(--bg-surface-soft, #F2EDE4);
+  color: var(--ink-primary, #10201A);
   font-family: inherit;
   font-size: 13px;
   font-weight: 700;
@@ -1343,21 +1351,26 @@ body.mushaf-fit-mode .mobile-dock {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  padding: 11px 12px;
+  gap: 8px;
+  padding: 10px 12px;
   border-radius: 14px;
-  background: var(--surface-soft);
-  border: 1px solid var(--border-hairline);
+  background: var(--bg-surface-soft, #F2EDE4);
+  border: 1px solid var(--border-medium, rgba(16, 32, 26, 0.12));
   margin-bottom: 8px;
+}
+
+.notif-row strong {
+  white-space: nowrap;
 }
 
 .notif-seg-group {
   display: inline-flex;
-  gap: 4px;
-  background: var(--surface);
+  gap: 3px;
+  background: var(--bg-surface, #FAF8F3);
   padding: 3px;
   border-radius: 10px;
-  border: 1px solid var(--border-hairline);
+  border: 1px solid var(--border-medium, rgba(16, 32, 26, 0.12));
+  flex-shrink: 0;
 }
 
 .notif-seg-btn {
@@ -1367,9 +1380,17 @@ body.mushaf-fit-mode .mobile-dock {
   background: transparent;
   color: var(--ink-secondary);
   font-family: inherit;
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 700;
+  white-space: nowrap;
   cursor: pointer;
+}
+
+.community-shell > div[style*="overflow-x:auto"] {
+  scrollbar-width: none;
+}
+.community-shell > div[style*="overflow-x:auto"]::-webkit-scrollbar {
+  display: none;
 }
 
 .notif-seg-btn.active {

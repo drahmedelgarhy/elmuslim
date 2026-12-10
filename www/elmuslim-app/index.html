@@ -78,10 +78,11 @@
       position: sticky;
       top: 0;
       z-index: 40;
-      background: rgba(255, 255, 255, 0.94);
+      background: rgba(255, 255, 255, 0.96);
       backdrop-filter: blur(20px);
       -webkit-backdrop-filter: blur(20px);
       border-bottom: 1px solid var(--border);
+      padding-top: max(env(safe-area-inset-top, 0px), var(--ios-safe-top, 0px));
     }
     .topbar-inner {
       max-width: 960px;
@@ -119,7 +120,7 @@
     .container {
       max-width: 960px;
       margin: 0 auto;
-      padding: 20px 16px 56px;
+      padding: 20px 16px calc(56px + max(env(safe-area-inset-bottom, 0px), var(--ios-safe-bottom, 0px)));
     }
 
     /* Hero Card */
@@ -616,6 +617,13 @@ https://elmuslim.app/elmuslim-app/</div>
 
   <script>
     (function () {
+      var isNativeApp = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) || location.protocol === 'capacitor:';
+      if (isNativeApp) {
+        var dlSec = document.getElementById('download');
+        if (dlSec) dlSec.style.display = 'none';
+        var navCta = document.querySelector('.nav-cta');
+        if (navCta) navCta.textContent = 'العودة للتطبيق ←';
+      }
       var SHARE_URL = 'https://elmuslim.app/elmuslim-app/';
       var SHARE_TEXT =
         'احنا مشاركين في حملة المليار مسلم وهدفنا نجمع مليار مسلم في مكان واحد\n' +

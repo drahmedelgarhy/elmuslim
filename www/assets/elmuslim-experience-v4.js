@@ -15,8 +15,15 @@
 
   const AVATAR_COLORS = ['#0B5E47', '#1E5631', '#8A5A19', '#145374', '#5B3A70', '#0F766E', '#7C3AED'];
 
-  const BAD_WORDS_RE =
-    /(?:شتم|سب|لعن|كافر\s+يا|قذر|اباحي|سكس|قمار|مراهنات|fuck|shit|porn|casino|betting|viagra)/i;
+  // Owner Admin emails (works identically whether signed in via Google, Apple, or linked)
+  const ADMIN_EMAILS = new Set(['ahmed.elgarhy10@gmail.com', 'ahmedzarey1@gmail.com']);
+  function isOwnerAdmin(u) {
+    if (!u) return false;
+    const em = String(u.email || '').trim().toLowerCase();
+    if (ADMIN_EMAILS.has(em)) return true;
+    const pEmails = (u.providerData || []).map((p) => String(p?.email || '').trim().toLowerCase());
+    return pEmails.some((e) => ADMIN_EMAILS.has(e));
+  }
 
   const esc = (v) =>
     String(v ?? '')
@@ -1474,115 +1481,116 @@
 
   function renderCommunityHTML() {
     const u = currentUser();
+    const isAdmin = isOwnerAdmin(u);
     const sub = commState.subTab;
-    const visiblePosts = [...commState.posts, ...SEED_POSTS].filter((p) => {
-      if (commState.hiddenPostIds[p.id]) return false;
-      if (p.authorUid && commState.blockedMap[p.authorUid]) return false;
-      if (commState.catFilter !== 'all' && p.category !== commState.catFilter) return false;
-      return true;
-    });
+    const visiblePosts = [...commState.posts, ...SEED_POSTS]
+      .filter((p) => {
+        if (commState.hiddenPostIds[p.id]) return false;
+        if (p.authorUid && commState.blockedMap[p.authorUid]) return false;
+        if (commState.catFilter !== 'all' && p.category !== commState.catFilter) return false;
+        return true;
+      })
+      .sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
 
     return `
       <div class="view-fade community-shell">
-        <div class="community-hero">
+        <div class="community-hero" style="padding:14px 16px;border-radius:20px;">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
             <div>
-              <span style="font-size:11.5px;padding:3px 10px;border-radius:99px;background:rgba(255,255,255,0.16);color:#FDE68A;font-weight:700;">
-                مجتمع المسلم الآمن • كتابة وصور وتواصل وختمة
-              </span>
-              <h1 style="margin:6px 0 3px;font-size:21px;font-weight:700;">مجتمع المسلم والرسائل</h1>
-              <p style="margin:0;font-size:13px;color:rgba(255,255,255,0.86);">
-                تبادل التدبرات والفوائد والصور الطيبة، وتواصل مع الأعضاء في بيئة إسلامية محترمة خالية من الإساءة
+              <h1 style="margin:0 0 2px;font-size:19px;font-weight:800;">مجتمع المسلم</h1>
+              <p style="margin:0;font-size:12.5px;color:rgba(255,255,255,0.86);">
+                مساحة تواصل إسلامية تفاعلية • منشورات وصور ورسائل وختمة جماعية
               </p>
             </div>
             ${
               !u
-                ? `<button type="button" class="btn btn-gold" id="btn-comm-signin" style="padding:9px 15px;font-size:13px;">تسجيل الدخول للمشاركة</button>`
-                : `<span style="font-size:12.5px;padding:5px 12px;border-radius:99px;background:rgba(52,211,153,0.22);color:#ECFDF5;font-weight:700;">✓ متصل باسم ${esc(displayNameFor(u))}</span>`
+                ? `<button type="button" class="btn btn-gold" id="btn-comm-signin" style="padding:8px 14px;font-size:12.5px;">دخول للمشاركة</button>`
+                : `<span style="font-size:12px;padding:4px 11px;border-radius:99px;background:${isAdmin ? 'rgba(232,192,110,0.28)' : 'rgba(52,211,153,0.22)'};color:#FFF;font-weight:700;">${isAdmin ? '🛡️ إدارة المجتمع • ' : '✓ '}${esc(displayNameFor(u))}</span>`
             }
           </div>
         </div>
 
         <div class="community-tabs" role="tablist">
-          <button type="button" class="community-tab-btn ${sub === 'feed' ? 'active' : ''}" data-comm-tab="feed">📝 المنشورات والصور</button>
-          <button type="button" class="community-tab-btn ${sub === 'messages' ? 'active' : ''}" data-comm-tab="messages">💬 الرسائل الخاصة</button>
-          <button type="button" class="community-tab-btn ${sub === 'khatmah' ? 'active' : ''}" data-comm-tab="khatmah">📖 الختمة الجماعية</button>
+          <button type="button" class="community-tab-btn ${sub === 'feed' ? 'active' : ''}" data-comm-tab="feed">📝 الرئيسية</button>
+          <button type="button" class="community-tab-btn ${sub === 'messages' ? 'active' : ''}" data-comm-tab="messages">💬 الرسائل</button>
+          <button type="button" class="community-tab-btn ${sub === 'khatmah' ? 'active' : ''}" data-comm-tab="khatmah">📖 الختمة</button>
         </div>
 
         ${
           sub === 'feed'
             ? `
-          <!-- Post Composer (Text + Compressed Photo + Category + Community Charter) -->
-          <div class="post-composer-card">
+          <!-- Facebook / Threads-Style Social Composer -->
+          <div class="social-composer-card">
             ${
               !u
                 ? `
               <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
-                <div style="font-size:13.5px;color:var(--ink-secondary);">سجّل دخولك عبر Apple أو Google لنشر البوستات والصور والتعليق ومراسلة الأعضاء.</div>
-                <button type="button" class="btn btn-primary" id="btn-comm-open-auth" style="padding:8px 14px;font-size:13px;">تسجيل الدخول الآن</button>
+                <div style="font-size:13.5px;color:var(--ink-secondary);">سجّل دخولك عبر Apple أو Google للنشر والتعليق والتواصل المباشر.</div>
+                <button type="button" class="btn btn-primary" id="btn-comm-open-auth" style="padding:8px 14px;font-size:13px;">تسجيل الدخول</button>
               </div>
             `
                 : `
+              <div style="display:flex;align-items:flex-start;gap:10px;margin-bottom:10px;">
+                <span class="post-avatar" style="background:${isAdmin ? '#9A6700' : '#0B5E47'};flex-shrink:0;">${esc(displayNameFor(u).charAt(0))}</span>
+                <textarea id="comm-post-text" class="search-input" rows="3" maxlength="2400" placeholder="بم تفكر أو تتدبر اليوم يا ${esc(displayNameFor(u))}؟ شارك آية أو دعاءً أو فائدة..." style="flex:1;padding:10px 12px;resize:vertical;line-height:1.7;border-radius:16px;">${esc(commState.draftText)}</textarea>
+              </div>
+
               ${
                 !commState.charterAccepted
                   ? `
-                <label style="display:flex;align-items:flex-start;gap:8px;padding:10px 12px;border-radius:12px;background:var(--emerald-soft);font-size:12.5px;line-height:1.65;cursor:pointer;">
-                  <input type="checkbox" id="comm-charter-check" style="margin-top:4px;accent-color:var(--emerald);" />
-                  <span><strong>ميثاق مجتمع المسلم:</strong> أتعهد بالالتزام بآداب الأخوة الإسلامية، وعدم نشر أي إساءة أو جدال طائفي أو صور مخالفة للشرع والآداب العامة، وأعلم أن أي محتوى مسيء يُحذف ويُحظر صاحبه فوراً.</span>
+                <label style="display:flex;align-items:flex-start;gap:8px;padding:9px 11px;margin-bottom:10px;border-radius:12px;background:var(--emerald-soft);font-size:12px;line-height:1.6;cursor:pointer;">
+                  <input type="checkbox" id="comm-charter-check" style="margin-top:3px;accent-color:var(--emerald);" />
+                  <span><strong>ميثاق مجتمع المسلم:</strong> ألتزم بآداب الأخوة الإسلامية وحسن الخلق في النشر والتواصل (الإشراف يدوي لحماية المجتمع).</span>
                 </label>
               `
                   : ''
               }
-              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-                <select id="comm-post-cat" class="prayer-select" style="width:auto;flex:1;min-width:140px;height:40px;">
-                  <option value="tadabbur" ${commState.draftCategory === 'tadabbur' ? 'selected' : ''}>📖 تدبرات قرآنية</option>
-                  <option value="dua" ${commState.draftCategory === 'dua' ? 'selected' : ''}>🤲 دعاء بظهر الغيب</option>
-                  <option value="benefit" ${commState.draftCategory === 'benefit' ? 'selected' : ''}>💡 فوائد وسؤال</option>
-                  <option value="khatmah" ${commState.draftCategory === 'khatmah' ? 'selected' : ''}>🌙 تشجيع وحلقات ختمة</option>
-                  <option value="general" ${commState.draftCategory === 'general' ? 'selected' : ''}>🌿 خواطر إيمانية</option>
-                </select>
-                <label class="btn btn-soft" style="padding:8px 13px;font-size:13px;cursor:pointer;margin:0;">
-                  📷 إرفاق صورة
-                  <input type="file" id="comm-photo-input" accept="image/*" style="display:none;" />
-                </label>
-              </div>
 
-              <textarea id="comm-post-text" class="search-input" rows="3" maxlength="2400" placeholder="اكتب تدبراً، دعاءً، فائدةً، أو شارك صورةً إيمانيةً نافعة..." style="padding:12px;resize:vertical;line-height:1.7;">${esc(commState.draftText)}</textarea>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;">
+                <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                  <label class="social-action-pill" style="cursor:pointer;margin:0;background:rgba(11,94,71,0.1);color:var(--emerald);">
+                    📷 صورة
+                    <input type="file" id="comm-photo-input" accept="image/*" style="display:none;" />
+                  </label>
+                  <select id="comm-post-cat" class="prayer-select" style="width:auto;height:36px;padding:0 10px;font-size:13px !important;">
+                    <option value="tadabbur" ${commState.draftCategory === 'tadabbur' ? 'selected' : ''}>📖 تدبر</option>
+                    <option value="dua" ${commState.draftCategory === 'dua' ? 'selected' : ''}>🤲 دعاء</option>
+                    <option value="benefit" ${commState.draftCategory === 'benefit' ? 'selected' : ''}>💡 فائدة</option>
+                    <option value="khatmah" ${commState.draftCategory === 'khatmah' ? 'selected' : ''}>🌙 ختمة</option>
+                    <option value="general" ${commState.draftCategory === 'general' ? 'selected' : ''}>🌿 خواطر</option>
+                  </select>
+                </div>
+                <button type="button" class="btn btn-primary" id="btn-comm-publish" ${commState.postingBusy ? 'disabled' : ''} style="padding:8px 20px;font-weight:700;border-radius:999px;">
+                  ${commState.postingBusy ? 'جاري النشر...' : 'نشر'}
+                </button>
+              </div>
 
               ${
                 commState.draftRef
-                  ? `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-radius:10px;background:var(--bg-mushaf);border:1px solid var(--border-mushaf);font-size:12.5px;">
-                      <span>📌 المرجع المرفق: ${esc(commState.draftRef)}</span>
+                  ? `<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding:8px 12px;border-radius:10px;background:var(--bg-mushaf);border:1px solid var(--border-mushaf);font-size:12.5px;">
+                      <span>📌 المرجع: ${esc(commState.draftRef)}</span>
                       <button type="button" class="auth-link-btn" id="btn-clear-draft-ref">إزالة</button>
                     </div>`
                   : ''
               }
-
               ${
                 commState.draftImage
-                  ? `<div style="position:relative;">
-                      <img src="${esc(commState.draftImage)}" alt="معاينة الصورة المرفقة" class="post-photo-img" style="max-height:220px;" />
+                  ? `<div style="position:relative;margin-top:8px;">
+                      <img src="${esc(commState.draftImage)}" alt="معاينة الصورة المرفقة" class="social-post-image" style="max-height:220px;" />
                       <button type="button" class="btn btn-soft" id="btn-remove-draft-img" style="position:absolute;top:8px;left:8px;padding:4px 10px;font-size:12px;background:rgba(0,0,0,0.72);color:#fff;border:none;">✕ حذف الصورة</button>
                     </div>`
                   : ''
               }
-
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-                <span style="font-size:11.5px;color:var(--ink-tertiary);">يدعم النصوص والصور المضغوطة عالية الوضوح</span>
-                <button type="button" class="btn btn-primary" id="btn-comm-publish" ${commState.postingBusy ? 'disabled' : ''} style="padding:9px 20px;font-weight:700;">
-                  ${commState.postingBusy ? 'جاري النشر...' : 'نشر في المجتمع'}
-                </button>
-              </div>
             `
             }
           </div>
 
           <!-- Category Filter Rail -->
-          <div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;">
+          <div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;">
             ${Object.entries(CAT_LABELS)
               .map(
                 ([k, label]) => `
-              <button type="button" class="btn ${commState.catFilter === k ? 'btn-primary' : 'btn-soft'}" data-comm-cat="${k}" style="white-space:nowrap;padding:6px 13px;font-size:12.5px;">
+              <button type="button" class="btn ${commState.catFilter === k ? 'btn-primary' : 'btn-soft'}" data-comm-cat="${k}" style="white-space:nowrap;padding:6px 13px;font-size:12.5px;border-radius:999px;">
                 ${esc(label)}
               </button>
             `
@@ -1590,8 +1598,8 @@
               .join('')}
           </div>
 
-          <!-- Posts Stream -->
-          <div style="display:flex;flex-direction:column;gap:12px;">
+          <!-- Facebook / Threads Posts Stream -->
+          <div style="display:flex;flex-direction:column;">
             ${visiblePosts
               .map((p) => {
                 const isMine = u && p.authorUid === u.uid;
@@ -1600,74 +1608,96 @@
                 const comments = commState.commentsByPost[p.id] || [];
                 const initial = (p.authorName || 'م').trim().charAt(0);
                 return `
-                <article class="post-card">
-                  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                <article class="social-post-card ${p.pinned ? 'is-pinned' : ''}">
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
                     <div style="display:flex;align-items:center;gap:10px;min-width:0;">
                       <span class="post-avatar" style="background:${esc(p.authorColor || '#0B5E47')};">${esc(initial)}</span>
                       <div style="min-width:0;">
-                        <div style="font-weight:700;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(p.authorName || 'عضو المسلم')}</div>
+                        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                          <span style="font-weight:800;font-size:14.5px;">${esc(p.authorName || 'عضو المسلم')}</span>
+                          ${p.pinned ? `<span style="font-size:10.5px;padding:2px 7px;border-radius:99px;background:rgba(199,154,67,0.18);color:#9A6700;font-weight:700;">📌 مثبّت</span>` : ''}
+                        </div>
                         <div style="font-size:11.5px;color:var(--ink-tertiary);">
                           ${esc(CAT_LABELS[p.category] || 'خواطر')} • ${esc(p.timeLabel || formatTimeAgo(p.createdAt))}
                         </div>
                       </div>
                     </div>
 
-                    <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">
+                    <div style="display:flex;align-items:center;gap:4px;flex-shrink:0;">
                       ${
                         !isMine && !p.isSeed
-                          ? `<button type="button" class="btn btn-soft" data-dm-member="${esc(p.authorUid)}" data-dm-name="${esc(p.authorName)}" style="padding:5px 10px;font-size:11.5px;">💬 مراسلة</button>`
+                          ? `<button type="button" class="social-action-pill" data-report-post="${esc(p.id)}" data-report-uid="${esc(p.authorUid)}" title="إبلاغ" style="padding:5px 8px;">🚩</button>
+                             <button type="button" class="social-action-pill" data-block-uid="${esc(p.authorUid)}" data-block-name="${esc(p.authorName)}" title="حظر العضو" style="padding:5px 8px;">🚫</button>`
                           : ''
                       }
                       ${
                         isMine && !p.isSeed
-                          ? `<button type="button" class="btn btn-soft" data-del-post="${esc(p.id)}" style="padding:5px 9px;font-size:11.5px;color:#B91C1C;">🗑 حذف</button>`
-                          : !p.isSeed
-                            ? `<button type="button" class="btn btn-soft" data-report-post="${esc(p.id)}" data-report-uid="${esc(p.authorUid)}" style="padding:5px 8px;font-size:11.5px;" title="إبلاغ عن محتوى مخالف">🚩 إبلاغ</button>
-                               <button type="button" class="btn btn-soft" data-block-uid="${esc(p.authorUid)}" data-block-name="${esc(p.authorName)}" style="padding:5px 8px;font-size:11.5px;" title="حظر العضو">🚫 حظر</button>`
-                            : ''
+                          ? `<button type="button" class="social-action-pill" data-del-post="${esc(p.id)}" style="padding:5px 9px;color:#B91C1C;">🗑 حذف</button>`
+                          : ''
                       }
                     </div>
                   </div>
 
-                  ${p.text ? `<div style="font-size:15px;line-height:1.85;white-space:pre-wrap;word-break:break-word;">${esc(p.text)}</div>` : ''}
+                  ${p.text ? `<div style="font-size:15.5px;line-height:1.85;white-space:pre-wrap;word-break:break-word;">${esc(p.text)}</div>` : ''}
 
                   ${
                     p.sharedRef
-                      ? `<div style="padding:10px 12px;border-radius:12px;background:var(--bg-mushaf);border:1px solid var(--border-mushaf);font-size:13px;color:var(--emerald);font-weight:700;">
+                      ? `<div style="margin-top:8px;padding:10px 12px;border-radius:12px;background:var(--bg-mushaf);border:1px solid var(--border-mushaf);font-size:13px;color:var(--emerald);font-weight:700;">
                           ${esc(p.sharedRef)}
                         </div>`
                       : ''
                   }
 
-                  ${p.imageDataUrl ? `<img src="${esc(p.imageDataUrl)}" alt="صورة مشاركة في مجتمع المسلم" class="post-photo-img" loading="lazy" />` : ''}
+                  ${p.imageDataUrl ? `<img src="${esc(p.imageDataUrl)}" alt="صورة مشاركة في مجتمع المسلم" class="social-post-image" loading="lazy" />` : ''}
 
-                  <div style="display:flex;align-items:center;gap:8px;padding-top:8px;border-top:1px solid var(--border-hairline);flex-wrap:wrap;">
-                    <button type="button" class="btn ${liked ? 'btn-primary' : 'btn-soft'}" data-like-post="${esc(p.id)}" ${p.isSeed ? 'data-seed="1"' : ''} style="padding:6px 13px;font-size:12.5px;">
-                      🤲 آمين / جزاك الله خيراً (${toArNum(p.amanCount || 0)})
+                  <div class="social-action-bar">
+                    <button type="button" class="social-action-pill ${liked ? 'liked' : ''}" data-like-post="${esc(p.id)}" ${p.isSeed ? 'data-seed="1"' : ''}>
+                      ${liked ? '💚' : '🤍'} آمين (${toArNum(p.amanCount || 0)})
                     </button>
                     ${
                       !p.isSeed
-                        ? `<button type="button" class="btn btn-soft" data-toggle-comments="${esc(p.id)}" style="padding:6px 13px;font-size:12.5px;">
-                            💬 التعليقات (${toArNum(p.commentCount || 0)})
+                        ? `<button type="button" class="social-action-pill" data-toggle-comments="${esc(p.id)}">
+                            💬 تعليق (${toArNum(p.commentCount || 0)})
                           </button>`
+                        : ''
+                    }
+                    ${
+                      !isMine && !p.isSeed
+                        ? `<button type="button" class="social-action-pill" data-dm-member="${esc(p.authorUid)}" data-dm-name="${esc(p.authorName)}">✉️ رسالة</button>`
                         : ''
                     }
                   </div>
 
                   ${
+                    isAdmin && !p.isSeed
+                      ? `
+                    <div class="admin-mod-bar">
+                      <span style="font-size:11px;font-weight:800;color:#991B1B;align-self:center;">🛡️ تحكم الإدارة:</span>
+                      <button type="button" class="admin-mod-btn pin-btn" data-admin-pin-post="${esc(p.id)}" data-pin-val="${p.pinned ? '0' : '1'}">${p.pinned ? 'إلغاء التثبيت' : '📌 تثبيت'}</button>
+                      <button type="button" class="admin-mod-btn" data-admin-del-post="${esc(p.id)}">🗑 حذف المنشور</button>
+                      ${!isMine ? `<button type="button" class="admin-mod-btn" data-admin-ban-uid="${esc(p.authorUid)}" data-admin-ban-name="${esc(p.authorName)}">⛔ حظر العضو عاماً</button>` : ''}
+                    </div>
+                  `
+                      : ''
+                  }
+
+                  ${
                     commentsOpen
                       ? `
-                    <div style="padding:12px;border-radius:14px;background:var(--bg-surface-soft);display:flex;flex-direction:column;gap:8px;">
+                    <div style="margin-top:10px;padding:10px;border-radius:14px;background:var(--bg-surface-soft);display:flex;flex-direction:column;gap:8px;">
                       ${
                         comments.length
                           ? comments
                               .filter((c) => !commState.blockedMap[c.authorUid])
                               .map(
                                 (c) => `
-                            <div style="padding:8px 10px;border-radius:10px;background:var(--bg-surface);border:1px solid var(--border-hairline);font-size:13.5px;">
-                              <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--emerald);font-weight:700;margin-bottom:2px;">
+                            <div style="padding:8px 10px;border-radius:12px;background:var(--bg-surface);border:1px solid var(--border-hairline);font-size:13.5px;">
+                              <div style="display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:var(--emerald);font-weight:700;margin-bottom:2px;">
                                 <span>${esc(c.authorName)}</span>
-                                <span>${esc(formatTimeAgo(c.createdAt))}</span>
+                                <span style="display:inline-flex;align-items:center;gap:6px;">
+                                  <span style="color:var(--ink-tertiary);font-weight:500;">${esc(formatTimeAgo(c.createdAt))}</span>
+                                  ${isAdmin || (u && c.authorUid === u.uid) ? `<button type="button" data-admin-del-comment="${esc(p.id)}::${esc(c.id)}" style="border:none;background:none;color:#B91C1C;cursor:pointer;font-size:12px;" title="حذف التعليق">🗑</button>` : ''}
+                                </span>
                               </div>
                               <div>${esc(c.text)}</div>
                             </div>
@@ -1679,8 +1709,8 @@
                       ${
                         u
                           ? `<form data-comment-form="${esc(p.id)}" style="display:flex;gap:6px;margin-top:4px;">
-                              <input type="text" class="search-input" maxlength="600" placeholder="اكتب تعليقاً طيباً..." style="flex:1;padding:8px 12px;" required />
-                              <button type="submit" class="btn btn-primary" style="padding:8px 14px;font-size:12.5px;">إرسال</button>
+                              <input type="text" class="search-input" maxlength="600" placeholder="اكتب تعليقاً طيباً..." style="flex:1;padding:8px 12px;border-radius:999px;" required />
+                              <button type="submit" class="btn btn-primary" style="padding:8px 14px;font-size:12.5px;border-radius:999px;">إرسال</button>
                             </form>`
                           : ''
                       }
@@ -1963,9 +1993,6 @@
       if (!txt && !commState.draftImage) {
         return app.toast('اكتب نصاً أو أرفق صورةً قبل النشر.');
       }
-      if (BAD_WORDS_RE.test(txt)) {
-        return app.toast('عذراً، يحتوي النص على ألفاظ غير مسموحٍ بها في مجتمع المسلم.');
-      }
       commState.postingBusy = true;
       app.rerender();
       try {
@@ -2074,7 +2101,6 @@
         const inp = form.querySelector('input');
         const txt = (inp?.value || '').trim();
         if (!txt) return;
-        if (BAD_WORDS_RE.test(txt)) return app.toast('يرجى الالتزام بالكلمة الطيبة في التعليقات.');
         inp.value = '';
         try {
           const { db, fsMod } = await getFb();
@@ -2104,6 +2130,80 @@
         } catch {
           app.toast('تعذّر إرسال التعليق.');
         }
+      };
+    });
+
+    // Owner Admin Inline Moderation (Delete Post, Pin Post, Global Ban User, Delete Comment)
+    document.querySelectorAll('[data-admin-del-post]').forEach((b) => {
+      b.onclick = async () => {
+        const pid = b.dataset.adminDelPost;
+        try {
+          const { db, fsMod } = await getFb();
+          await fsMod.deleteDoc(fsMod.doc(db, 'community_posts', pid));
+          commState.posts = commState.posts.filter((x) => x.id !== pid);
+          app.toast('🛡️ تم حذف المنشور إدارياً بنجاح ✓');
+          app.rerender();
+        } catch (err) {
+          app.toast('تعذّر الحذف الإداري: ' + (err?.message || ''));
+        }
+      };
+    });
+
+    document.querySelectorAll('[data-admin-pin-post]').forEach((b) => {
+      b.onclick = async () => {
+        const pid = b.dataset.adminPinPost;
+        const nextPin = b.dataset.pinVal === '1';
+        try {
+          const { db, fsMod } = await getFb();
+          await fsMod.updateDoc(fsMod.doc(db, 'community_posts', pid), {
+            pinned: nextPin,
+            isPinned: nextPin,
+            updatedAt: fsMod.serverTimestamp(),
+          });
+          const p = commState.posts.find((x) => x.id === pid);
+          if (p) p.pinned = nextPin;
+          app.toast(nextPin ? '📌 تم تثبيت المنشور في أعلى المجتمع ✓' : 'تم إلغاء التثبيت ✓');
+          app.rerender();
+        } catch {}
+      };
+    });
+
+    document.querySelectorAll('[data-admin-ban-uid]').forEach((b) => {
+      b.onclick = async () => {
+        const u = currentUser();
+        const bannedUid = b.dataset.adminBanUid;
+        const bannedName = b.dataset.adminBanName || 'عضو';
+        if (!u?.uid || !bannedUid || bannedUid === u.uid) return;
+        try {
+          const { db, fsMod } = await getFb();
+          await fsMod.setDoc(fsMod.doc(db, 'community_bans', bannedUid), {
+            bannedUid,
+            bannedName: bannedName.slice(0, 60),
+            bannedBy: u.uid,
+            reason: 'حظر إداري من مشرف مجتمع المسلم',
+            createdAt: fsMod.serverTimestamp(),
+          });
+          commState.blockedMap[bannedUid] = bannedName;
+          commState.posts = commState.posts.filter((x) => x.authorUid !== bannedUid);
+          app.toast(`⛔ تم حظر ${bannedName} عاماً من النشر والتعليق في المجتمع ✓`);
+          app.rerender();
+        } catch (err) {
+          app.toast('تعذّر تنفيذ الحظر العام: ' + (err?.message || ''));
+        }
+      };
+    });
+
+    document.querySelectorAll('[data-admin-del-comment]').forEach((b) => {
+      b.onclick = async () => {
+        const [pid, cid] = String(b.dataset.adminDelComment || '').split('::');
+        if (!pid || !cid) return;
+        try {
+          const { db, fsMod } = await getFb();
+          await fsMod.deleteDoc(fsMod.doc(db, 'community_posts', pid, 'comments', cid));
+          commState.commentsByPost[pid] = (commState.commentsByPost[pid] || []).filter((c) => c.id !== cid);
+          app.toast('تم حذف التعليق ✓');
+          app.rerender();
+        } catch {}
       };
     });
 
@@ -2231,7 +2331,6 @@
       const txt = (document.getElementById('el-dm-input')?.value || commState.dmDraftText || '').trim();
       const img = commState.dmDraftImage || '';
       if (!txt && !img) return;
-      if (BAD_WORDS_RE.test(txt)) return app.toast('يرجى الالتزام بالكلمة الطيبة في المراسلات.');
       commState.dmDraftText = '';
       commState.dmDraftImage = '';
       try {

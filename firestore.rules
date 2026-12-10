@@ -120,16 +120,35 @@ rules_version = '2';
 //   - imageDataUrl: string (required, 0..420000 chars, '' or base64 data:image)
 //   - createdAt: timestamp (required, == request.time on create)
 //
+// Collection: admins
+// Document ID: {uid} (Firebase Auth UID of delegated Owner/Moderator Admin)
+// Access: Self-read or Admin-read; Admin-only create/update/delete
+//
+// Collection: community_bans
+// Document ID: {bannedUid} (Firebase Auth UID of globally banned community user)
+// Access: Authenticated read; Owner Admin-only create/update/delete
+// Fields (optional metadata validated if present):
+//   - uid / bannedUid: string (must match {bannedUid})
+//   - displayName: string (0..100 chars)
+//   - reason: string (0..500 chars)
+//   - bannedBy: string (safe UID)
+//   - createdAt / updatedAt: timestamp
+//
 // Collection: community_reports
 // Document ID: {reportId} (auto-generated ID)
-// Access: Authenticated reporter-only create/read/delete; no update
+// Access: Reporter create/read/delete; Owner Admin read/update/delete (moderation review & resolution)
 // Fields:
-//   - reporterUid: string (required, == request.auth.uid)
-//   - targetType: string (required, enum: 'post' | 'comment' | 'message' | 'user')
-//   - targetId: string (required, 1..160 chars)
-//   - targetAuthorUid: string (required, 0..128 chars)
-//   - reason: string (required, 1..500 chars)
-//   - createdAt: timestamp (required, == request.time on create)
+//   - reporterUid: string (required, immutable, == request.auth.uid on create)
+//   - targetType: string (required, immutable, enum: 'post' | 'comment' | 'message' | 'user')
+//   - targetId: string (required, immutable, 1..160 chars)
+//   - targetAuthorUid: string (required, immutable, 0..128 chars)
+//   - reason: string (required, immutable, 1..500 chars)
+//   - createdAt: timestamp (required, immutable, == request.time on create)
+//   - status: string (optional, enum: 'open' | 'pending' | 'reviewed' | 'resolved' | 'dismissed')
+//   - resolvedAt: timestamp or null (optional, admin-only)
+//   - resolvedBy: string (optional, admin-only, safe UID)
+//   - adminNote: string (optional, admin-only, 0..500 chars)
+//   - updatedAt: timestamp (optional)
 //
 // ===============================================================
 
@@ -142,6 +161,28 @@ service cloud.firestore {
 
     function isAuthenticated() {
       return request.auth != null;
+    }
+
+    function isSignedIn() {
+      return isAuthenticated();
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        (
+          'email' in request.auth.token &&
+          request.auth.token.email is string &&
+          request.auth.token.email.lower() in [
+            'ahmed.elgarhy10@gmail.com',
+            'ahmedzarey1@gmail.com'
+          ]
+        ) ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isNotBanned() {
+      return !exists(/databases/$(database)/documents/community_bans/$(request.auth.uid));
     }
 
     function isOwner(userId) {
@@ -319,6 +360,7 @@ service cloud.firestore {
           'authorUid', 'authorName', 'authorColor', 'category',
           'text', 'imageDataUrl', 'sharedRef',
           'amanCount', 'likedUids', 'commentCount',
+          'pinned', 'isPinned', 'pinnedAt', 'pinnedBy',
           'createdAt', 'updatedAt'
         ]) &&
         hasRequiredFields([
@@ -340,6 +382,10 @@ service cloud.firestore {
         data.likedUids is list &&
         data.likedUids.size() <= 500 &&
         isIntInRange(data.commentCount, 0, 100000) &&
+        (!('pinned' in data) || data.pinned is bool) &&
+        (!('isPinned' in data) || data.isPinned is bool) &&
+        (!('pinnedAt' in data) || data.pinnedAt is timestamp || data.pinnedAt == null) &&
+        (!('pinnedBy' in data) || data.pinnedBy == '' || isValidSafeUid(data.pinnedBy)) &&
         data.createdAt is timestamp &&
         data.updatedAt is timestamp;
     }
@@ -444,20 +490,37 @@ service cloud.firestore {
     function isValidCommunityReport(data) {
       return hasOnlyAllowedFields([
           'reporterUid', 'targetType', 'targetId',
-          'targetAuthorUid', 'reason', 'createdAt'
+          'targetAuthorUid', 'reason', 'createdAt',
+          'status', 'resolvedAt', 'resolvedBy', 'adminNote', 'updatedAt'
         ]) &&
         hasRequiredFields([
           'reporterUid', 'targetType', 'targetId',
           'targetAuthorUid', 'reason', 'createdAt'
         ]) &&
         isValidSafeUid(data.reporterUid) &&
-        data.reporterUid == request.auth.uid &&
         data.targetType is string &&
         data.targetType in ['post', 'comment', 'message', 'user'] &&
         validStringLength(data.targetId, 1, 160) &&
         validStringLength(data.targetAuthorUid, 0, 128) &&
         validStringLength(data.reason, 1, 500) &&
+        (!('status' in data) || (data.status is string && data.status in ['open', 'pending', 'reviewed', 'resolved', 'dismissed'])) &&
+        (!('resolvedAt' in data) || data.resolvedAt is timestamp || data.resolvedAt == null) &&
+        (!('resolvedBy' in data) || data.resolvedBy == '' || isValidSafeUid(data.resolvedBy)) &&
+        (!('adminNote' in data) || validStringLength(data.adminNote, 0, 500)) &&
+        (!('updatedAt' in data) || data.updatedAt is timestamp) &&
         data.createdAt is timestamp;
+    }
+
+    function isValidCommunityBan(data, bannedUid) {
+      return isValidSafeUid(bannedUid) &&
+        data.keys().size() <= 15 &&
+        (!('uid' in data) || (isValidSafeUid(data.uid) && data.uid == bannedUid)) &&
+        (!('bannedUid' in data) || (isValidSafeUid(data.bannedUid) && data.bannedUid == bannedUid)) &&
+        (!('reason' in data) || validStringLength(data.reason, 0, 500)) &&
+        (!('displayName' in data) || validStringLength(data.displayName, 0, 100)) &&
+        (!('bannedBy' in data) || isValidSafeUid(data.bannedBy)) &&
+        (!('createdAt' in data) || data.createdAt is timestamp) &&
+        (!('updatedAt' in data) || data.updatedAt is timestamp);
     }
 
     // ===============================================================
@@ -527,13 +590,39 @@ service cloud.firestore {
       allow delete: if isOwner(userId);
     }
 
+    // Owner & Delegated Admin Registry
+    match /admins/{uid} {
+      allow read: if isSignedIn() && (request.auth.uid == uid || isAdmin());
+
+      allow create, update: if isAdmin() &&
+        isValidSafeUid(uid) &&
+        request.resource.data.keys().size() <= 20;
+
+      allow delete: if isAdmin();
+    }
+
+    // Global Community Ban List (controlled strictly by Owner Admin)
+    match /community_bans/{bannedUid} {
+      allow read: if isSignedIn();
+
+      allow create, update: if isAdmin() &&
+        isValidCommunityBan(request.resource.data, bannedUid);
+
+      allow delete: if isAdmin();
+    }
+
     // Public Islamic Community Feed Posts (Tadabbur, Dua, Khatmah, Benefits, General)
     match /community_posts/{postId} {
       allow read: if true;
 
       allow create: if isAuthenticated() &&
+        isNotBanned() &&
         request.resource.data.authorUid == request.auth.uid &&
         isValidCommunityPost(request.resource.data) &&
+        (!('pinned' in request.resource.data) || request.resource.data.pinned == false || isAdmin()) &&
+        (!('isPinned' in request.resource.data) || request.resource.data.isPinned == false || isAdmin()) &&
+        (!('pinnedAt' in request.resource.data) || isAdmin()) &&
+        (!('pinnedBy' in request.resource.data) || isAdmin()) &&
         request.resource.data.amanCount == 0 &&
         request.resource.data.likedUids.size() == 0 &&
         request.resource.data.commentCount == 0 &&
@@ -544,38 +633,48 @@ service cloud.firestore {
         isValidCommunityPost(request.resource.data) &&
         request.resource.data.authorUid == resource.data.authorUid &&
         request.resource.data.createdAt == resource.data.createdAt &&
-        request.resource.data.updatedAt == request.time &&
         (
           (
-            resource.data.authorUid == request.auth.uid &&
-            request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-              'text', 'category', 'sharedRef', 'updatedAt'
-            ])
+            isAdmin() &&
+            (
+              request.resource.data.updatedAt == request.time ||
+              request.resource.data.updatedAt == resource.data.updatedAt
+            )
           ) ||
           (
-            request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-              'likedUids', 'amanCount', 'commentCount', 'updatedAt'
-            ]) &&
-            request.resource.data.likedUids.removeAll(resource.data.likedUids).hasOnly([request.auth.uid])
+            request.resource.data.updatedAt == request.time &&
+            (
+              (
+                resource.data.authorUid == request.auth.uid &&
+                request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+                  'text', 'category', 'sharedRef', 'updatedAt'
+                ])
+              ) ||
+              (
+                request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+                  'likedUids', 'amanCount', 'commentCount', 'updatedAt'
+                ]) &&
+                request.resource.data.likedUids.removeAll(resource.data.likedUids).hasOnly([request.auth.uid])
+              )
+            )
           )
         );
 
-      allow delete: if isAuthenticated() &&
-        resource.data.authorUid == request.auth.uid;
+      allow delete: if isOwner(resource.data.authorUid) || isAdmin();
 
       // Post Comments Subcollection
       match /comments/{commentId} {
         allow read: if true;
 
         allow create: if isAuthenticated() &&
+          isNotBanned() &&
           postDocExists(postId) &&
           isValidCommunityComment(request.resource.data) &&
           request.resource.data.createdAt == request.time;
 
         allow update: if false;
 
-        allow delete: if isAuthenticated() &&
-          resource.data.authorUid == request.auth.uid;
+        allow delete: if isOwner(resource.data.authorUid) || isAdmin();
       }
     }
 
@@ -683,14 +782,25 @@ service cloud.firestore {
 
     // Abuse & Content Moderation Reports (Apple Guideline 1.2)
     match /community_reports/{reportId} {
-      allow read, delete: if isAuthenticated() &&
-        resource.data.reporterUid == request.auth.uid;
+      allow read, delete: if (isAuthenticated() && resource.data.reporterUid == request.auth.uid) ||
+        isAdmin();
 
-      allow create: if isAuthenticated() &&
+      allow create: if isSignedIn() &&
+        request.resource.data.reporterUid == request.auth.uid &&
+        !('resolvedAt' in request.resource.data) &&
+        !('resolvedBy' in request.resource.data) &&
+        !('adminNote' in request.resource.data) &&
         isValidCommunityReport(request.resource.data) &&
         request.resource.data.createdAt == request.time;
 
-      allow update: if false;
+      allow update: if isAdmin() &&
+        isValidCommunityReport(request.resource.data) &&
+        areImmutableFieldsUnchanged([
+          'reporterUid', 'targetType', 'targetId',
+          'targetAuthorUid', 'reason', 'createdAt'
+        ]) &&
+        request.resource.data.reporterUid == resource.data.reporterUid &&
+        request.resource.data.createdAt == resource.data.createdAt;
     }
 
     // Default deny all other collections and paths

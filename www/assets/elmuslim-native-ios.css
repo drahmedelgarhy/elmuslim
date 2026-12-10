@@ -202,9 +202,12 @@ svg, img, canvas {
     white-space: nowrap !important;
   }
 
-  /* Content clearance below fixed header and above anchored bottom tab bar */
+  /* Content clearance below fixed header and above anchored bottom tab bar (zero cold-start overlap!) */
   .app-main {
-    padding-top: calc(var(--el-header-h, 54px) + max(var(--el-safe-top, 0px), env(safe-area-inset-top, 0px)) + 14px) !important;
+    padding-top: max(
+      calc(var(--el-header-total-h, 0px) + 12px),
+      calc(var(--el-header-h, 58px) + max(var(--el-safe-top, 0px), env(safe-area-inset-top, 47px)) + 16px)
+    ) !important;
     padding-left: max(14px, calc(12px + var(--el-safe-left, 0px))) !important;
     padding-right: max(14px, calc(12px + var(--el-safe-right, 0px))) !important;
     padding-bottom: calc(92px + max(var(--el-safe-bottom, 0px), env(safe-area-inset-bottom, 0px))) !important;
@@ -629,11 +632,11 @@ html.is-capacitor-android #btn-apple-signin {
   50% { transform: scale(1.32); opacity: 1; }
 }
 
-/* True 3D CSS Cube for Al-Kaaba Al-Musharrafa (52x58x52) */
+/* Refined Balanced 3D CSS Cube for Al-Kaaba Al-Musharrafa (38x42x38 — golden proportion) */
 .kaaba-cube {
   position: relative;
-  width: 52px;
-  height: 56px;
+  width: 38px;
+  height: 42px;
   margin: 4px auto 0;
   transform-style: preserve-3d;
   transform: rotateX(-16deg) rotateY(32deg);
@@ -641,10 +644,10 @@ html.is-capacitor-android #btn-apple-signin {
 
 .kaaba-face {
   position: absolute;
-  width: 52px;
-  height: 56px;
+  width: 38px;
+  height: 42px;
   background: linear-gradient(180deg, #191E1D 0%, #0E1211 100%);
-  border: 1px solid rgba(232, 192, 110, 0.38);
+  border: 1px solid rgba(232, 192, 110, 0.42);
   backface-visibility: visible;
 }
 
@@ -652,41 +655,41 @@ html.is-capacitor-android #btn-apple-signin {
 .kaaba-face::before {
   content: "";
   position: absolute;
-  top: 11px;
+  top: 8px;
   left: 0;
   right: 0;
-  height: 8px;
+  height: 6px;
   background: linear-gradient(90deg, #B8862D 0%, #F7D98C 35%, #D9A441 65%, #FCE7A8 100%);
   border-top: 1px solid rgba(255, 248, 220, 0.65);
   border-bottom: 1px solid rgba(120, 78, 12, 0.8);
-  box-shadow: 0 0 8px rgba(232, 192, 110, 0.35);
+  box-shadow: 0 0 6px rgba(232, 192, 110, 0.35);
 }
 
 /* Golden Door of Al-Kaaba (Multazam side) */
 .kaaba-face.front::after {
   content: "";
   position: absolute;
-  bottom: 9px;
-  right: 11px;
-  width: 12px;
-  height: 21px;
+  bottom: 7px;
+  right: 8px;
+  width: 9px;
+  height: 15px;
   border-radius: 2px 2px 0 0;
   background: linear-gradient(180deg, #FCE7A8 0%, #D9A441 55%, #9E6E18 100%);
   border: 1px solid #FFF7D6;
-  box-shadow: 0 0 6px rgba(247, 217, 140, 0.55);
+  box-shadow: 0 0 5px rgba(247, 217, 140, 0.55);
 }
 
-.kaaba-face.front  { transform: translateZ(26px); }
-.kaaba-face.back   { transform: rotateY(180deg) translateZ(26px); background: #0B0E0D; }
-.kaaba-face.right  { transform: rotateY(90deg) translateZ(26px); background: linear-gradient(180deg, #131716 0%, #090C0B 100%); }
-.kaaba-face.left   { transform: rotateY(-90deg) translateZ(26px); background: linear-gradient(180deg, #1E2422 0%, #101413 100%); }
+.kaaba-face.front  { transform: translateZ(19px); }
+.kaaba-face.back   { transform: rotateY(180deg) translateZ(19px); background: #0B0E0D; }
+.kaaba-face.right  { transform: rotateY(90deg) translateZ(19px); background: linear-gradient(180deg, #131716 0%, #090C0B 100%); }
+.kaaba-face.left   { transform: rotateY(-90deg) translateZ(19px); background: linear-gradient(180deg, #1E2422 0%, #101413 100%); }
 .kaaba-face.top {
-  width: 52px;
-  height: 52px;
+  width: 38px;
+  height: 38px;
   top: 2px;
   background: linear-gradient(135deg, #252B29 0%, #141817 100%);
   border: 1.5px solid rgba(232, 192, 110, 0.55);
-  transform: rotateX(90deg) translateZ(28px);
+  transform: rotateX(90deg) translateZ(21px);
 }
 .kaaba-face.top::before { display: none; }
 
@@ -929,4 +932,447 @@ html.is-capacitor-android #btn-apple-signin {
 .asma-card.active {
   border-color: var(--emerald);
   background: var(--emerald-soft);
+}
+
+/* ============================================================================
+   ELMUSLIM v5 — MILLION-DOLLAR MOBILE EXPERIENCE
+   • Compact Above-the-Fold Prayer Times Home Hero + 10-Theme Mushaf Card
+   • 10 Authentic Madinah Mushaf Themes + Full-Screen Fit-to-Phone Single-Page
+   • Facebook / Threads-Grade Islamic Community + Owner Admin Controls
+   • Slide-Up More (☰) Drawer + Account Linking + Comprehensive Notification Center
+   ============================================================================ */
+
+/* Balanced 3D Kaaba aligned scale (1.16x instead of oversized 1.28x) */
+.qibla-3d-hero.is-aligned .kaaba-3d-anchor {
+  transform: translateX(-50%) rotateZ(var(--kaaba-counter-rot, 0deg)) scale(1.16) !important;
+}
+
+/* --------------------------------------------------------------------------
+   1. Million-Dollar Compact Mobile Home (Prayer Card First -> Mushaf Card)
+   -------------------------------------------------------------------------- */
+@media (max-width: 1040px) {
+  .hero-sanctuary {
+    padding: 16px 15px 15px !important;
+    border-radius: 22px !important;
+    margin-bottom: 14px !important;
+    background: linear-gradient(150deg, #094D3A 0%, #063528 58%, #0C2E24 100%) !important;
+    border: 1px solid rgba(232, 192, 110, 0.22) !important;
+    box-shadow: 0 14px 36px -14px rgba(4, 34, 24, 0.45) !important;
+  }
+
+  .hero-grid {
+    display: flex !important;
+    flex-direction: column-reverse !important;
+    gap: 12px !important;
+  }
+
+  /* Hide verbose marketing headline & long paragraph on mobile so Prayer Times appear immediately above the fold */
+  .hero-sanctuary .hero-title,
+  .hero-sanctuary .hero-desc,
+  .hero-sanctuary .hero-cta-row {
+    display: none !important;
+  }
+
+  .hero-sanctuary .hero-meta-bar {
+    gap: 8px !important;
+    margin-bottom: 6px !important;
+  }
+
+  .hero-sanctuary .hero-prayer-panel {
+    padding: 14px 12px 12px !important;
+    border-radius: 18px !important;
+    background: rgba(255, 255, 255, 0.08) !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  }
+
+  .hero-sanctuary .prayer-times-grid {
+    grid-template-columns: repeat(3, 1fr) !important;
+    gap: 7px !important;
+  }
+
+  .hero-sanctuary .prayer-tile {
+    padding: 8px 6px !important;
+    border-radius: 13px !important;
+  }
+}
+
+/* Luxury Home Mushaf & 10-Theme Quick Access Card */
+.home-mushaf-showcase {
+  background: linear-gradient(140deg, var(--surface) 0%, var(--surface-soft) 100%);
+  border: 1px solid var(--border-medium);
+  border-radius: 22px;
+  padding: 16px;
+  margin-bottom: 14px;
+  box-shadow: 0 10px 28px -14px rgba(6, 40, 30, 0.14);
+}
+
+.mushaf-theme-swatches {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 4px 2px 6px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.mushaf-theme-swatches::-webkit-scrollbar { display: none; }
+
+.mushaf-swatch-btn {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 11px;
+  border-radius: 999px;
+  border: 1.5px solid var(--border-medium);
+  background: var(--surface);
+  color: var(--ink-primary);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.mushaf-swatch-btn.active {
+  border-color: var(--emerald);
+  box-shadow: 0 0 0 2px rgba(11, 94, 71, 0.22);
+  transform: translateY(-1px);
+}
+
+.mushaf-swatch-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(0, 0, 0, 0.18);
+  flex-shrink: 0;
+}
+
+.home-quick-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 9px;
+  margin-bottom: 14px;
+}
+
+.home-quick-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 13px 8px;
+  border-radius: 18px;
+  background: var(--surface);
+  border: 1px solid var(--border-hairline);
+  color: var(--ink-primary);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  text-align: center;
+  cursor: pointer;
+  box-shadow: 0 4px 14px -8px rgba(6, 40, 30, 0.12);
+  transition: transform 0.14s ease, border-color 0.2s ease;
+}
+.home-quick-tile:active { transform: scale(0.96); }
+.home-quick-tile-ico {
+  width: 36px;
+  height: 36px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  background: rgba(11, 94, 71, 0.1);
+}
+
+/* --------------------------------------------------------------------------
+   2. 10 Authentic Mushaf Themes & Full-Screen Fit-to-Phone Reading Mode
+   -------------------------------------------------------------------------- */
+.mushaf-sheet[data-mushaf-theme="madinah"]  { --ms-bg: #FBF6EA; --ms-ink: #1A1612; --ms-border: #D9C49B; --ms-accent: #0B5E47; --ms-ornament: #C79A43; }
+.mushaf-sheet[data-mushaf-theme="white"]    { --ms-bg: #FFFFFF; --ms-ink: #111827; --ms-border: #E2E8F0; --ms-accent: #0B5E47; --ms-ornament: #64748B; }
+.mushaf-sheet[data-mushaf-theme="oled"]     { --ms-bg: #080B0F; --ms-ink: #F1F5F9; --ms-border: #1E293B; --ms-accent: #34D399; --ms-ornament: #D4AF37; }
+.mushaf-sheet[data-mushaf-theme="emerald"]  { --ms-bg: #0A1D17; --ms-ink: #E8F5EF; --ms-border: #1D4D3E; --ms-accent: #5EEAD4; --ms-ornament: #E8C06E; }
+.mushaf-sheet[data-mushaf-theme="heritage"] { --ms-bg: #F2E6CE; --ms-ink: #2D1E10; --ms-border: #C8A977; --ms-accent: #7C4A15; --ms-ornament: #B07C2E; }
+.mushaf-sheet[data-mushaf-theme="rawdah"]   { --ms-bg: #EDF6F0; --ms-ink: #102B21; --ms-border: #B5D9C4; --ms-accent: #0E6B4F; --ms-ornament: #2F8F6B; }
+.mushaf-sheet[data-mushaf-theme="andalus"]  { --ms-bg: #F6EFE5; --ms-ink: #2B2118; --ms-border: #D8C3A5; --ms-accent: #8A5A19; --ms-ornament: #C28A38; }
+.mushaf-sheet[data-mushaf-theme="slate"]    { --ms-bg: #EFF4FA; --ms-ink: #132338; --ms-border: #C7D8EB; --ms-accent: #1D4ED8; --ms-ornament: #4F7CAC; }
+.mushaf-sheet[data-mushaf-theme="charcoal"] { --ms-bg: #1B1917; --ms-ink: #EAE2D3; --ms-border: #36322D; --ms-accent: #E8C06E; --ms-ornament: #C49B4E; }
+.mushaf-sheet[data-mushaf-theme="royal"]    { --ms-bg: #000000; --ms-ink: #FFF4D2; --ms-border: #C59B38; --ms-accent: #FCD34D; --ms-ornament: #F59E0B; }
+
+.mushaf-sheet[data-mushaf-theme] {
+  background: var(--ms-bg) !important;
+  color: var(--ms-ink) !important;
+  border: 2px solid var(--ms-border) !important;
+  box-shadow: inset 0 0 0 4px rgba(199, 154, 67, 0.12), 0 12px 32px -12px rgba(0, 0, 0, 0.18) !important;
+  transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+}
+
+.mushaf-sheet[data-mushaf-theme] .quran-text,
+.mushaf-sheet[data-mushaf-theme] .ayah-inline,
+.mushaf-sheet[data-mushaf-theme] .mushaf-text-flow {
+  color: var(--ms-ink) !important;
+}
+
+.mushaf-sheet[data-mushaf-theme] .ayah-num,
+.mushaf-sheet[data-mushaf-theme] .surah-banner {
+  border-color: var(--ms-ornament) !important;
+  color: var(--ms-accent) !important;
+}
+
+/* Full-Screen Fit-to-Phone Single-Page Mushaf Mode (Zero vertical scrolling, Swipe Left/Right!) */
+body.mushaf-fit-mode .site-header,
+body.mushaf-fit-mode .mobile-dock {
+  opacity: 0.98;
+}
+
+.mushaf-fit-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 82;
+  display: flex;
+  flex-direction: column;
+  padding-top: max(var(--el-safe-top, 0px), env(safe-area-inset-top, 44px));
+  padding-bottom: max(var(--el-safe-bottom, 0px), env(safe-area-inset-bottom, 20px));
+  background: var(--ms-bg, #FBF6EA);
+  color: var(--ms-ink, #1A1612);
+  overflow: hidden;
+  touch-action: pan-y;
+}
+
+.mushaf-fit-topbar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 14px;
+  border-bottom: 1px solid var(--ms-border, rgba(199, 154, 67, 0.3));
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.mushaf-fit-stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 8px 14px;
+  text-align: justify;
+  text-align-last: center;
+}
+
+.mushaf-fit-bottombar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 14px 4px;
+  border-top: 1px solid var(--ms-border, rgba(199, 154, 67, 0.3));
+  font-size: 12px;
+}
+
+/* Motivating Daily Wird & Khatmah Card inside Quran Tab */
+.wird-khatmah-card {
+  background: linear-gradient(135deg, #0B5E47 0%, #073B2C 100%);
+  color: #FFFFFF;
+  border-radius: 20px;
+  padding: 15px 16px;
+  margin-bottom: 14px;
+  border: 1px solid rgba(232, 192, 110, 0.32);
+  box-shadow: 0 12px 28px -12px rgba(7, 59, 44, 0.45);
+}
+
+.wird-progress-track {
+  width: 100%;
+  height: 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  overflow: hidden;
+  margin: 8px 0;
+}
+
+.wird-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #E8C06E 0%, #34D399 100%);
+  transition: width 0.35s ease;
+}
+
+/* --------------------------------------------------------------------------
+   3. Facebook / Threads-Grade Community Feed & Owner Admin Controls
+   -------------------------------------------------------------------------- */
+.social-composer-card {
+  background: var(--surface);
+  border: 1px solid var(--border-medium);
+  border-radius: 20px;
+  padding: 14px;
+  margin-bottom: 12px;
+  box-shadow: 0 6px 20px -12px rgba(6, 40, 30, 0.12);
+}
+
+.social-post-card {
+  background: var(--surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: 20px;
+  padding: 14px;
+  margin-bottom: 12px;
+  box-shadow: 0 4px 18px -10px rgba(6, 40, 30, 0.1);
+}
+
+.social-post-card.is-pinned {
+  border: 1.5px solid rgba(232, 192, 110, 0.72);
+  background: linear-gradient(180deg, rgba(232, 192, 110, 0.06) 0%, var(--surface) 45%);
+}
+
+.social-post-image {
+  width: 100%;
+  max-height: 360px;
+  object-fit: cover;
+  border-radius: 16px;
+  margin-top: 10px;
+  border: 1px solid var(--border-hairline);
+  display: block;
+}
+
+.social-action-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-hairline);
+  flex-wrap: wrap;
+}
+
+.social-action-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 11px;
+  border-radius: 999px;
+  border: none;
+  background: var(--surface-soft);
+  color: var(--ink-secondary);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.social-action-pill.liked {
+  background: rgba(11, 94, 71, 0.14);
+  color: var(--emerald);
+}
+
+.admin-mod-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: rgba(185, 28, 28, 0.07);
+  border: 1px dashed rgba(185, 28, 28, 0.32);
+}
+
+.admin-mod-btn {
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(185, 28, 28, 0.28);
+  background: var(--surface);
+  color: #B91C1C;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.admin-mod-btn.pin-btn {
+  color: #9A6700;
+  border-color: rgba(199, 154, 67, 0.45);
+}
+
+/* --------------------------------------------------------------------------
+   4. Slide-Up More (☰) Drawer & Comprehensive Notification Center Sheet
+   -------------------------------------------------------------------------- */
+.more-drawer-sheet {
+  width: 100%;
+  max-width: 520px;
+  max-height: 88vh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  background: var(--surface);
+  color: var(--ink-primary);
+  border-radius: 26px 26px 20px 20px;
+  padding: 18px 16px calc(22px + max(var(--el-safe-bottom, 0px), env(safe-area-inset-bottom, 0px)));
+  box-shadow: 0 -10px 44px rgba(0, 0, 0, 0.28);
+  border: 1px solid var(--border-medium);
+}
+
+.more-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.more-feature-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 16px;
+  border: 1px solid var(--border-hairline);
+  background: var(--surface-soft);
+  color: var(--ink-primary);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: start;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.2s ease;
+}
+.more-feature-btn:active { transform: scale(0.97); }
+
+.notif-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 12px;
+  border-radius: 14px;
+  background: var(--surface-soft);
+  border: 1px solid var(--border-hairline);
+  margin-bottom: 8px;
+}
+
+.notif-seg-group {
+  display: inline-flex;
+  gap: 4px;
+  background: var(--surface);
+  padding: 3px;
+  border-radius: 10px;
+  border: 1px solid var(--border-hairline);
+}
+
+.notif-seg-btn {
+  padding: 5px 8px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: var(--ink-secondary);
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.notif-seg-btn.active {
+  background: var(--emerald);
+  color: #FFFFFF;
 }

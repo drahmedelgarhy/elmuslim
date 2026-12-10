@@ -443,7 +443,12 @@ class ElmuslimBridgeViewController: CAPBridgeViewController {
                 try? await Task.sleep(nanoseconds: 1_150_000_000)
                 self.captureCleanWindowPNG(to: cleanDir, name: fname)
 
-                if v == "qibla" {
+                if v == "quran" {
+                    _ = await self.evaluateJSAsync("(function(){ window.EL_V5 && window.EL_V5.openFitScreenMushaf(); return 'fit'; })();")
+                    try? await Task.sleep(nanoseconds: 750_000_000)
+                    self.captureCleanWindowPNG(to: cleanDir, name: "02b_mushaf_fullscreen_fit_ar.png")
+                    _ = await self.evaluateJSAsync("document.getElementById('fit-mushaf-close')?.click(); 'closed';")
+                } else if v == "qibla" {
                     _ = await self.evaluateJSAsync("(function(){ window.EL_EXPERIENCE_V4 && window.EL_EXPERIENCE_V4.alignQiblaForPreview(); return 'aligned'; })();")
                     try? await Task.sleep(nanoseconds: 600_000_000)
                     self.captureCleanWindowPNG(to: cleanDir, name: "04b_qibla_3d_aligned_green_ar.png")
@@ -453,6 +458,15 @@ class ElmuslimBridgeViewController: CAPBridgeViewController {
                     self.captureCleanWindowPNG(to: cleanDir, name: "05b_library_asma99_ar.png")
                 }
             }
+
+            // 2b. Capture More (☰) Drawer & Comprehensive Notification Center
+            _ = await self.evaluateJSAsync("(function(){ window.EL_V5 && window.EL_V5.openMoreDrawer(); return 'more'; })();")
+            try? await Task.sleep(nanoseconds: 550_000_000)
+            self.captureCleanWindowPNG(to: cleanDir, name: "06b_more_drawer_ar.png")
+            _ = await self.evaluateJSAsync("(function(){ document.getElementById('more-drawer-modal')?.classList.remove('open'); window.EL_V5 && window.EL_V5.openNotificationCenter(); return 'notif'; })();")
+            try? await Task.sleep(nanoseconds: 550_000_000)
+            self.captureCleanWindowPNG(to: cleanDir, name: "06c_notif_center_ar.png")
+            _ = await self.evaluateJSAsync("document.getElementById('notif-center-modal')?.classList.remove('open'); 'ok';")
 
             // 3. Auth Modal Light + Night (verify pure white Sign in with Apple button data-preserve-light="true")
             _ = await self.evaluateJSAsync("""
@@ -896,7 +910,8 @@ class ElmuslimNativePlugin: CAPInstancePlugin,
                             ASAuthorizationControllerDelegate,
                             ASAuthorizationControllerPresentationContextProviding,
                             ASWebAuthenticationPresentationContextProviding,
-                            CLLocationManagerDelegate {
+                            CLLocationManagerDelegate,
+                            UNUserNotificationCenterDelegate {
 
     public let identifier = "ElmuslimNativePlugin"
     public let jsName = "ElmuslimNative"
@@ -908,6 +923,7 @@ class ElmuslimNativePlugin: CAPInstancePlugin,
         CAPPluginMethod(name: "requestNotificationPermission", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "schedulePrayerNotifications", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "cancelPrayerNotifications", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "cancelNotificationsByPrefix", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "presentLocalNotification", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "setStatusBarStyle", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "openExternalUrl", returnType: CAPPluginReturnPromise),
@@ -917,6 +933,34 @@ class ElmuslimNativePlugin: CAPInstancePlugin,
         CAPPluginMethod(name: "speakArabicText", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "stopArabicSpeech", returnType: CAPPluginReturnPromise)
     ]
+
+    public override func load() {
+        super.load()
+        UNUserNotificationCenter.current().delegate = self
+    }
+
+    func userNotificationCenter(_ center: UNUserNotificationCenter,
+                                willPresent notification: UNNotification,
+                                withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
+        completionHandler([.banner, .sound, .list])
+    }
+
+    func userNotificationCenter(_ center: UNUserNotificationCenter,
+                                didReceive response: UNNotificationResponse,
+                                withCompletionHandler completionHandler: @escaping () -> Void) {
+        let info = response.notification.request.content.userInfo
+        let route = (info["route"] as? String) ?? "home"
+        let soundMode = (info["soundMode"] as? String) ?? ""
+        DispatchQueue.main.async { [weak self] in
+            let safeRoute = route.replacingOccurrences(of: "'", with: "")
+            let safeMode = soundMode.replacingOccurrences(of: "'", with: "")
+            self?.bridge?.webView?.evaluateJavaScript(
+                "window.dispatchEvent(new CustomEvent('elmuslim:notificationTap', { detail: { route: '\(safeRoute)', soundMode: '\(safeMode)' } }));",
+                completionHandler: nil
+            )
+        }
+        completionHandler()
+    }
 
     // Strong references retained throughout Face ID & OAuth lifecycles
     private var authController: ASAuthorizationController?
@@ -1383,10 +1427,11 @@ class ElmuslimNativePlugin: CAPInstancePlugin,
 
     @objc func schedulePrayerNotifications(_ call: CAPPluginCall) {
         let items = call.getArray("items", JSObject.self) ?? []
+        let prefix = call.getString("prefix") ?? "elmuslim_prayer_"
         let center = UNUserNotificationCenter.current()
 
         center.getPendingNotificationRequests { existing in
-            let oldIds = existing.map { $0.identifier }.filter { $0.hasPrefix("elmuslim_prayer_") }
+            let oldIds = existing.map { $0.identifier }.filter { $0.hasPrefix(prefix) }
             if !oldIds.isEmpty {
                 center.removePendingNotificationRequests(withIdentifiers: oldIds)
             }
@@ -1394,7 +1439,7 @@ class ElmuslimNativePlugin: CAPInstancePlugin,
             let nowMs = Date().timeIntervalSince1970 * 1000.0
             var scheduledCount = 0
 
-            for item in items.prefix(48) {
+            for item in items.prefix(60) {
                 guard let rawId = item["id"] as? String,
                       let title = item["title"] as? String,
                       let body = item["body"] as? String else { continue }
@@ -1406,22 +1451,49 @@ class ElmuslimNativePlugin: CAPInstancePlugin,
                 } else {
                     continue
                 }
-                guard triggerMs > nowMs + 2000 else { continue }
+                let repeatsDaily = (item["repeatsDaily"] as? Bool) ?? false
+                if !repeatsDaily && triggerMs <= nowMs + 1500 { continue }
+
+                let route = (item["route"] as? String) ?? "home"
+                let soundMode = (item["soundMode"] as? String) ?? "alert"
 
                 let content = UNMutableNotificationContent()
                 content.title = title
                 content.body = body
-                content.sound = .default
+                content.userInfo = ["route": route, "soundMode": soundMode]
+                if soundMode == "silent" {
+                    content.sound = nil
+                } else {
+                    content.sound = .default
+                }
 
                 let fireDate = Date(timeIntervalSince1970: triggerMs / 1000.0)
-                let comps = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute, .second], from: fireDate)
-                let trigger = UNCalendarNotificationTrigger(dateMatching: comps, repeats: false)
-                let req = UNNotificationRequest(identifier: "elmuslim_prayer_\(rawId)", content: content, trigger: trigger)
+                let comps: DateComponents
+                if repeatsDaily {
+                    comps = Calendar.current.dateComponents([.hour, .minute, .second], from: fireDate)
+                } else {
+                    comps = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute, .second], from: fireDate)
+                }
+                let trigger = UNCalendarNotificationTrigger(dateMatching: comps, repeats: repeatsDaily)
+                let fullId = rawId.hasPrefix(prefix) ? rawId : "\(prefix)\(rawId)"
+                let req = UNNotificationRequest(identifier: fullId, content: content, trigger: trigger)
                 center.add(req, withCompletionHandler: nil)
                 scheduledCount += 1
             }
 
             call.resolve(["scheduled": scheduledCount])
+        }
+    }
+
+    @objc func cancelNotificationsByPrefix(_ call: CAPPluginCall) {
+        let prefix = call.getString("prefix") ?? "elmuslim_prayer_"
+        let center = UNUserNotificationCenter.current()
+        center.getPendingNotificationRequests { existing in
+            let ids = existing.map { $0.identifier }.filter { $0.hasPrefix(prefix) }
+            if !ids.isEmpty {
+                center.removePendingNotificationRequests(withIdentifiers: ids)
+            }
+            call.resolve(["canceled": ids.count])
         }
     }
 

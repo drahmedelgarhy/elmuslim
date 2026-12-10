@@ -1,0 +1,883 @@
+/* ============================================================================
+   ELMUSLIM v5 MASTER SUITE
+   1. Zero Cold-Start Top Overlap Header Sync
+   2. 6-Tab Bottom Navbar + Slide-Up More (☰) & Account/Linking Drawer
+   3. 10 Authentic Madinah Mushaf Themes + Full-Screen Fit-to-Phone Single-Page
+      Mode with Touch Swipe + Daily Wird & Motivating Khatmah Tracker
+   4. Luxury Compact Mobile Home Enhancement (Mushaf 10-Theme Card + Quick Grid)
+   5. Comprehensive Native Notification Center (5 Prayers -5s Adhan/Alert,
+      5 Smart Daily Quran Wird Reminders auto-cancelled when completed,
+      5 Daily Hasanat/Dhikr Reminders deep-linking to Adhkar)
+   6. Owner Admin Moderation Panel (Reports & Global Bans Management)
+   ============================================================================ */
+(() => {
+  'use strict';
+
+  const LS_MUSHAF_THEME = 'elmuslim_mushaf_theme_v5';
+  const LS_WIRD = 'elmuslim_wird_khatmah_v5';
+  const LS_NOTIF = 'elmuslim_smart_notif_v5';
+  const ADMIN_EMAILS = new Set(['ahmed.elgarhy10@gmail.com', 'ahmedzarey1@gmail.com']);
+
+  const MUSHAF_THEMES = [
+    { id: 'madinah',  nameAr: 'المديني الكلاسيكي', bg: '#FBF6EA', ink: '#1A1612' },
+    { id: 'white',    nameAr: 'الأبيض النقي',      bg: '#FFFFFF', ink: '#111827' },
+    { id: 'oled',     nameAr: 'الليلي OLED',       bg: '#080B0F', ink: '#F1F5F9' },
+    { id: 'emerald',  nameAr: 'الليلي الزمردي',    bg: '#0A1D17', ink: '#E8F5EF' },
+    { id: 'heritage', nameAr: 'الورق العتيق',      bg: '#F2E6CE', ink: '#2D1E10' },
+    { id: 'rawdah',   nameAr: 'الروضة الهادئ',     bg: '#EDF6F0', ink: '#102B21' },
+    { id: 'andalus',  nameAr: 'الأندلسي الرملي',   bg: '#F6EFE5', ink: '#2B2118' },
+    { id: 'slate',    nameAr: 'السماوي الهادئ',    bg: '#EFF4FA', ink: '#132338' },
+    { id: 'charcoal', nameAr: 'الفحمي الدافئ',     bg: '#1B1917', ink: '#EAE2D3' },
+    { id: 'royal',    nameAr: 'التباين الملكي',    bg: '#000000', ink: '#FFF4D2' },
+  ];
+
+  const DEFAULT_NOTIF = {
+    enabled: true,
+    prayers: {
+      fajr: 'adhan',
+      dhuhr: 'adhan',
+      asr: 'adhan',
+      maghrib: 'adhan',
+      isha: 'adhan',
+    },
+    wirdEnabled: true,
+    wirdSlots: ['09:00', '12:30', '16:00', '19:30', '22:00'],
+    hasanatEnabled: true,
+    hasanatSlots: ['07:30', '11:00', '15:00', '18:30', '21:30'],
+  };
+
+  const PRAYER_NAMES_AR = {
+    fajr: 'الفجر',
+    dhuhr: 'الظهر',
+    asr: 'العصر',
+    maghrib: 'المغرب',
+    isha: 'العشاء',
+  };
+
+  const HASANAT_MESSAGES = [
+    'هل أخذت حسنات اليوم؟ افتح الأذكار وقل: سبحان الله وبحمده مئة مرة تُحط خطاياك.',
+    'هل أخذت حسنات اليوم؟ دقيقتان من الاستغفار والصلاة على النبي ﷺ تفتح لك أبواب الرزق.',
+    'هل أخذت حسنات اليوم؟ «كلمتان خفيفتان على اللسان ثقيلتان في الميزان: سبحان الله وبحمده، سبحان الله العظيم».',
+    'هل أخذت حسنات اليوم؟ حافظ على أذكارك الآن واجعل لسانك رطباً بذكر الله.',
+    'هل أخذت حسنات اليوم؟ اختم يومك بذكرٍ طيب وباقيات صالحات خير عند ربك ثواباً.',
+  ];
+
+  const WIRD_MESSAGES = [
+    'هل قرأت وردك اليومي من القرآن الكريم؟ ابدأ الآن ولو بصفحتين تنير بهما يومك.',
+    'تذكير الورد القرآني: اقتربت من هدف ختمتك اليوم — افتح المصحف وأكمل وردك.',
+    'هل قرأت وردك اليومي؟ دقيقة واحدة مع كتاب الله تبعث في قلبك السكينة والطمأنينة.',
+    'لا يمرّ اليوم دون حظك من القرآن الكريم — أكمل وردك اليومي الآن.',
+    'تذكير أخير قبل النوم: أتمم وردك اليومي من المصحف لتواصل سلسلة ختمتك المباركة.',
+  ];
+
+  const esc = (v) =>
+    String(v ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+
+  const toArNum = (n) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
+  const todayKey = () => new Date().toISOString().slice(0, 10);
+  const getApp = () => window.__ELMUSLIM_APP__;
+  const getNative = () => window.Capacitor?.Plugins?.ElmuslimNative || null;
+
+  function currentUser() {
+    try {
+      return window.EL_FIREBASE?.getCurrentUser?.() || null;
+    } catch {
+      return null;
+    }
+  }
+
+  function isOwnerAdmin(u = currentUser()) {
+    if (!u) return false;
+    const em = String(u.email || '').trim().toLowerCase();
+    if (ADMIN_EMAILS.has(em)) return true;
+    return (u.providerData || []).some((p) => ADMIN_EMAILS.has(String(p?.email || '').trim().toLowerCase()));
+  }
+
+  function getMushafTheme() {
+    const saved = localStorage.getItem(LS_MUSHAF_THEME);
+    return MUSHAF_THEMES.some((t) => t.id === saved) ? saved : 'madinah';
+  }
+
+  function setMushafTheme(themeId) {
+    if (!MUSHAF_THEMES.some((t) => t.id === themeId)) return;
+    localStorage.setItem(LS_MUSHAF_THEME, themeId);
+    document.querySelectorAll('.mushaf-sheet').forEach((el) => el.setAttribute('data-mushaf-theme', themeId));
+    const overlay = document.getElementById('mushaf-fit-overlay');
+    if (overlay) {
+      const th = MUSHAF_THEMES.find((t) => t.id === themeId);
+      if (th) {
+        overlay.style.setProperty('--ms-bg', th.bg);
+        overlay.style.setProperty('--ms-ink', th.ink);
+      }
+    }
+    document.querySelectorAll('[data-mushaf-theme-pick]').forEach((b) => {
+      b.classList.toggle('active', b.dataset.mushafThemePick === themeId);
+    });
+  }
+
+  function loadWird() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(LS_WIRD) || '{}');
+      return {
+        dailyGoalPages: Number(raw.dailyGoalPages) || 4,
+        khatmahDays: Number(raw.khatmahDays) || 30,
+        lastReadDate: raw.lastReadDate || '',
+        pagesToday: raw.lastReadDate === todayKey() ? Number(raw.pagesToday || 0) : 0,
+        doneToday: raw.lastReadDate === todayKey() ? !!raw.doneToday : false,
+        streakDays: Number(raw.streakDays || 0),
+        totalPagesCompleted: Number(raw.totalPagesCompleted || 0),
+      };
+    } catch {
+      return { dailyGoalPages: 4, khatmahDays: 30, lastReadDate: '', pagesToday: 0, doneToday: false, streakDays: 0, totalPagesCompleted: 0 };
+    }
+  }
+
+  function saveWird(w) {
+    try {
+      localStorage.setItem(LS_WIRD, JSON.stringify(w));
+    } catch {}
+  }
+
+  function markWirdDoneToday(pagesAdded = 0) {
+    const w = loadWird();
+    const today = todayKey();
+    const wasDone = w.doneToday && w.lastReadDate === today;
+    w.lastReadDate = today;
+    w.pagesToday = Math.max(w.dailyGoalPages, (w.pagesToday || 0) + pagesAdded);
+    w.totalPagesCompleted = Math.min(604, (w.totalPagesCompleted || 0) + Math.max(pagesAdded, wasDone ? 0 : w.dailyGoalPages));
+    w.doneToday = true;
+    if (!wasDone) w.streakDays = (w.streakDays || 0) + 1;
+    saveWird(w);
+
+    // Immediately cancel all remaining daily Quran Wird notifications for today!
+    const np = getNative();
+    if (np?.cancelNotificationsByPrefix) {
+      np.cancelNotificationsByPrefix({ prefix: 'elmuslim_wird_today_' }).catch(() => {});
+    }
+    getApp()?.toast('ما شاء الله! أتممت وردك اليومي بنجاح ✓ وتم إيقاف تذكيرات الورد لبقية اليوم.');
+    refreshDecorators();
+  }
+
+  function loadNotifPrefs() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(LS_NOTIF) || '{}');
+      return {
+        enabled: raw.enabled !== false,
+        prayers: { ...DEFAULT_NOTIF.prayers, ...(raw.prayers || {}) },
+        wirdEnabled: raw.wirdEnabled !== false,
+        wirdSlots: Array.isArray(raw.wirdSlots) && raw.wirdSlots.length === 5 ? raw.wirdSlots : DEFAULT_NOTIF.wirdSlots,
+        hasanatEnabled: raw.hasanatEnabled !== false,
+        hasanatSlots: Array.isArray(raw.hasanatSlots) && raw.hasanatSlots.length === 5 ? raw.hasanatSlots : DEFAULT_NOTIF.hasanatSlots,
+      };
+    } catch {
+      return { ...DEFAULT_NOTIF, prayers: { ...DEFAULT_NOTIF.prayers } };
+    }
+  }
+
+  function saveNotifPrefs(p) {
+    try {
+      localStorage.setItem(LS_NOTIF, JSON.stringify(p));
+    } catch {}
+  }
+
+  // --------------------------------------------------------------------------
+  // 1. Cold-Start Header Height Lock (Zero overlap on first open!)
+  // --------------------------------------------------------------------------
+  function lockHeaderClearance() {
+    const hdr = document.querySelector('.site-header');
+    if (!hdr) return;
+    const h = Math.ceil(hdr.getBoundingClientRect().height || 0);
+    if (h >= 48) {
+      document.documentElement.style.setProperty('--el-header-total-h', `${h}px`);
+    }
+  }
+
+  window.addEventListener('elmuslim:safearea', () => {
+    lockHeaderClearance();
+    setTimeout(lockHeaderClearance, 120);
+  });
+  window.addEventListener('resize', lockHeaderClearance);
+  window.addEventListener('load', () => {
+    lockHeaderClearance();
+    setTimeout(lockHeaderClearance, 150);
+    setTimeout(lockHeaderClearance, 450);
+  });
+
+  // --------------------------------------------------------------------------
+  // 2. Smart Native Notification Scheduler (Prayers -5s, 5 Wird, 5 Hasanat)
+  // --------------------------------------------------------------------------
+  function parseTodayTimeMs(hhmm, offsetSeconds = 0) {
+    const [hh, mm] = String(hhmm || '12:00').split(':').map((x) => parseInt(x, 10) || 0);
+    const d = new Date();
+    d.setHours(hh, mm, 0, 0);
+    return d.getTime() + offsetSeconds * 1000;
+  }
+
+  async function syncAllSmartNotifications(requestPerm = false) {
+    const prefs = loadNotifPrefs();
+    const np = getNative();
+    if (!np?.schedulePrayerNotifications) return { ok: false, reason: 'web' };
+
+    if (requestPerm && np.requestNotificationPermission) {
+      const perm = await np.requestNotificationPermission().catch(() => ({ status: 'denied' }));
+      if (perm?.status !== 'granted') return { ok: false, reason: 'denied' };
+    }
+
+    if (!prefs.enabled) {
+      await np.cancelNotificationsByPrefix?.({ prefix: 'elmuslim_' }).catch(() => {});
+      return { ok: true, scheduled: 0 };
+    }
+
+    const now = Date.now();
+    const prayerItems = [];
+    const app = getApp();
+    // Compute today's & tomorrow's prayer times from app prayer calculator if available, else sensible Cairo/local slots
+    const fallbackTimes = { fajr: '05:08', dhuhr: '11:49', asr: '14:37', maghrib: '16:56', isha: '18:18' };
+    let timesMap = { ...fallbackTimes };
+    try {
+      const st = app?.getState?.();
+      if (st?.todayPrayers) {
+        for (const k of ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha']) {
+          const val = st.todayPrayers[k];
+          if (val instanceof Date) {
+            timesMap[k] = `${String(val.getHours()).padStart(2, '0')}:${String(val.getMinutes()).padStart(2, '0')}`;
+          }
+        }
+      }
+    } catch {}
+
+    // Schedule each enabled prayer 5 SECONDS BEFORE prayer time (-5s)
+    for (const key of ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha']) {
+      const mode = prefs.prayers[key] || 'adhan';
+      if (mode === 'off') continue;
+      let fireMs = parseTodayTimeMs(timesMap[key], -5);
+      if (fireMs <= now + 3000) fireMs += 86400000; // tomorrow
+      prayerItems.push({
+        id: `elmuslim_prayer_${key}`,
+        title: mode === 'adhan' ? `🕌 حان الآن موعد صلاة ${PRAYER_NAMES_AR[key]}` : `⏰ تنبيه صلاة ${PRAYER_NAMES_AR[key]}`,
+        body: mode === 'adhan' ? `حيّ على الصلاة — افتح المسلم للاستماع للأذان وترديده.` : `دخل وقت صلاة ${PRAYER_NAMES_AR[key]} الآن.`,
+        triggerAtMs: fireMs,
+        repeatsDaily: true,
+        route: 'qibla',
+        soundMode: mode === 'adhan' ? 'adhan' : 'alert',
+      });
+    }
+    await np.schedulePrayerNotifications({ prefix: 'elmuslim_prayer_', items: prayerItems }).catch(() => {});
+
+    // 5 Daily Quran Wird Notifications (auto-cancelled when user finishes today's Wird!)
+    const wird = loadWird();
+    if (prefs.wirdEnabled && !wird.doneToday) {
+      const wirdItems = prefs.wirdSlots.map((slot, idx) => ({
+        id: `elmuslim_wird_today_${idx + 1}`,
+        title: '📖 هل قرأت وردك اليومي؟',
+        body: WIRD_MESSAGES[idx % WIRD_MESSAGES.length],
+        triggerAtMs: parseTodayTimeMs(slot, 0),
+        repeatsDaily: false,
+        route: 'quran',
+        soundMode: 'alert',
+      }));
+      await np.schedulePrayerNotifications({ prefix: 'elmuslim_wird_today_', items: wirdItems }).catch(() => {});
+    } else {
+      await np.cancelNotificationsByPrefix?.({ prefix: 'elmuslim_wird_today_' }).catch(() => {});
+    }
+
+    // 5 Daily Hasanat / Dhikr Notifications (deep-link directly to Adhkar!)
+    if (prefs.hasanatEnabled) {
+      const hasanatItems = prefs.hasanatSlots.map((slot, idx) => ({
+        id: `elmuslim_hasanat_${idx + 1}`,
+        title: '✨ هل أخذت حسنات اليوم؟',
+        body: HASANAT_MESSAGES[idx % HASANAT_MESSAGES.length],
+        triggerAtMs: parseTodayTimeMs(slot, 0),
+        repeatsDaily: true,
+        route: 'adhkar',
+        soundMode: 'alert',
+      }));
+      await np.schedulePrayerNotifications({ prefix: 'elmuslim_hasanat_', items: hasanatItems }).catch(() => {});
+    } else {
+      await np.cancelNotificationsByPrefix?.({ prefix: 'elmuslim_hasanat_' }).catch(() => {});
+    }
+
+    return { ok: true, scheduled: prayerItems.length + (prefs.wirdEnabled ? 5 : 0) + (prefs.hasanatEnabled ? 5 : 0) };
+  }
+
+  // Deep-link when user taps any iOS/Android notification!
+  window.addEventListener('elmuslim:notificationTap', (ev) => {
+    const route = ev?.detail?.route || 'home';
+    const soundMode = ev?.detail?.soundMode || '';
+    const app = getApp();
+    if (!app) return;
+    if (route === 'adhkar') {
+      app.navigate('adhkar');
+    } else if (route === 'quran') {
+      app.navigate('quran');
+    } else if (route === 'qibla') {
+      app.navigate('qibla');
+      if (soundMode === 'adhan') {
+        setTimeout(() => document.getElementById('btn-live-chip')?.click(), 350);
+      }
+    }
+  });
+
+  // --------------------------------------------------------------------------
+  // 3. Full-Screen Fit-to-Phone Single-Page Mushaf Mode (Zero Scroll + Swipe!)
+  // --------------------------------------------------------------------------
+  let fitTouchStartX = 0;
+
+  function openFitScreenMushaf() {
+    const existing = document.getElementById('mushaf-fit-overlay');
+    if (existing) existing.remove();
+
+    const sheet = document.querySelector('.mushaf-sheet');
+    if (!sheet) {
+      getApp()?.toast('افتح صفحة المصحف أولاً.');
+      return;
+    }
+
+    const themeId = getMushafTheme();
+    const th = MUSHAF_THEMES.find((t) => t.id === themeId) || MUSHAF_THEMES[0];
+    const pageMeta = document.querySelector('.mushaf-page-num, .mushaf-header-meta')?.textContent?.trim() || `صفحة ${toArNum(getApp()?.getState?.()?.mushafPage || 1)}`;
+    const flowEl = sheet.querySelector('.mushaf-text-flow') || sheet.querySelector('.quran-text') || sheet;
+    const cloneHtml = flowEl.innerHTML;
+
+    const overlay = document.createElement('div');
+    overlay.id = 'mushaf-fit-overlay';
+    overlay.className = 'mushaf-fit-overlay';
+    overlay.style.setProperty('--ms-bg', th.bg);
+    overlay.style.setProperty('--ms-ink', th.ink);
+
+    overlay.innerHTML = `
+      <div class="mushaf-fit-topbar">
+        <button type="button" class="btn btn-soft" id="fit-mushaf-close" style="padding:5px 11px;font-size:12px;">✕ خروج</button>
+        <span>📖 ${esc(pageMeta)} • اسحب يميناً أو يساراً</span>
+        <button type="button" class="btn btn-primary" id="fit-mushaf-wird-done" style="padding:5px 10px;font-size:11.5px;">✓ أتممت وردي</button>
+      </div>
+      <div class="mushaf-theme-swatches" style="padding:6px 12px;border-bottom:1px solid rgba(199,154,67,0.2);">
+        ${MUSHAF_THEMES.map(
+          (t) => `<button type="button" class="mushaf-swatch-btn ${t.id === themeId ? 'active' : ''}" data-fit-theme="${t.id}" style="padding:4px 9px;font-size:11px;">
+            <span class="mushaf-swatch-dot" style="background:${t.bg};width:13px;height:13px;"></span>${esc(t.nameAr)}
+          </button>`
+        ).join('')}
+      </div>
+      <div class="mushaf-fit-stage" id="mushaf-fit-stage">
+        <div id="mushaf-fit-inner" class="quran-text" style="line-height:1.95;width:100%;">${cloneHtml}</div>
+      </div>
+      <div class="mushaf-fit-bottombar">
+        <button type="button" class="btn btn-soft" id="fit-page-prev" style="padding:7px 14px;font-size:12.5px;">→ الصفحة السابقة</button>
+        <span style="opacity:0.75;font-size:11.5px;">صفحة كاملة تناسب شاشة هاتفك</span>
+        <button type="button" class="btn btn-primary" id="fit-page-next" style="padding:7px 14px;font-size:12.5px;">الصفحة التالية ←</button>
+      </div>
+    `;
+
+    document.body.classList.add('mushaf-fit-mode');
+    document.body.appendChild(overlay);
+
+    // Binary-search exact font size so the ENTIRE Quran page fits 100% inside the phone screen height!
+    const fitTypography = () => {
+      const stage = document.getElementById('mushaf-fit-stage');
+      const inner = document.getElementById('mushaf-fit-inner');
+      if (!stage || !inner) return;
+      const maxH = stage.clientHeight - 10;
+      let lo = 12;
+      let hi = 27;
+      let best = 15;
+      while (lo <= hi) {
+        const mid = Math.floor((lo + hi) / 2);
+        inner.style.fontSize = `${mid}px`;
+        inner.style.lineHeight = mid <= 16 ? '1.78' : '1.92';
+        if (inner.scrollHeight <= maxH) {
+          best = mid;
+          lo = mid + 1;
+        } else {
+          hi = mid - 1;
+        }
+      }
+      inner.style.fontSize = `${best}px`;
+      inner.style.lineHeight = best <= 16 ? '1.78' : '1.92';
+    };
+    requestAnimationFrame(() => {
+      fitTypography();
+      setTimeout(fitTypography, 80);
+    });
+
+    const flipPage = (dir) => {
+      // Trigger existing Mushaf prev/next buttons seamlessly then refresh fit stage
+      const btn = dir > 0
+        ? document.querySelector('#btn-next-page, [data-mushaf-next], [aria-label*="التالية"]')
+        : document.querySelector('#btn-prev-page, [data-mushaf-prev], [aria-label*="السابقة"]');
+      if (btn) {
+        btn.click();
+        setTimeout(() => openFitScreenMushaf(), 220);
+      }
+    };
+
+    overlay.querySelector('#fit-mushaf-close').onclick = () => {
+      overlay.remove();
+      document.body.classList.remove('mushaf-fit-mode');
+    };
+    overlay.querySelector('#fit-mushaf-wird-done').onclick = () => markWirdDoneToday(2);
+    overlay.querySelector('#fit-page-next').onclick = () => flipPage(1);
+    overlay.querySelector('#fit-page-prev').onclick = () => flipPage(-1);
+    overlay.querySelectorAll('[data-fit-theme]').forEach((b) => {
+      b.onclick = () => {
+        setMushafTheme(b.dataset.fitTheme);
+        overlay.querySelectorAll('[data-fit-theme]').forEach((x) => x.classList.toggle('active', x === b));
+      };
+    });
+
+    // Horizontal swipe right/left to flip pages naturally like Madinah Mushaf app
+    overlay.addEventListener('touchstart', (e) => {
+      fitTouchStartX = e.changedTouches?.[0]?.clientX || 0;
+    }, { passive: true });
+    overlay.addEventListener('touchend', (e) => {
+      const dx = (e.changedTouches?.[0]?.clientX || 0) - fitTouchStartX;
+      if (Math.abs(dx) > 55) {
+        // In RTL Arabic Mushaf: swipe right -> next page, swipe left -> previous page
+        flipPage(dx > 0 ? 1 : -1);
+      }
+    }, { passive: true });
+  }
+
+  // --------------------------------------------------------------------------
+  // 4. Slide-Up More (☰) & Account Linking Drawer + Admin Moderation Console
+  // --------------------------------------------------------------------------
+  function closeModal(id) {
+    document.getElementById(id)?.classList.remove('open');
+  }
+
+  function openMoreDrawer() {
+    const modal = document.getElementById('more-drawer-modal');
+    const body = document.getElementById('more-drawer-body');
+    if (!modal || !body) return;
+
+    const u = currentUser();
+    const isAdmin = isOwnerAdmin(u);
+    const providers = (u?.providerData || []).map((p) => p?.providerId || '');
+    const hasGoogle = providers.includes('google.com');
+    const hasApple = providers.includes('apple.com');
+
+    body.innerHTML = `
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+        <div>
+          <strong style="font-size:18px;">القائمة الشاملة وحسابي</strong>
+          <div style="font-size:12px;color:var(--ink-tertiary);">جميع أقسام تطبيق المسلم، ربط الحسابات، ومركز الإشعارات</div>
+        </div>
+        <button type="button" class="icon-btn" id="more-drawer-close" aria-label="إغلاق">✕</button>
+      </div>
+
+      <!-- Account & Google + Apple Provider Linking Card -->
+      <div class="card" style="padding:14px;border-radius:18px;margin-bottom:14px;background:var(--surface-soft);">
+        ${
+          !u
+            ? `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+            <div>
+              <strong style="font-size:15px;">سجّل دخولك لحفظ تقدمك ومزامنته</strong>
+              <div style="font-size:12px;color:var(--ink-secondary);margin-top:2px;">يدعم Apple وGoogle مع إمكانية ربط الحسابين معاً</div>
+            </div>
+            <button type="button" class="btn btn-primary" id="more-btn-login" style="padding:8px 16px;">تسجيل الدخول</button>
+          </div>
+        `
+            : `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;">
+            <div>
+              <div style="font-weight:800;font-size:15.5px;">${esc(u.displayName || 'عضو المسلم')} ${isAdmin ? '<span style="font-size:11px;padding:2px 8px;border-radius:99px;background:rgba(199,154,67,0.22);color:#9A6700;">🛡️ مدير التطبيق</span>' : ''}</div>
+              <div style="font-size:12px;color:var(--ink-tertiary);">${esc(u.email || 'متصل سحابياً')}</div>
+            </div>
+            <button type="button" class="btn btn-soft" id="more-btn-account" style="padding:6px 12px;font-size:12px;">إدارة الحساب</button>
+          </div>
+
+          <div style="font-size:12px;font-weight:700;color:var(--ink-secondary);margin-bottom:6px;">ربط حسابات الدخول (Google + Apple على نفس الحساب):</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            ${
+              hasGoogle
+                ? `<span class="social-action-pill liked" style="cursor:default;">✓ Google مرتبط</span>`
+                : `<button type="button" class="btn btn-soft" id="btn-link-google" style="padding:6px 12px;font-size:12px;">🔗 ربط حساب Google</button>`
+            }
+            ${
+              hasApple
+                ? `<span class="social-action-pill liked" style="cursor:default;">✓ Apple مرتبط</span>`
+                : `<button type="button" class="btn btn-soft" id="btn-link-apple" style="padding:6px 12px;font-size:12px;">🔗 ربط حساب Apple</button>`
+            }
+          </div>
+        `
+        }
+      </div>
+
+      <!-- Notification Center Hero CTA -->
+      <button type="button" class="more-feature-btn" id="more-open-notif" style="width:100%;background:linear-gradient(135deg,#0B5E47,#073B2C);color:#FFF;border:none;margin-bottom:6px;">
+        <span style="font-size:22px;">🔔</span>
+        <div style="flex:1;">
+          <div style="font-size:14.5px;font-weight:800;">مركز الإشعارات الشامل</div>
+          <div style="font-size:11.5px;opacity:0.86;font-weight:500;">الأذان قبل 5 ثوانٍ • 5 تذكيرات للورد • 5 تذكيرات للحسنات والأذكار</div>
+        </div>
+        <span>←</span>
+      </button>
+
+      <!-- All Features 2-Column Grid -->
+      <div class="more-grid">
+        <button type="button" class="more-feature-btn" data-more-go="library" data-more-sub="prophets"><span>📚</span><span>قصص الأنبياء الكاملة (٢٥)</span></button>
+        <button type="button" class="more-feature-btn" data-more-go="kids"><span>🧒</span><span>قصص الأطفال بالصوت (٥٠)</span></button>
+        <button type="button" class="more-feature-btn" data-more-go="library" data-more-gem="asma99"><span>✨</span><span>أسماء الله الحسنى (٩٩)</span></button>
+        <button type="button" class="more-feature-btn" data-more-go="library" data-more-gem="nawawi42"><span>📜</span><span>الأربعون النووية (٤٢)</span></button>
+        <button type="button" class="more-feature-btn" data-more-go="library" data-more-gem="ruqyah"><span>🤲</span><span>الرقية الشرعية والأدعية</span></button>
+        <button type="button" class="more-feature-btn" data-more-go="library" data-more-gem="fiqh_guides"><span>🕌</span><span>دليل الصلاة والعمرة</span></button>
+        <button type="button" class="more-feature-btn" data-more-go="academy"><span>🎓</span><span>التجويد والأكاديمية</span></button>
+        <button type="button" class="more-feature-btn" id="more-open-search"><span>🔍</span><span>البحث الإسلامي الشامل</span></button>
+        <button type="button" class="more-feature-btn" id="more-open-theme"><span>🎨</span><span>المظهر وكبار السن</span></button>
+        <button type="button" class="more-feature-btn" id="more-open-sources"><span>🛡️</span><span>المصادر والتراخيص</span></button>
+      </div>
+    `;
+
+    modal.classList.add('open');
+
+    body.querySelector('#more-drawer-close').onclick = () => closeModal('more-drawer-modal');
+    modal.onclick = (e) => { if (e.target === modal) closeModal('more-drawer-modal'); };
+
+    const loginBtn = body.querySelector('#more-btn-login');
+    if (loginBtn) loginBtn.onclick = () => { closeModal('more-drawer-modal'); getApp()?.openAuthModal?.(); };
+    const accBtn = body.querySelector('#more-btn-account');
+    if (accBtn) accBtn.onclick = () => { closeModal('more-drawer-modal'); getApp()?.openAuthModal?.(); };
+
+    const linkG = body.querySelector('#btn-link-google');
+    if (linkG) {
+      linkG.onclick = async () => {
+        try {
+          await window.EL_FIREBASE.linkWithGoogle();
+          getApp()?.toast('✓ تم ربط حساب Google بنفس حسابك بنجاح!');
+          openMoreDrawer();
+        } catch (err) {
+          if (err?.code === 'auth/credential-already-in-use') {
+            getApp()?.toast('حساب Google هذا مرتبط مسبقاً بحساب آخر؛ يمكنك تسجيل الدخول به مباشرة.');
+          } else if (err?.code !== 'ERR_CANCELED') {
+            getApp()?.toast('تعذّر ربط Google: ' + (err?.message || ''));
+          }
+        }
+      };
+    }
+
+    const linkA = body.querySelector('#btn-link-apple');
+    if (linkA) {
+      linkA.onclick = async () => {
+        try {
+          await window.EL_FIREBASE.linkWithApple();
+          getApp()?.toast('✓ تم ربط حساب Apple بنفس حسابك بنجاح!');
+          openMoreDrawer();
+        } catch (err) {
+          if (err?.code === 'auth/credential-already-in-use') {
+            getApp()?.toast('حساب Apple هذا مرتبط مسبقاً بحساب آخر؛ يمكنك تسجيل الدخول به مباشرة.');
+          } else if (err?.code !== 'ERR_CANCELED') {
+            getApp()?.toast('تعذّر ربط Apple: ' + (err?.message || ''));
+          }
+        }
+      };
+    }
+
+    body.querySelector('#more-open-notif').onclick = () => {
+      closeModal('more-drawer-modal');
+      openNotificationCenter();
+    };
+    body.querySelector('#more-open-search').onclick = () => {
+      closeModal('more-drawer-modal');
+      document.getElementById('btn-unified-search')?.click();
+    };
+    body.querySelector('#more-open-theme').onclick = () => {
+      closeModal('more-drawer-modal');
+      document.getElementById('btn-theme-picker')?.click();
+    };
+    body.querySelector('#more-open-sources').onclick = () => {
+      closeModal('more-drawer-modal');
+      document.getElementById('btn-open-sources')?.click();
+    };
+
+    body.querySelectorAll('[data-more-go]').forEach((btn) => {
+      btn.onclick = () => {
+        const dest = btn.dataset.moreGo;
+        const gem = btn.dataset.moreGem;
+        closeModal('more-drawer-modal');
+        getApp()?.navigate?.(dest);
+        if (gem) {
+          setTimeout(() => document.querySelector(`[data-gem-tab="${gem}"]`)?.click(), 180);
+        }
+      };
+    });
+  }
+
+  // --------------------------------------------------------------------------
+  // 5. Comprehensive Notification Center Modal
+  // --------------------------------------------------------------------------
+  function openNotificationCenter() {
+    const modal = document.getElementById('notif-center-modal');
+    const body = document.getElementById('notif-center-body');
+    if (!modal || !body) return;
+
+    const prefs = loadNotifPrefs();
+    const wird = loadWird();
+
+    body.innerHTML = `
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+        <div>
+          <strong style="font-size:18px;">🔔 مركز الإشعارات الشامل</strong>
+          <div style="font-size:12px;color:var(--ink-tertiary);">تحكم كامل في الأذان قبل 5 ثوانٍ، وتذكيرات الورد اليومي والحسنات</div>
+        </div>
+        <button type="button" class="icon-btn" id="notif-center-close" aria-label="إغلاق">✕</button>
+      </div>
+
+      <div class="notif-row" style="background:rgba(11,94,71,0.08);border-color:rgba(11,94,71,0.22);">
+        <div>
+          <strong style="font-size:14px;">تفعيل جميع الإشعارات الذكية</strong>
+          <div style="font-size:11.5px;color:var(--ink-secondary);">يعمل تلقائياً بدون إنترنت على جهازك</div>
+        </div>
+        <input type="checkbox" id="notif-master-toggle" ${prefs.enabled ? 'checked' : ''} style="width:22px;height:22px;accent-color:var(--emerald);" />
+      </div>
+
+      <h3 style="margin:14px 0 8px;font-size:14px;color:var(--emerald);">🕌 مواقيت الصلاة (إشعار تلقائي قبل الموعد بـ ٥ ثوانٍ)</h3>
+      ${['fajr', 'dhuhr', 'asr', 'maghrib', 'isha']
+        .map((k) => {
+          const mode = prefs.prayers[k] || 'adhan';
+          return `
+            <div class="notif-row">
+              <strong style="font-size:14px;">صلاة ${PRAYER_NAMES_AR[k]}</strong>
+              <div class="notif-seg-group">
+                <button type="button" class="notif-seg-btn ${mode === 'adhan' ? 'active' : ''}" data-prayer-notif="${k}" data-mode="adhan">🔊 أذان</button>
+                <button type="button" class="notif-seg-btn ${mode === 'alert' ? 'active' : ''}" data-prayer-notif="${k}" data-mode="alert">🔔 بدون أذان</button>
+                <button type="button" class="notif-seg-btn ${mode === 'off' ? 'active' : ''}" data-prayer-notif="${k}" data-mode="off">إيقاف</button>
+              </div>
+            </div>
+          `;
+        })
+        .join('')}
+
+      <h3 style="margin:14px 0 8px;font-size:14px;color:var(--emerald);">📖 تذكيرات الورد اليومي (٥ إشعارات ذكية يومياً)</h3>
+      <div class="notif-row">
+        <div style="flex:1;">
+          <strong style="font-size:13.5px;">هل قرأت وردك اليومي؟</strong>
+          <div style="font-size:11.5px;color:var(--ink-secondary);line-height:1.5;">
+            المواعيد: ${prefs.wirdSlots.join(' • ')}<br/>
+            <strong>توقف تلقائي ذكي:</strong> فور إتمام وردك اليومي تتوقف بقية إشعارات الورد لليوم تلقائياً (${wird.doneToday ? '✓ أتممت ورد اليوم' : 'لم يُتم بعد'}).
+          </div>
+        </div>
+        <input type="checkbox" id="notif-wird-toggle" ${prefs.wirdEnabled ? 'checked' : ''} style="width:22px;height:22px;accent-color:var(--emerald);" />
+      </div>
+
+      <h3 style="margin:14px 0 8px;font-size:14px;color:var(--emerald);">✨ تذكيرات الحسنات والأذكار (٥ إشعارات يومياً)</h3>
+      <div class="notif-row">
+        <div style="flex:1;">
+          <strong style="font-size:13.5px;">هل أخذت حسنات اليوم؟</strong>
+          <div style="font-size:11.5px;color:var(--ink-secondary);line-height:1.5;">
+            المواعيد: ${prefs.hasanatSlots.join(' • ')}<br/>
+            عند فتح الإشعار ينقلك مباشرةً إلى <strong>صفحة الأذكار</strong> مع خيارات واسعة لإتمامها.
+          </div>
+        </div>
+        <input type="checkbox" id="notif-hasanat-toggle" ${prefs.hasanatEnabled ? 'checked' : ''} style="width:22px;height:22px;accent-color:var(--emerald);" />
+      </div>
+
+      <button type="button" class="btn btn-primary" id="btn-save-smart-notifs" style="width:100%;margin-top:12px;padding:12px;font-size:14.5px;font-weight:800;">
+        ✓ حفظ وتفعيل جدول الإشعارات الآن
+      </button>
+    `;
+
+    modal.classList.add('open');
+    body.querySelector('#notif-center-close').onclick = () => closeModal('notif-center-modal');
+    modal.onclick = (e) => { if (e.target === modal) closeModal('notif-center-modal'); };
+
+    body.querySelectorAll('[data-prayer-notif]').forEach((b) => {
+      b.onclick = () => {
+        const p = loadNotifPrefs();
+        p.prayers[b.dataset.prayerNotif] = b.dataset.mode;
+        saveNotifPrefs(p);
+        openNotificationCenter();
+      };
+    });
+
+    body.querySelector('#btn-save-smart-notifs').onclick = async () => {
+      const p = loadNotifPrefs();
+      p.enabled = !!body.querySelector('#notif-master-toggle')?.checked;
+      p.wirdEnabled = !!body.querySelector('#notif-wird-toggle')?.checked;
+      p.hasanatEnabled = !!body.querySelector('#notif-hasanat-toggle')?.checked;
+      saveNotifPrefs(p);
+      const res = await syncAllSmartNotifications(true);
+      if (res.ok) {
+        getApp()?.toast(`✓ تم تفعيل وحفظ مركز الإشعارات (${toArNum(res.scheduled || 0)} تنبيهاً مجدولاً)`);
+      } else {
+        getApp()?.toast('تم حفظ تفضيلات الإشعارات بنجاح ✓');
+      }
+      closeModal('notif-center-modal');
+    };
+  }
+
+  // --------------------------------------------------------------------------
+  // 6. Decorate Home (Mushaf 10-Theme Showcase + Quick Grid) & Quran (10 Themes + Fit-to-Screen + Wird/Khatmah)
+  // --------------------------------------------------------------------------
+  function decorateHomeView() {
+    const hero = document.querySelector('.hero-sanctuary');
+    if (!hero || document.getElementById('el-home-mushaf-v5')) return;
+
+    const themeId = getMushafTheme();
+    const lastPage = getApp()?.getState?.()?.mushafPage || 1;
+    const wird = loadWird();
+    const pct = Math.min(100, Math.round((wird.pagesToday / Math.max(1, wird.dailyGoalPages)) * 100));
+
+    const wrap = document.createElement('div');
+    wrap.id = 'el-home-mushaf-v5';
+    wrap.innerHTML = `
+      <!-- Card 2: Mushaf 10-Theme Showcase right under Prayer Times -->
+      <section class="home-mushaf-showcase">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;">
+          <div>
+            <div style="font-size:16px;font-weight:800;color:var(--ink-primary);">📖 المصحف الشريف • ١٠ نسخ وخلفيات</div>
+            <div style="font-size:12px;color:var(--ink-secondary);">آخر صفحة: <strong>صفحة ${toArNum(lastPage)}</strong> • ورد اليوم: ${toArNum(wird.pagesToday)} / ${toArNum(wird.dailyGoalPages)} (${toArNum(pct)}%)</div>
+          </div>
+          <button type="button" class="btn btn-primary" id="home-open-mushaf-fit" style="padding:8px 14px;font-size:12.5px;border-radius:12px;white-space:nowrap;">فتح المصحف</button>
+        </div>
+        <div class="mushaf-theme-swatches">
+          ${MUSHAF_THEMES.map(
+            (t) => `<button type="button" class="mushaf-swatch-btn ${t.id === themeId ? 'active' : ''}" data-mushaf-theme-pick="${t.id}" data-open-quran-after="1">
+              <span class="mushaf-swatch-dot" style="background:${t.bg};"></span>
+              <span>${esc(t.nameAr)}</span>
+            </button>`
+          ).join('')}
+        </div>
+      </section>
+
+      <!-- Card 3: Million-Dollar Quick Access Grid -->
+      <section class="home-quick-grid">
+        <button type="button" class="home-quick-tile" data-v5-go="adhkar"><span class="home-quick-tile-ico">📿</span><span>الأذكار والحسنات</span></button>
+        <button type="button" class="home-quick-tile" data-v5-go="qibla"><span class="home-quick-tile-ico">🧭</span><span>القبلة 3D</span></button>
+        <button type="button" class="home-quick-tile" data-v5-go="community"><span class="home-quick-tile-ico">💬</span><span>المجتمع</span></button>
+        <button type="button" class="home-quick-tile" data-v5-go="library"><span class="home-quick-tile-ico">📚</span><span>قصص الأنبياء</span></button>
+        <button type="button" class="home-quick-tile" data-v5-go="kids"><span class="home-quick-tile-ico">🧒</span><span>قصص الأطفال</span></button>
+        <button type="button" class="home-quick-tile" id="home-open-notif-tile"><span class="home-quick-tile-ico">🔔</span><span>مركز الإشعارات</span></button>
+      </section>
+    `;
+
+    hero.insertAdjacentElement('afterend', wrap);
+
+    wrap.querySelector('#home-open-mushaf-fit').onclick = () => getApp()?.navigate?.('quran');
+    wrap.querySelector('#home-open-notif-tile').onclick = () => openNotificationCenter();
+    wrap.querySelectorAll('[data-v5-go]').forEach((b) => {
+      b.onclick = () => getApp()?.navigate?.(b.dataset.v5Go);
+    });
+    wrap.querySelectorAll('[data-mushaf-theme-pick]').forEach((b) => {
+      b.onclick = () => {
+        setMushafTheme(b.dataset.mushafThemePick);
+        if (b.dataset.openQuranAfter) getApp()?.navigate?.('quran');
+      };
+    });
+  }
+
+  function decorateQuranView() {
+    const sheet = document.querySelector('.mushaf-sheet');
+    if (!sheet) return;
+
+    const themeId = getMushafTheme();
+    sheet.setAttribute('data-mushaf-theme', themeId);
+
+    if (document.getElementById('el-quran-v5-panel')) return;
+
+    const wird = loadWird();
+    const pct = Math.min(100, Math.round((wird.pagesToday / Math.max(1, wird.dailyGoalPages)) * 100));
+    const khatmahPct = Math.min(100, Math.round((wird.totalPagesCompleted / 604) * 100));
+
+    const panel = document.createElement('div');
+    panel.id = 'el-quran-v5-panel';
+    panel.innerHTML = `
+      <!-- Daily Wird & Motivating Khatmah Card -->
+      <div class="wird-khatmah-card">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+          <div>
+            <div style="font-size:15px;font-weight:800;">🌙 وردك اليومي وخطة الختمة ${wird.streakDays > 0 ? `• 🔥 ${toArNum(wird.streakDays)} يوم` : ''}</div>
+            <div style="font-size:12px;opacity:0.88;">ورد اليوم: <strong>${toArNum(wird.pagesToday)} / ${toArNum(wird.dailyGoalPages)} صفحات</strong> • تقدم الختمة: <strong>${toArNum(khatmahPct)}%</strong> (${toArNum(wird.totalPagesCompleted)}/٦٠٤)</div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-gold" id="btn-wird-complete-today" style="padding:7px 12px;font-size:12px;font-weight:800;">${wird.doneToday ? '✓ أتممت ورد اليوم' : '✓ إتمام ورد اليوم'}</button>
+            <button type="button" class="btn btn-glass" id="btn-mushaf-fit-fullscreen" style="padding:7px 12px;font-size:12px;font-weight:700;">📱 صفحة كاملة</button>
+          </div>
+        </div>
+        <div class="wird-progress-track"><div class="wird-progress-fill" style="width:${pct}%;"></div></div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
+          <button type="button" class="btn btn-glass" data-wird-goal="4" style="padding:4px 10px;font-size:11.5px;${wird.dailyGoalPages === 4 ? 'border-color:#E8C06E;' : ''}">٤ صفحات/يوم</button>
+          <button type="button" class="btn btn-glass" data-wird-goal="10" style="padding:4px 10px;font-size:11.5px;${wird.dailyGoalPages === 10 ? 'border-color:#E8C06E;' : ''}">ختمة ٦٠ يوماً (١٠ صفحات)</button>
+          <button type="button" class="btn btn-glass" data-wird-goal="20" style="padding:4px 10px;font-size:11.5px;${wird.dailyGoalPages === 20 ? 'border-color:#E8C06E;' : ''}">ختمة ٣٠ يوماً (٢٠ صفحة)</button>
+        </div>
+      </div>
+
+      <!-- 10 Authentic Mushaf Theme Selector -->
+      <div style="margin-bottom:10px;">
+        <div style="font-size:12px;font-weight:700;color:var(--ink-secondary);margin-bottom:5px;">🎨 اختر خلفية ونسخة المصحف (١٠ نسخ):</div>
+        <div class="mushaf-theme-swatches">
+          ${MUSHAF_THEMES.map(
+            (t) => `<button type="button" class="mushaf-swatch-btn ${t.id === themeId ? 'active' : ''}" data-mushaf-theme-pick="${t.id}">
+              <span class="mushaf-swatch-dot" style="background:${t.bg};"></span>
+              <span>${esc(t.nameAr)}</span>
+            </button>`
+          ).join('')}
+        </div>
+      </div>
+    `;
+
+    sheet.insertAdjacentElement('beforebegin', panel);
+
+    panel.querySelector('#btn-wird-complete-today').onclick = () => markWirdDoneToday(wird.dailyGoalPages);
+    panel.querySelector('#btn-mushaf-fit-fullscreen').onclick = () => openFitScreenMushaf();
+    panel.querySelectorAll('[data-wird-goal]').forEach((b) => {
+      b.onclick = () => {
+        const nw = loadWird();
+        nw.dailyGoalPages = parseInt(b.dataset.wirdGoal, 10) || 4;
+        saveWird(nw);
+        panel.remove();
+        decorateQuranView();
+        getApp()?.toast(`تم تحديث هدف الورد اليومي إلى ${toArNum(nw.dailyGoalPages)} صفحات ✓`);
+      };
+    });
+    panel.querySelectorAll('[data-mushaf-theme-pick]').forEach((b) => {
+      b.onclick = () => setMushafTheme(b.dataset.mushafThemePick);
+    });
+  }
+
+  function refreshDecorators() {
+    lockHeaderClearance();
+    const view = getApp()?.getState?.()?.view || 'home';
+    if (view === 'home') decorateHomeView();
+    if (view === 'quran') decorateQuranView();
+  }
+
+  // Bind More (☰) button & observe route changes
+  function bootV5() {
+    lockHeaderClearance();
+    const moreBtn = document.getElementById('btn-more-drawer');
+    if (moreBtn) moreBtn.onclick = () => openMoreDrawer();
+
+    const root = document.getElementById('app-root');
+    if (root) {
+      let t = null;
+      const obs = new MutationObserver(() => {
+        clearTimeout(t);
+        t = setTimeout(refreshDecorators, 45);
+      });
+      obs.observe(root, { childList: true, subtree: false });
+    }
+    setTimeout(refreshDecorators, 120);
+    setTimeout(refreshDecorators, 500);
+  }
+
+  window.EL_V5 = {
+    MUSHAF_THEMES,
+    setMushafTheme,
+    openFitScreenMushaf,
+    openMoreDrawer,
+    openNotificationCenter,
+    markWirdDoneToday,
+    syncAllSmartNotifications,
+    isOwnerAdmin,
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bootV5);
+  } else {
+    bootV5();
+  }
+})();

@@ -120,17 +120,53 @@
   }
 
   const QURAN_LEVELS = [
-    { level: 1,  minPages: 0,   maxPages: 20,  badge: '🌱', titleAr: 'بداية الرحلة' },
-    { level: 2,  minPages: 21,  maxPages: 60,  badge: '📖', titleAr: 'قارئ مثابر' },
-    { level: 3,  minPages: 61,  maxPages: 120, badge: '🌙', titleAr: 'صاحب الورد' },
-    { level: 4,  minPages: 121, maxPages: 200, badge: '⭐', titleAr: 'متدبّر القرآن' },
-    { level: 5,  minPages: 201, maxPages: 300, badge: '🕌', titleAr: 'رفيق المصحف (نصف القرآن)' },
-    { level: 6,  minPages: 301, maxPages: 400, badge: '💎', titleAr: 'مجاهد بالقرآن' },
-    { level: 7,  minPages: 401, maxPages: 500, badge: '👑', titleAr: 'مقارب الختمة' },
-    { level: 8,  minPages: 501, maxPages: 603, badge: '🌟', titleAr: 'على أعتاب الختم' },
-    { level: 9,  minPages: 604, maxPages: 1207, badge: '🏆', titleAr: 'خاتم كتاب الله' },
-    { level: 10, minPages: 1208, maxPages: 99999, badge: '✨', titleAr: 'أهل القرآن وخاصته' },
+    { level: 1,  minPages: 0,    maxPages: 20,    palette: ['#D9A441', '#9E6E18', '#FFF3C4'], titleAr: 'بداية الرحلة' },
+    { level: 2,  minPages: 21,   maxPages: 60,    palette: ['#2FA87E', '#0B5E47', '#C8F7E5'], titleAr: 'قارئ مثابر' },
+    { level: 3,  minPages: 61,   maxPages: 120,   palette: ['#38BDF8', '#0369A1', '#E0F2FE'], titleAr: 'صاحب الورد' },
+    { level: 4,  minPages: 121,  maxPages: 200,   palette: ['#F59E0B', '#B45309', '#FEF3C7'], titleAr: 'متدبّر القرآن' },
+    { level: 5,  minPages: 201,  maxPages: 300,   palette: ['#10B981', '#065F46', '#D1FAE5'], titleAr: 'رفيق المصحف (نصف القرآن)' },
+    { level: 6,  minPages: 301,  maxPages: 400,   palette: ['#818CF8', '#3730A3', '#E0E7FF'], titleAr: 'مجاهد بالقرآن' },
+    { level: 7,  minPages: 401,  maxPages: 500,   palette: ['#F4B942', '#8A5A10', '#FFF7D6'], titleAr: 'مقارب الختمة' },
+    { level: 8,  minPages: 501,  maxPages: 603,   palette: ['#34D399', '#047857', '#ECFDF5'], titleAr: 'على أعتاب الختم' },
+    { level: 9,  minPages: 604,  maxPages: 1207,  palette: ['#FCD34D', '#92400E', '#FFFBEB'], titleAr: 'خاتم كتاب الله' },
+    { level: 10, minPages: 1208, maxPages: 99999, palette: ['#FDE68A', '#78350F', '#FFFFFF'], titleAr: 'أهل القرآن وخاصته' },
   ];
+
+  // Bespoke 3D Sculpted Metallic Islamic 8-Pointed Star Medallion (No generic emojis!)
+  function render3DIslamicMedal(lv, size = 34) {
+    const [c1, c2, hi] = lv.palette || ['#D9A441', '#9E6E18', '#FFF3C4'];
+    const uid = `m3d_${lv.level}_${size}`;
+    return `<svg viewBox="0 0 48 48" width="${size}" height="${size}" style="flex-shrink:0;filter:drop-shadow(0 4px 7px rgba(0,0,0,0.38));" aria-hidden="true">
+      <defs>
+        <linearGradient id="${uid}_g" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="${hi}"/>
+          <stop offset="45%" stop-color="${c1}"/>
+          <stop offset="100%" stop-color="${c2}"/>
+        </linearGradient>
+        <linearGradient id="${uid}_in" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="${c2}"/>
+          <stop offset="100%" stop-color="#05241B"/>
+        </linearGradient>
+      </defs>
+      <polygon points="24,2 30,9 39,9 39,18 46,24 39,30 39,39 30,39 24,46 18,39 9,39 9,30 2,24 9,18 9,9 18,9" fill="url(#${uid}_g)" stroke="${hi}" stroke-width="1.2"/>
+      <circle cx="24" cy="24" r="13.5" fill="url(#${uid}_in)" stroke="${hi}" stroke-width="1.4"/>
+      <circle cx="24" cy="24" r="10.5" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="0.8"/>
+      <text x="24" y="29" text-anchor="middle" fill="${hi}" font-size="14" font-weight="800" font-family="Tajawal, sans-serif">${toArNum(lv.level)}</text>
+    </svg>`;
+  }
+
+  function render3DStreakCrescent(size = 16) {
+    return `<svg viewBox="0 0 24 24" width="${size}" height="${size}" style="flex-shrink:0;filter:drop-shadow(0 1px 3px rgba(232,192,110,0.55));" aria-hidden="true">
+      <defs>
+        <linearGradient id="strk3d" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#FFF7D6"/>
+          <stop offset="50%" stop-color="#E8C06E"/>
+          <stop offset="100%" stop-color="#9E6E18"/>
+        </linearGradient>
+      </defs>
+      <path d="M14.5 3.2A8.8 8.8 0 1 0 20.8 15a7 7 0 1 1-6.3-11.8z" fill="url(#strk3d)"/>
+    </svg>`;
+  }
 
   function getQuranLevel(totalPages) {
     const p = Math.max(0, Number(totalPages) || 0);
@@ -143,7 +179,7 @@
     const inLevel = Math.max(0, p - cur.minPages);
     const levelPct = next ? Math.min(100, Math.round((inLevel / span) * 100)) : 100;
     const remaining = next ? Math.max(0, next.minPages - p) : 0;
-    return { ...cur, next, levelPct, remaining };
+    return { ...cur, badge: render3DIslamicMedal(cur, 34), badgeSm: render3DIslamicMedal(cur, 22), next, levelPct, remaining };
   }
 
   function loadWird() {
@@ -387,123 +423,228 @@
   });
 
   // --------------------------------------------------------------------------
-  // 3. Full-Screen Fit-to-Phone Single-Page Mushaf Mode (Zero Scroll + Swipe!)
+  // 3. Authentic Full-Screen Madinah Mushaf Reader (Zero Flicker, Ornamental Frame, 10 Themes, Swipe)
   // --------------------------------------------------------------------------
+  const JUZ_NAMES_AR = [
+    '', 'الجزء الأول', 'الجزء الثاني', 'الجزء الثالث', 'الجزء الرابع', 'الجزء الخامس',
+    'الجزء السادس', 'الجزء السابع', 'الجزء الثامن', 'الجزء التاسع', 'الجزء العاشر',
+    'الجزء الحادي عشر', 'الجزء الثاني عشر', 'الجزء الثالث عشر', 'الجزء الرابع عشر', 'الجزء الخامس عشر',
+    'الجزء السادس عشر', 'الجزء السابع عشر', 'الجزء الثامن عشر', 'الجزء التاسع عشر', 'الجزء العشرون',
+    'الجزء الحادي والعشرون', 'الجزء الثاني والعشرون', 'الجزء الثالث والعشرون', 'الجزء الرابع والعشرون', 'الجزء الخامس والعشرون',
+    'الجزء السادس والعشرون', 'الجزء السابع والعشرون', 'الجزء الثامن والعشرون', 'الجزء التاسع والعشرون', 'الجزء الثلاثون',
+  ];
+
   let fitTouchStartX = 0;
+  let mushafReaderFontOffset = 0;
+  let mushafToolsDrawerOpen = false;
 
-  function openFitScreenMushaf() {
-    const existing = document.getElementById('mushaf-fit-overlay');
-    if (existing) existing.remove();
-
-    const sheet = document.querySelector('.mushaf-sheet');
-    if (!sheet) {
-      getApp()?.toast('افتح صفحة المصحف أولاً.');
+  function openFitScreenMushaf(keepToolsState = false) {
+    const app = getApp();
+    const st = app?.getState?.();
+    if (!st || st.view !== 'quran') {
+      app?.navigate?.('quran');
+      setTimeout(() => openFitScreenMushaf(false), 260);
       return;
     }
 
-    const themeId = getMushafTheme();
-    const th = MUSHAF_THEMES.find((t) => t.id === themeId) || MUSHAF_THEMES[0];
-    const curPage = getApp()?.getState?.()?.mushafPage || 1;
-    const pageMeta = `صفحة ${toArNum(curPage)} من ٦٠٤`;
-    const flowEl = document.getElementById('mushaf-body-inner') || sheet.querySelector('.mushaf-text-flow') || sheet;
-    const cloneHtml = flowEl.innerHTML;
+    const innerSrc = document.getElementById('mushaf-body-inner');
+    if (!innerSrc) {
+      setTimeout(() => openFitScreenMushaf(keepToolsState), 220);
+      return;
+    }
 
-    const overlay = document.createElement('div');
-    overlay.id = 'mushaf-fit-overlay';
-    overlay.className = 'mushaf-fit-overlay';
+    if (!keepToolsState) mushafToolsDrawerOpen = false;
+
+    const themeId = getMushafTheme();
+    const th = MUSHAF_THEMES.find((t) => t.id === themeId) || MUSHAF_THEMES[2]; // crisp theme
+    const isDarkTheme = ['oled', 'emerald', 'charcoal', 'royal'].includes(themeId);
+    const curPage = Number(st.mushafPage || 1);
+    const pageObj = st.pageCache?.[curPage];
+    const juzNum = Number(pageObj?.juz || pageObj?.ayahs?.[0]?.juz || 1);
+    const juzLabel = JUZ_NAMES_AR[juzNum] || `الجزء ${toArNum(juzNum)}`;
+    const surahName = pageObj?.ayahs?.[0]?.surahName ? `سورة ${pageObj.ayahs[0].surahName}` : `صفحة ${toArNum(curPage)}`;
+
+    // Extract ONLY clean Surah banner + verses (strip outer page-meta header to avoid duplication!)
+    const tempWrap = document.createElement('div');
+    tempWrap.innerHTML = innerSrc.innerHTML;
+    tempWrap.querySelectorAll('.mushaf-page-header, .mushaf-header-meta, .mushaf-attribution, .tanzil-note').forEach((el) => el.remove());
+    const cleanVersesHtml = tempWrap.innerHTML;
+
+    const wird = loadWird();
+    const lv = getQuranLevel(wird.totalPagesCompleted);
+    const pageDone = wird.readPageKeysToday.includes(String(curPage));
+
+    let overlay = document.getElementById('mushaf-fit-overlay');
+    if (!overlay) {
+      overlay = document.createElement('div');
+      overlay.id = 'mushaf-fit-overlay';
+      overlay.className = 'madinah-mushaf-overlay';
+      document.body.classList.add('mushaf-fit-mode');
+      document.body.appendChild(overlay);
+    }
+
+    overlay.setAttribute('data-mushaf-theme', themeId);
+    overlay.classList.toggle('is-dark', isDarkTheme);
     overlay.style.setProperty('--ms-bg', th.bg);
     overlay.style.setProperty('--ms-ink', th.ink);
 
     overlay.innerHTML = `
-      <div class="mushaf-fit-topbar">
-        <button type="button" class="btn btn-soft" id="fit-mushaf-close" style="padding:5px 11px;font-size:12px;">✕ خروج</button>
-        <span>📖 ${esc(pageMeta)}</span>
-        <button type="button" class="btn btn-primary" id="fit-mushaf-wird-done" style="padding:5px 10px;font-size:11.5px;">✓ أتممت وردي</button>
-      </div>
-      <div class="mushaf-theme-swatches" style="padding:6px 12px;border-bottom:1px solid rgba(199,154,67,0.2);">
-        ${MUSHAF_THEMES.map(
-          (t) => `<button type="button" class="mushaf-swatch-btn ${t.id === themeId ? 'active' : ''}" data-fit-theme="${t.id}" style="padding:4px 9px;font-size:11px;">
-            <span class="mushaf-swatch-dot" style="background:${t.bg};width:13px;height:13px;"></span>${esc(t.nameAr)}
-          </button>`
-        ).join('')}
-      </div>
-      <div class="mushaf-fit-stage" id="mushaf-fit-stage">
-        <div id="mushaf-fit-inner" class="quran-text" style="line-height:1.9;width:100%;">${cloneHtml}</div>
-      </div>
-      <div class="mushaf-fit-bottombar">
-        <button type="button" class="btn btn-soft" id="fit-page-prev" style="padding:7px 14px;font-size:12.5px;white-space:nowrap;">→ السابقة</button>
-        <span style="opacity:0.75;font-size:11.5px;white-space:nowrap;">اسحب يميناً أو يساراً</span>
-        <button type="button" class="btn btn-primary" id="fit-page-next" style="padding:7px 14px;font-size:12.5px;white-space:nowrap;">التالية ←</button>
+      <div class="madinah-outer-frame">
+        <!-- Top Ornamental Header (Search | Surah | Juz | Menu ☰) -->
+        <div class="madinah-top-bar">
+          <button type="button" class="madinah-circle-btn" id="madinah-btn-menu" aria-label="أدوات المصحف والألوان">☰</button>
+          <span class="madinah-ribbon-pill">${esc(juzLabel)}</span>
+          <span class="madinah-ribbon-pill">${esc(surahName)}</span>
+          <button type="button" class="madinah-circle-btn" id="madinah-btn-search" aria-label="البحث في القرآن">🔍</button>
+        </div>
+
+        <!-- Ornamental Inner Reading Canvas (Single-pass zero-flicker typography) -->
+        <div class="madinah-inner-border">
+          <div class="madinah-verses-stage" id="madinah-verses-stage" style="visibility:hidden;">
+            <div class="madinah-verses-flow quran-text" id="madinah-verses-flow">${cleanVersesHtml}</div>
+          </div>
+        </div>
+
+        <!-- Bottom Ornamental Footer (Prev | Eye Theme Toggle | Book Page Badge | Next) -->
+        <div class="madinah-bottom-bar">
+          <button type="button" class="madinah-nav-arrow" id="fit-page-prev" ${curPage <= 1 ? 'disabled' : ''} aria-label="الصفحة السابقة">›</button>
+          <button type="button" class="madinah-eye-btn" id="madinah-quick-eye" title="تبديل الوضع الليلي / الورقي">👁</button>
+          <button type="button" class="madinah-page-book" id="madinah-page-jump-btn" title="الانتقال لصفحة">${toArNum(curPage)}</button>
+          <button type="button" class="madinah-eye-btn" id="fit-mushaf-close" title="أدوات المصحف الكاملة (التفسير، التجويد، الحفظ)">⚙️</button>
+          <button type="button" class="madinah-nav-arrow" id="fit-page-next" ${curPage >= 604 ? 'disabled' : ''} aria-label="الصفحة التالية">‹</button>
+        </div>
+
+        <!-- Collapsible Slide-Down Tools & 10-Theme Sheet (Keeps 100% of Quran Features!) -->
+        <div class="madinah-tools-sheet ${mushafToolsDrawerOpen ? 'open' : ''}" id="madinah-tools-sheet">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+            <strong style="font-size:14.5px;">📖 أدوات المصحف والألوان (١٠ نسخ)</strong>
+            <button type="button" class="btn btn-soft" id="madinah-tools-close" style="padding:4px 10px;font-size:12px;">✕</button>
+          </div>
+          <div class="mushaf-theme-swatches" style="margin-bottom:10px;">
+            ${MUSHAF_THEMES.map(
+              (t) => `<button type="button" class="mushaf-swatch-btn ${t.id === themeId ? 'active' : ''}" data-fit-theme="${t.id}" style="padding:5px 10px;font-size:11.5px;">
+                <span class="mushaf-swatch-dot" style="background:${t.bg};width:14px;height:14px;"></span>${esc(t.nameAr)}
+              </button>`
+            ).join('')}
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;">
+            <div style="display:flex;gap:6px;align-items:center;">
+              <button type="button" class="btn btn-soft" id="madinah-font-plus" style="padding:6px 12px;font-size:13px;font-weight:800;">أ+</button>
+              <button type="button" class="btn btn-soft" id="madinah-font-minus" style="padding:6px 12px;font-size:13px;font-weight:800;">أ-</button>
+              <button type="button" class="btn btn-soft" id="madinah-font-reset" style="padding:6px 10px;font-size:11.5px;">تلقائي</button>
+            </div>
+            <span style="font-size:12px;font-weight:700;color:var(--emerald);">${lv.badge} المستوى ${toArNum(lv.level)} • ورد اليوم ${toArNum(wird.pagesToday)}/${toArNum(wird.dailyGoalPages)}</span>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary" id="madinah-mark-page" style="flex:1;padding:8px 10px;font-size:12.5px;">${pageDone ? `✓ قُرئت صفحة ${toArNum(curPage)}` : `✓ تأكيد قراءة صفحة ${toArNum(curPage)}`}</button>
+            <button type="button" class="btn btn-gold" id="madinah-full-study" style="flex:1;padding:8px 10px;font-size:12.5px;">⚙️ التفسير والتجويد والحفظ</button>
+          </div>
+        </div>
       </div>
     `;
 
-    document.body.classList.add('mushaf-fit-mode');
-    document.body.appendChild(overlay);
+    // Single synchronous measurement while hidden -> ZERO visible flicker, comfortable readable font!
+    const stage = overlay.querySelector('#madinah-verses-stage');
+    const flow = overlay.querySelector('#madinah-verses-flow');
+    if (stage && flow) {
+      const availH = Math.max(360, stage.clientHeight - 10);
+      const targets = flow.querySelectorAll('.quran-text, .mushaf-flow, .ayah-span');
+      const applyPx = (px) => {
+        const lh = px >= 20 ? '1.86' : px >= 17.5 ? '1.76' : '1.66';
+        flow.style.setProperty('font-size', `${px.toFixed(1)}px`, 'important');
+        flow.style.setProperty('line-height', lh, 'important');
+        targets.forEach((n) => {
+          n.style.setProperty('font-size', `${px.toFixed(1)}px`, 'important');
+          n.style.setProperty('line-height', lh, 'important');
+        });
+      };
 
-    // Binary-search exact font size so the ENTIRE Quran page fits 100% inside the phone screen height!
-    const fitTypography = () => {
-      const stage = document.getElementById('mushaf-fit-stage');
-      const inner = document.getElementById('mushaf-fit-inner');
-      if (!stage || !inner) return;
-      const maxH = stage.clientHeight - 10;
-      let lo = 12;
-      let hi = 27;
-      let best = 15;
-      while (lo <= hi) {
-        const mid = Math.floor((lo + hi) / 2);
-        inner.style.fontSize = `${mid}px`;
-        inner.style.lineHeight = mid <= 16 ? '1.78' : '1.92';
-        if (inner.scrollHeight <= maxH) {
+      let lo = 16.5; // NEVER shrink to tiny unreadable text!
+      let hi = 24.5;
+      let best = 18.5;
+      for (let i = 0; i < 8; i++) {
+        const mid = (lo + hi) / 2;
+        applyPx(mid);
+        if (flow.scrollHeight <= availH) {
           best = mid;
-          lo = mid + 1;
+          lo = mid;
         } else {
-          hi = mid - 1;
+          hi = mid;
         }
       }
-      inner.style.fontSize = `${best}px`;
-      inner.style.lineHeight = best <= 16 ? '1.78' : '1.92';
-    };
-    requestAnimationFrame(() => {
-      fitTypography();
-      setTimeout(fitTypography, 80);
-    });
+      const finalPx = Math.max(15.5, Math.min(28, best + mushafReaderFontOffset));
+      applyPx(finalPx);
+      stage.style.overflowY = flow.scrollHeight > availH + 6 ? 'auto' : 'hidden';
+      stage.style.visibility = 'visible';
+    }
 
     const flipPage = (dir) => {
-      // Trigger existing Mushaf prev/next buttons seamlessly then refresh fit stage
-      const btn = dir > 0
-        ? document.querySelector('#btn-next-page, [data-mushaf-next], [aria-label*="التالية"]')
-        : document.querySelector('#btn-prev-page, [data-mushaf-prev], [aria-label*="السابقة"]');
-      if (btn) {
+      const btn = dir > 0 ? document.getElementById('btn-next-page') : document.getElementById('btn-prev-page');
+      if (btn && !btn.disabled) {
         btn.click();
-        setTimeout(() => openFitScreenMushaf(), 220);
+        setTimeout(() => openFitScreenMushaf(false), 180);
       }
     };
 
-    overlay.querySelector('#fit-mushaf-close').onclick = () => {
+    const closeReader = () => {
       overlay.remove();
       document.body.classList.remove('mushaf-fit-mode');
     };
-    overlay.querySelector('#fit-mushaf-wird-done').onclick = () => markWirdDoneToday(2);
+
+    overlay.querySelector('#fit-mushaf-close').onclick = closeReader;
+    overlay.querySelector('#madinah-full-study').onclick = closeReader;
     overlay.querySelector('#fit-page-next').onclick = () => flipPage(1);
     overlay.querySelector('#fit-page-prev').onclick = () => flipPage(-1);
+    overlay.querySelector('#madinah-btn-menu').onclick = () => {
+      mushafToolsDrawerOpen = !mushafToolsDrawerOpen;
+      overlay.querySelector('#madinah-tools-sheet')?.classList.toggle('open', mushafToolsDrawerOpen);
+    };
+    overlay.querySelector('#madinah-tools-close').onclick = () => {
+      mushafToolsDrawerOpen = false;
+      overlay.querySelector('#madinah-tools-sheet')?.classList.remove('open');
+    };
+    overlay.querySelector('#madinah-btn-search').onclick = () => {
+      closeReader();
+      document.getElementById('btn-unified-search')?.click();
+    };
+    overlay.querySelector('#madinah-quick-eye').onclick = () => {
+      const nextTheme = isDarkTheme ? 'madinah' : 'oled';
+      setMushafTheme(nextTheme);
+      openFitScreenMushaf(mushafToolsDrawerOpen);
+    };
+    overlay.querySelector('#madinah-font-plus').onclick = () => {
+      mushafReaderFontOffset = Math.min(6, mushafReaderFontOffset + 1.5);
+      openFitScreenMushaf(true);
+    };
+    overlay.querySelector('#madinah-font-minus').onclick = () => {
+      mushafReaderFontOffset = Math.max(-3, mushafReaderFontOffset - 1.5);
+      openFitScreenMushaf(true);
+    };
+    overlay.querySelector('#madinah-font-reset').onclick = () => {
+      mushafReaderFontOffset = 0;
+      openFitScreenMushaf(true);
+    };
+    overlay.querySelector('#madinah-mark-page').onclick = () => {
+      markSinglePageRead(curPage);
+      openFitScreenMushaf(true);
+    };
     overlay.querySelectorAll('[data-fit-theme]').forEach((b) => {
       b.onclick = () => {
         setMushafTheme(b.dataset.fitTheme);
-        overlay.querySelectorAll('[data-fit-theme]').forEach((x) => x.classList.toggle('active', x === b));
+        openFitScreenMushaf(true);
       };
     });
 
-    // Horizontal swipe right/left to flip pages naturally like Madinah Mushaf app
-    overlay.addEventListener('touchstart', (e) => {
-      fitTouchStartX = e.changedTouches?.[0]?.clientX || 0;
-    }, { passive: true });
-    overlay.addEventListener('touchend', (e) => {
-      const dx = (e.changedTouches?.[0]?.clientX || 0) - fitTouchStartX;
-      if (Math.abs(dx) > 55) {
-        // In RTL Arabic Mushaf: swipe right -> next page, swipe left -> previous page
-        flipPage(dx > 0 ? 1 : -1);
-      }
-    }, { passive: true });
+    if (!overlay.dataset.swipeBound) {
+      overlay.dataset.swipeBound = '1';
+      overlay.addEventListener('touchstart', (e) => {
+        fitTouchStartX = e.changedTouches?.[0]?.clientX || 0;
+      }, { passive: true });
+      overlay.addEventListener('touchend', (e) => {
+        const dx = (e.changedTouches?.[0]?.clientX || 0) - fitTouchStartX;
+        if (Math.abs(dx) > 55) flipPage(dx > 0 ? 1 : -1);
+      }, { passive: true });
+    }
   }
 
   // --------------------------------------------------------------------------
@@ -793,9 +934,12 @@
       <!-- Card 2: Mushaf 10-Theme Showcase + Quran Level & Daily Wird right under Prayer Times -->
       <section class="home-mushaf-showcase">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;">
-          <div>
-            <div style="font-size:15.5px;font-weight:800;color:var(--ink-primary);">📖 المصحف الشريف • ١٠ نسخ</div>
-            <div style="font-size:12px;color:var(--ink-secondary);">${lv.badge} <strong>المستوى ${toArNum(lv.level)}: ${esc(lv.titleAr)}</strong> • ورد اليوم: ${toArNum(wird.pagesToday)}/${toArNum(wird.dailyGoalPages)} (${toArNum(pct)}%)</div>
+          <div style="display:flex;align-items:center;gap:9px;">
+            ${lv.badge}
+            <div>
+              <div style="font-size:15px;font-weight:800;color:var(--ink-primary);">المصحف الشريف • ١٠ نسخ</div>
+              <div style="font-size:12px;color:var(--ink-secondary);"><strong>المستوى ${toArNum(lv.level)}: ${esc(lv.titleAr)}</strong> • ورد اليوم: ${toArNum(wird.pagesToday)}/${toArNum(wird.dailyGoalPages)} (${toArNum(pct)}%)</div>
+            </div>
           </div>
           <button type="button" class="btn btn-primary" id="home-open-mushaf-fit" style="padding:8px 14px;font-size:12.5px;border-radius:12px;white-space:nowrap;">فتح المصحف</button>
         </div>
@@ -838,55 +982,15 @@
     });
   }
 
-  function autoFitInlineMushafPage() {
-    const sheet = document.getElementById('mushaf-sheet');
-    const inner = document.getElementById('mushaf-body-inner');
-    if (!sheet || !inner || window.innerWidth > 1040) return;
+  function decorateQuranView() {
+    const sheet = document.querySelector('.mushaf-sheet');
+    if (!sheet) return;
 
-    const hdrH = Math.ceil(document.querySelector('.site-header')?.getBoundingClientRect().height || 56);
-    const dockH = Math.ceil(document.querySelector('.mobile-dock')?.getBoundingClientRect().height || 68);
-    // Reserve clean room for #mushaf-sheet padding + compact pager + memorize footer so ENTIRE sheet fits 100% in viewport!
-    const totalSheetBudget = Math.max(420, window.innerHeight - hdrH - dockH - 24);
-    const availH = Math.max(300, totalSheetBudget - 118);
+    const themeId = getMushafTheme();
+    sheet.setAttribute('data-mushaf-theme', themeId);
 
-    sheet.classList.add('mushaf-autofit-active');
-    sheet.style.setProperty('padding', '10px 11px 10px', 'important');
-    inner.style.removeProperty('max-height');
-    inner.style.setProperty('overflow', 'visible', 'important');
-
-    const targets = inner.querySelectorAll('.quran-text, .mushaf-flow, .mushaf-text, .mushaf-surah-body, .ayah-span');
-    const banner = inner.querySelector('.surah-banner, .mushaf-surah-header');
-    if (banner) {
-      banner.style.setProperty('padding', '6px 10px', 'important');
-      banner.style.setProperty('margin', '2px 0 6px', 'important');
-    }
-
-    const applySize = (px) => {
-      const lh = px < 14.5 ? '1.62' : px < 17 ? '1.74' : '1.88';
-      inner.style.setProperty('font-size', `${px.toFixed(2)}px`, 'important');
-      inner.style.setProperty('line-height', lh, 'important');
-      targets.forEach((n) => {
-        n.style.setProperty('font-size', `${px.toFixed(2)}px`, 'important');
-        n.style.setProperty('line-height', lh, 'important');
-      });
-    };
-
-    let lo = 10.5;
-    let hi = 23.0;
-    let best = 13.5;
-    for (let iter = 0; iter < 14; iter++) {
-      const mid = (lo + hi) / 2;
-      applySize(mid);
-      if (inner.scrollHeight <= availH) {
-        best = mid;
-        lo = mid;
-      } else {
-        hi = mid;
-      }
-    }
-    applySize(best);
-
-    // Bind swipe left/right directly on #mushaf-sheet for effortless page turning
+    // ZERO flicker! Do NOT run inline binary-search resize loop on the study view!
+    // Bind smooth horizontal swipe on the study sheet once.
     if (!sheet.dataset.v5SwipeBound) {
       sheet.dataset.v5SwipeBound = '1';
       let sx = 0;
@@ -899,20 +1003,6 @@
         }
       }, { passive: true });
     }
-  }
-
-  function decorateQuranView() {
-    const sheet = document.querySelector('.mushaf-sheet');
-    if (!sheet) return;
-
-    const themeId = getMushafTheme();
-    sheet.setAttribute('data-mushaf-theme', themeId);
-
-    // Always auto-fit the current Quran page to phone screen height (even after flipping pages!)
-    requestAnimationFrame(() => {
-      autoFitInlineMushafPage();
-      setTimeout(autoFitInlineMushafPage, 90);
-    });
 
     if (document.getElementById('el-quran-v5-panel')) return;
 
@@ -929,20 +1019,20 @@
       <!-- Daily Wird, Levels Progression & Confirmation Card -->
       <div class="wird-khatmah-card">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;flex-wrap:wrap;">
-          <div style="display:flex;align-items:center;gap:7px;">
-            <span style="font-size:20px;line-height:1;">${lv.badge}</span>
+          <div style="display:flex;align-items:center;gap:9px;">
+            ${lv.badge}
             <div>
               <div style="font-size:14px;font-weight:800;">المستوى ${toArNum(lv.level)}: ${esc(lv.titleAr)}</div>
               <div style="font-size:11px;opacity:0.86;">${lv.next ? `باقي ${toArNum(lv.remaining)} صفحة للترقية إلى «${esc(lv.next.titleAr)}»` : 'بلغت أعلى مستوى! بارك الله فيك'}</div>
             </div>
           </div>
-          <span style="font-size:11.5px;padding:4px 10px;border-radius:99px;background:rgba(232,192,110,0.22);color:#FDE68A;font-weight:800;">
-            🔥 سلسلة ${toArNum(wird.streakDays)} يوم
+          <span style="display:inline-flex;align-items:center;gap:5px;font-size:11.5px;padding:4px 10px;border-radius:99px;background:rgba(232,192,110,0.18);border:1px solid rgba(232,192,110,0.35);color:#FDE68A;font-weight:800;">
+            ${render3DStreakCrescent(14)} سلسلة ${toArNum(wird.streakDays)} يوم
           </span>
         </div>
 
         <div style="display:flex;justify-content:space-between;font-size:11.5px;opacity:0.9;margin-top:6px;">
-          <span>📖 ورد اليوم: <strong>${toArNum(wird.pagesToday)} / ${toArNum(wird.dailyGoalPages)} صفحات</strong></span>
+          <span>ورد اليوم: <strong>${toArNum(wird.pagesToday)} / ${toArNum(wird.dailyGoalPages)} صفحات</strong></span>
           <span>تقدم الختمة: <strong>${toArNum(khatmahPct)}%</strong> (${toArNum(wird.totalPagesCompleted)} صفحة)</span>
         </div>
         <div class="wird-progress-track"><div class="wird-progress-fill" style="width:${pct}%;"></div></div>
@@ -952,7 +1042,7 @@
             ${pageDoneToday ? `✓ قُرئت صفحة ${toArNum(curPage)}` : `✓ تأكيد قراءة صفحة ${toArNum(curPage)} (+١)`}
           </button>
           <button type="button" class="btn btn-gold" id="btn-wird-complete-today" style="flex:1;padding:7px 10px;font-size:12px;font-weight:800;">
-            ${wird.doneToday ? '🏆 أتممت ورد اليوم ✓' : '🏆 تأكيد إتمام الورد اليومي'}
+            ${wird.doneToday ? '✓ تم تأكيد ورد اليوم' : '✓ تأكيد إتمام الورد اليومي'}
           </button>
         </div>
 
@@ -962,7 +1052,7 @@
             <button type="button" class="btn btn-glass" data-wird-goal="10" style="padding:3px 9px;font-size:11px;${wird.dailyGoalPages === 10 ? 'border-color:#E8C06E;' : ''}">ختمة ٦٠ يوماً</button>
             <button type="button" class="btn btn-glass" data-wird-goal="20" style="padding:3px 9px;font-size:11px;${wird.dailyGoalPages === 20 ? 'border-color:#E8C06E;' : ''}">ختمة ٣٠ يوماً</button>
           </div>
-          <button type="button" class="btn btn-glass" id="btn-mushaf-fit-fullscreen" style="padding:3px 9px;font-size:11px;font-weight:700;">📱 ملء الشاشة</button>
+          <button type="button" class="btn btn-gold" id="btn-mushaf-fit-fullscreen" style="padding:5px 12px;font-size:11.5px;font-weight:800;">فتح المصحف الكامل</button>
         </div>
       </div>
 
@@ -1087,9 +1177,10 @@
       let t = null;
       const obs = new MutationObserver(() => {
         clearTimeout(t);
-        t = setTimeout(refreshDecorators, 45);
+        t = setTimeout(refreshDecorators, 60);
       });
-      obs.observe(root, { childList: true, subtree: true });
+      // CRITICAL: subtree: false prevents countdown ticks & text updates from re-triggering layout loops!
+      obs.observe(root, { childList: true, subtree: false });
     }
     setTimeout(refreshDecorators, 120);
     setTimeout(refreshDecorators, 500);

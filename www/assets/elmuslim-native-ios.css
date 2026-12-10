@@ -1581,3 +1581,185 @@ body.mushaf-fit-mode .mobile-dock {
     text-align: center !important;
   }
 }
+
+/* ============================================================================
+   AUTHENTIC FULL-SCREEN MADINAH MUSHAF OVERLAY (Zero Flicker + Ornamental Frame)
+   ============================================================================ */
+.madinah-mushaf-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: var(--ms-bg, #080B0F);
+  color: var(--ms-ink, #F1F5F9);
+  display: flex;
+  flex-direction: column;
+  padding: max(var(--el-safe-top, 0px), env(safe-area-inset-top, 12px)) 6px max(var(--el-safe-bottom, 0px), env(safe-area-inset-bottom, 10px));
+  overflow: hidden;
+  user-select: none;
+}
+
+.madinah-outer-frame {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border: 2px solid rgba(199, 154, 67, 0.55);
+  border-radius: 14px;
+  padding: 6px;
+  box-shadow: inset 0 0 0 3px rgba(199, 154, 67, 0.16);
+}
+
+.madinah-mushaf-overlay.is-dark .madinah-outer-frame {
+  border-color: rgba(203, 213, 225, 0.42);
+  box-shadow: inset 0 0 0 3px rgba(203, 213, 225, 0.12);
+}
+
+.madinah-top-bar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 2px 4px 6px;
+}
+
+.madinah-circle-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(199, 154, 67, 0.48);
+  background: rgba(128, 128, 128, 0.14);
+  color: var(--ms-ink);
+  font-size: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.madinah-ribbon-pill {
+  flex: 1;
+  text-align: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(199, 154, 67, 0.42);
+  background: rgba(128, 128, 128, 0.1);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.madinah-inner-border {
+  flex: 1 1 auto;
+  min-height: 0;
+  border: 1.5px double rgba(199, 154, 67, 0.55);
+  border-radius: 8px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.madinah-mushaf-overlay.is-dark .madinah-inner-border {
+  border-color: rgba(203, 213, 225, 0.38);
+}
+
+.madinah-verses-stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  text-align: justify;
+  text-align-last: center;
+  -webkit-overflow-scrolling: touch;
+}
+
+.madinah-verses-flow,
+.madinah-verses-flow .ayah-span {
+  color: var(--ms-ink) !important;
+  font-family: 'Amiri Quran', 'Amiri', serif !important;
+}
+
+.madinah-verses-flow .surah-banner {
+  border: 1.5px solid rgba(199, 154, 67, 0.55) !important;
+  border-radius: 10px !important;
+  padding: 6px 12px !important;
+  margin: 0 0 8px !important;
+  background: rgba(128, 128, 128, 0.08) !important;
+}
+
+.madinah-verses-flow .ayah-end-ornament {
+  font-size: 0.7em !important;
+  border-color: rgba(199, 154, 67, 0.65) !important;
+  color: var(--ms-ink) !important;
+  margin: 0 3px !important;
+}
+
+.madinah-bottom-bar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px 2px;
+}
+
+.madinah-nav-arrow {
+  width: 36px;
+  height: 30px;
+  border-radius: 999px;
+  border: 1px solid rgba(199, 154, 67, 0.42);
+  background: rgba(128, 128, 128, 0.12);
+  color: var(--ms-ink);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.madinah-eye-btn {
+  width: 34px;
+  height: 30px;
+  border-radius: 999px;
+  border: 1px solid rgba(199, 154, 67, 0.35);
+  background: rgba(128, 128, 128, 0.12);
+  color: var(--ms-ink);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.madinah-page-book {
+  padding: 4px 18px;
+  border-radius: 10px;
+  border: 1.5px solid rgba(199, 154, 67, 0.55);
+  background: rgba(128, 128, 128, 0.16);
+  color: var(--ms-ink);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.madinah-tools-sheet {
+  position: absolute;
+  top: 46px;
+  left: 10px;
+  right: 10px;
+  z-index: 20;
+  background: var(--bg-surface, #FAF8F3);
+  color: var(--ink-primary, #10201A);
+  border-radius: 18px;
+  padding: 14px;
+  border: 1px solid var(--border-medium);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.45);
+  display: none;
+}
+
+.madinah-tools-sheet.open {
+  display: block;
+}

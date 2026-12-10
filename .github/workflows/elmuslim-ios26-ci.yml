@@ -80,17 +80,14 @@ jobs:
           data = json.loads(raw)
 
           # Pick latest available iOS runtime (prefer iOS 26)
-          ios_runtimes = sorted(
-              [k for k in data.get("devices", {}).keys() if "iOS" in k and data["devices"][k]],
-              reverse=True
-          )
+          ios_runtimes = [
+              k for k in data.get("devices", {}).keys()
+              if "iOS" in k and "iPhone" not in k and any(d.get("isAvailable", True) and "iPhone" in d.get("name", "") for d in data["devices"][k])
+          ]
           if not ios_runtimes:
               raise RuntimeError("No available iOS simulator runtimes found!")
+          ios_runtimes.sort(key=lambda k: ("iOS-27" in k, len(data["devices"][k]), k), reverse=True)
           chosen_rt = ios_runtimes[0]
-          for rt in ios_runtimes:
-              if "iOS-27" in rt:
-                  chosen_rt = rt
-                  break
 
           devs = [d for d in data["devices"][chosen_rt] if d.get("isAvailable", True) and "iPhone" in d.get("name", "")]
           print(f"Selected runtime: {chosen_rt} with {len(devs)} iPhones: {[d['name'] for d in devs]}", flush=True)

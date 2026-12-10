@@ -550,7 +550,7 @@
       const availH = Math.max(360, stage.clientHeight - 10);
       const targets = flow.querySelectorAll('.quran-text, .mushaf-flow, .ayah-span');
       const applyPx = (px) => {
-        const lh = px >= 20 ? '1.82' : px >= 17 ? '1.68' : '1.56';
+        const lh = px >= 22 ? '1.84' : '1.72';
         flow.style.setProperty('font-size', `${px.toFixed(1)}px`, 'important');
         flow.style.setProperty('line-height', lh, 'important');
         targets.forEach((n) => {
@@ -559,10 +559,11 @@
         });
       };
 
-      let lo = 12.5;
-      let hi = 24.5;
-      let best = 15.5;
-      for (let i = 0; i < 12; i++) {
+      // Keep crisp, large, effortless phone reading font (>= 19.5px minimum — NEVER tiny!)
+      let lo = 19.5;
+      let hi = 25.5;
+      let best = 20.5;
+      for (let i = 0; i < 10; i++) {
         const mid = (lo + hi) / 2;
         applyPx(mid);
         if (flow.scrollHeight <= availH) {
@@ -572,7 +573,7 @@
           hi = mid;
         }
       }
-      const finalPx = Math.max(12.5, Math.min(28, best + mushafReaderFontOffset));
+      const finalPx = Math.max(18.5, Math.min(28, best + mushafReaderFontOffset));
       applyPx(finalPx);
       stage.style.overflowY = flow.scrollHeight > availH + 6 ? 'auto' : 'hidden';
       stage.style.justifyContent = flow.scrollHeight <= availH ? 'center' : 'flex-start';
@@ -718,6 +719,16 @@
         }
       </div>
 
+      <!-- Share the Reward — Billion Muslim Initiative CTA -->
+      <a href="/elmuslim-app/" class="more-feature-btn" style="width:100%;text-decoration:none;background:linear-gradient(135deg,#C79A43,#8A5A19);color:#FFF;border:none;margin-bottom:8px;">
+        <span style="font-size:20px;font-weight:800;">۞</span>
+        <div style="flex:1;">
+          <div style="font-size:14.5px;font-weight:800;">شاركنا الثواب — هدف المليار مسلم</div>
+          <div style="font-size:11.5px;opacity:0.92;font-weight:500;">صدقة جارية • أرسل رابط «تطبيق المسلم» لأقرب ٥ أشخاص لقلبك</div>
+        </div>
+        <span>←</span>
+      </a>
+
       <!-- Notification Center Hero CTA -->
       <button type="button" class="more-feature-btn" id="more-open-notif" style="width:100%;background:linear-gradient(135deg,#0B5E47,#073B2C);color:#FFF;border:none;margin-bottom:6px;">
         <span style="font-size:22px;">🔔</span>
@@ -732,7 +743,7 @@
       <div class="more-grid">
         <button type="button" class="more-feature-btn" data-more-go="library" data-more-sub="prophets"><span>📚</span><span>قصص الأنبياء الكاملة (٢٥)</span></button>
         <button type="button" class="more-feature-btn" data-more-go="kids"><span>🧒</span><span>قصص الأطفال بالصوت (٥٠)</span></button>
-        <button type="button" class="more-feature-btn" data-more-go="library" data-more-gem="asma99"><span>✨</span><span>أسماء الله الحسنى (٩٩)</span></button>
+        <button type="button" class="more-feature-btn" data-more-go="library" data-more-gem="asma99"><span>۞</span><span>أسماء الله الحسنى (٩٩)</span></button>
         <button type="button" class="more-feature-btn" data-more-go="library" data-more-gem="nawawi42"><span>📜</span><span>الأربعون النووية (٤٢)</span></button>
         <button type="button" class="more-feature-btn" data-more-go="library" data-more-gem="ruqyah"><span>🤲</span><span>الرقية الشرعية والأدعية</span></button>
         <button type="button" class="more-feature-btn" data-more-go="library" data-more-gem="fiqh_guides"><span>🕌</span><span>دليل الصلاة والعمرة</span></button>

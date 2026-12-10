@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>تطبيق المسلم | تحميل التطبيق ومبادرة شاركنا الثواب — هدف المليار مسلم</title>
+  <meta name="description" content="حمّل تطبيق المسلم الرسمي للقرآن الكريم، مواقيت الصلاة، الأذكار، القبلة ثلاثية الأبعاد، قصص الأنبياء والسيرة النبوية الكاملة مجاناً بلا إعلانات. شاركنا الثواب والصدقة الجارية في مبادرة الوصول إلى مليار مسلم." />
+  <meta name="keywords" content="تطبيق المسلم, تحميل تطبيق المسلم, المصحف الشريف, مواقيت الصلاة, القبلة, أذكار الصباح والمساء, قصص الأنبياء, السيرة النبوية, elmuslim" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <meta name="theme-color" content="#0B5E47" />
+  <link rel="canonical" href="https://elmuslim.app/elmuslim-app/" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=5" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png?v=5" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="تطبيق المسلم" />
+  <meta property="og:locale" content="ar_AR" />
+  <meta property="og:title" content="تطبيق المسلم | شاركنا الثواب — هدف المليار مسلم" />
+  <meta property="og:description" content="صدقة جارية لكل مسلم يشارك به. أرسل رابط تطبيق المسلم لأقرب ٥ أشخاص إلى قلبك وشاركنا أجر كل آية تُقرأ وكل ذكر يُقال." />
+  <meta property="og:url" content="https://elmuslim.app/elmuslim-app/" />
+  <meta property="og:image" content="https://elmuslim.app/og-cover.png?v=5" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="تطبيق المسلم | شاركنا الثواب — هدف المليار مسلم" />
+  <meta name="twitter:description" content="حمّل تطبيق المسلم مجاناً بلا إعلانات وشاركنا أجر الوصول إلى مليار مسلم." />
+  <meta name="twitter:image" content="https://elmuslim.app/og-cover.png?v=5" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "MobileApplication",
+    "name": "تطبيق المسلم | القرآن • الأذان • القبلة",
+    "alternateName": ["تطبيق المسلم", "المسلم", "ELMUSLIM"],
+    "operatingSystem": "Android, iOS, HarmonyOS",
+    "applicationCategory": "LifestyleApplication",
+    "url": "https://elmuslim.app/elmuslim-app/",
+    "downloadUrl": "https://play.google.com/store/apps/details?id=app.elmuslim",
+    "image": "https://elmuslim.app/icons/icon-512.png",
+    "inLanguage": ["ar", "en"],
+    "isAccessibleForFree": true,
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "المسلم — elmuslim.app",
+      "url": "https://elmuslim.app/"
+    }
+  }
+  </script>
+
+  <style>
+    :root {
+      --bg-pearl: #F8FAFC;
+      --surface: #FFFFFF;
+      --surface-soft: #F1F5F9;
+      --ink: #0F172A;
+      --ink-muted: #475569;
+      --emerald: #0B5E47;
+      --emerald-deep: #06382A;
+      --gold: #C79A43;
+      --gold-soft: #FDE68A;
+      --border: rgba(15, 23, 42, 0.1);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Tajawal', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-pearl);
+      color: var(--ink);
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--ink);
+      font-weight: 800;
+      font-size: 17px;
+    }
+    .brand img {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      box-shadow: 0 4px 12px rgba(6, 56, 42, 0.18);
+    }
+    .nav-cta {
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: var(--emerald);
+      color: #fff;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 13.5px;
+    }
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 20px 16px 56px;
+    }
+
+    /* Hero Card */
+    .hero-reward {
+      position: relative;
+      overflow: hidden;
+      border-radius: 28px;
+      padding: 28px 22px 26px;
+      background: linear-gradient(150deg, #0B5E47 0%, #06382A 58%, #042219 100%);
+      color: #FFFFFF;
+      border: 1px solid rgba(232, 192, 110, 0.34);
+      box-shadow: 0 22px 50px -20px rgba(6, 56, 42, 0.55);
+      text-align: center;
+      margin-bottom: 18px;
+    }
+    .hero-app-icon {
+      width: 82px;
+      height: 82px;
+      border-radius: 22px;
+      margin: 0 auto 14px;
+      display: block;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.38), 0 0 0 2px rgba(232, 192, 110, 0.45);
+    }
+    .pill-gold {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: rgba(232, 192, 110, 0.18);
+      border: 1px solid rgba(232, 192, 110, 0.45);
+      color: var(--gold-soft);
+      font-size: 12.5px;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+    .hero-reward h1 {
+      margin: 0 0 10px;
+      font-size: clamp(24px, 5vw, 34px);
+      font-weight: 800;
+      line-height: 1.3;
+    }
+    .hero-reward p {
+      margin: 0 auto 16px;
+      max-width: 640px;
+      font-size: 15.5px;
+      color: rgba(255, 255, 255, 0.9);
+      line-height: 1.8;
+    }
+    .hadith-ribbon {
+      max-width: 580px;
+      margin: 0 auto 20px;
+      padding: 12px 16px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(232, 192, 110, 0.28);
+      font-family: 'Amiri', serif;
+      font-size: 20px;
+      line-height: 1.7;
+      color: #FFFBEB;
+    }
+    .hadith-ribbon span {
+      display: block;
+      font-family: 'Tajawal', sans-serif;
+      font-size: 12px;
+      color: var(--gold-soft);
+      margin-top: 2px;
+    }
+
+    /* Billion Muslim Goal Card */
+    .goal-card {
+      background: var(--surface);
+      border: 1.5px solid rgba(11, 94, 71, 0.18);
+      border-radius: 24px;
+      padding: 22px 18px;
+      margin-bottom: 18px;
+      box-shadow: 0 12px 32px -18px rgba(15, 23, 42, 0.14);
+    }
+    .goal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .goal-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--emerald-deep);
+      margin: 0;
+    }
+    .goal-badge {
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(11, 94, 71, 0.1);
+      color: var(--emerald);
+      font-size: 12.5px;
+      font-weight: 800;
+    }
+    .goal-bar {
+      width: 100%;
+      height: 11px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      overflow: hidden;
+      margin: 12px 0;
+    }
+    .goal-bar-fill {
+      height: 100%;
+      width: 18%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #0B5E47 0%, #10B981 55%, #D4AF37 100%);
+    }
+    .five-friends-box {
+      background: var(--surface-soft);
+      border-radius: 18px;
+      padding: 15px;
+      margin: 14px 0;
+      border: 1px solid var(--border);
+    }
+    .five-friends-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .friend-pill {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 10px 4px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .friend-pill.sent {
+      background: rgba(11, 94, 71, 0.1);
+      border-color: var(--emerald);
+      color: var(--emerald);
+    }
+
+    /* Share Link Box */
+    .copy-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface-soft);
+      border: 1.5px solid rgba(11, 94, 71, 0.25);
+      border-radius: 16px;
+      padding: 7px 10px;
+      margin: 14px 0;
+      flex-wrap: wrap;
+    }
+    .copy-url {
+      flex: 1;
+      min-width: 180px;
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--emerald-deep);
+      direction: ltr;
+      text-align: left;
+      padding: 4px 6px;
+      user-select: all;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 18px;
+      border-radius: 14px;
+      border: none;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--emerald); color: #fff; }
+    .btn-whatsapp { background: #16A34A; color: #fff; }
+    .btn-telegram { background: #0284C7; color: #fff; }
+    .btn-soft { background: var(--surface-soft); color: var(--ink); border: 1px solid var(--border); }
+    .share-actions {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    /* Store Download Cards */
+    .stores-section {
+      margin-top: 22px;
+    }
+    .stores-section h2 {
+      margin: 0 0 12px;
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+    .stores-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 12px;
+    }
+    .store-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      padding: 18px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: 0 8px 24px -16px rgba(15, 23, 42, 0.14);
+    }
+    .store-card.is-live {
+      border-color: var(--emerald);
+      box-shadow: 0 12px 28px -14px rgba(11, 94, 71, 0.25);
+    }
+    .store-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .store-ico {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--surface-soft);
+      color: var(--emerald);
+      flex-shrink: 0;
+    }
+    .status-live {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.14);
+      color: #047857;
+      font-size: 11.5px;
+      font-weight: 800;
+    }
+    .status-review {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: rgba(199, 154, 67, 0.16);
+      color: #9A6700;
+      font-size: 11.5px;
+      font-weight: 800;
+    }
+    .features-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 10px;
+      margin-top: 22px;
+    }
+    .feat-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+    }
+    .feat-item strong {
+      display: block;
+      font-size: 14.5px;
+      color: var(--emerald-deep);
+      margin-bottom: 3px;
+    }
+    .feat-item span {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(90px);
+      background: #06382A;
+      color: #fff;
+      padding: 11px 20px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 700;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+      transition: transform 0.25s ease;
+      z-index: 99;
+      white-space: nowrap;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+    footer {
+      text-align: center;
+      margin-top: 32px;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+    footer a { color: var(--emerald); text-decoration: none; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="/" class="brand">
+        <img src="/icons/brand-mark-3d.png?v=5" alt="شعار تطبيق المسلم" />
+        <span>تطبيق المسلم</span>
+      </a>
+      <a href="/" class="nav-cta">فتح المنصة مباشرة</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero: Share the Reward & Sadaqah Jariyah -->
+    <section class="hero-reward">
+      <img src="/icons/brand-mark-3d.png?v=5" alt="أيقونة تطبيق المسلم" class="hero-app-icon" />
+      <div class="pill-gold">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="1.5"/><rect x="5" y="5" width="14" height="14" rx="1.5" transform="rotate(45 12 12)"/></svg>
+        <span>صدقة جارية لكل مسلم يشارك به • مجاني ١٠٠٪ بلا إعلانات</span>
+      </div>
+      <h1>شاركنا الثواب الآن — كن سبباً في وصول «تطبيق المسلم» لكل بيت</h1>
+      <p>
+        بمشاركتك لرابط <strong>تطبيق المسلم</strong>، تصبح شريكاً بإذن الله في أجر كل آيةٍ تُقرأ من المصحف، وكل تسبيحةٍ وذكرٍ، وكل صلاةٍ يُنبّه لها التطبيق، وكل طفلٍ يتعلّم قصص الأنبياء والسيرة النبوية بسببك.
+      </p>
+      <div class="hadith-ribbon">
+        «مَن دَلَّ على خَيرٍ فله مِثلُ أجرِ فاعلِه»
+        <span>رواه الإمام مسلم في صحيحه</span>
+      </div>
+    </section>
+
+    <!-- Billion Muslim Goal + Send to 5 Closest Loved Ones -->
+    <section class="goal-card">
+      <div class="goal-header">
+        <h2 class="goal-title">مبادرة هدف المليار مسلم</h2>
+        <span class="goal-badge">الهدف: ١,٠٠٠,٠٠٠,٠٠٠ مسلم</span>
+      </div>
+      <p style="margin:0;font-size:14.5px;color:var(--ink-muted);">
+        حلمنا أن يجتمع <strong>مليار مسلم</strong> حول كتاب الله وذكره ومواقيت الصلاة في منصة إسلامية موثّقة خالية تماماً من الإعلانات. لا تكتفِ بالتحميل وحدك — <strong>أرسل الرابط الآن لأقرب ٥ أشخاص إلى قلبك</strong> واجعلها صدقةً جاريةً لك ولوالديك!
+      </p>
+      <div class="goal-bar" aria-label="رحلة الوصول إلى مليار مسلم">
+        <div class="goal-bar-fill"></div>
+      </div>
+
+      <div class="five-friends-box">
+        <strong style="font-size:14.5px;color:var(--emerald-deep);">تحدّي أقرب ٥ أشخاص إلى قلبك (اضغط بعد إرسال الرابط لكل شخص):</strong>
+        <div class="five-friends-row" id="five-friends-row">
+          <button type="button" class="friend-pill" data-friend="1"><span>١</span><span>الأول</span></button>
+          <button type="button" class="friend-pill" data-friend="2"><span>٢</span><span>الثاني</span></button>
+          <button type="button" class="friend-pill" data-friend="3"><span>٣</span><span>الثالث</span></button>
+          <button type="button" class="friend-pill" data-friend="4"><span>٤</span><span>الرابع</span></button>
+          <button type="button" class="friend-pill" data-friend="5"><span>٥</span><span>الخامس</span></button>
+        </div>
+      </div>
+
+      <!-- Copy Official Link -->
+      <div class="copy-box">
+        <div class="copy-url" id="share-url-text">https://elmuslim.app/elmuslim-app/</div>
+        <button type="button" class="btn btn-primary" id="btn-copy-link">نسخ الرابط</button>
+      </div>
+
+      <div class="share-actions">
+        <a class="btn btn-whatsapp" id="btn-share-wa" href="#" target="_blank" rel="noopener noreferrer">
+          مشاركة عبر واتساب
+        </a>
+        <a class="btn btn-telegram" id="btn-share-tg" href="#" target="_blank" rel="noopener noreferrer">
+          مشاركة عبر تليجرام
+        </a>
+        <button type="button" class="btn btn-soft" id="btn-native-share">
+          مشاركة عبر تطبيقات الهاتف
+        </button>
+      </div>
+    </section>
+
+    <!-- Official Store Downloads -->
+    <section class="stores-section" id="download">
+      <h2>تحميل تطبيق المسلم الرسمي</h2>
+      <div class="stores-grid">
+        <!-- Google Play (LIVE!) -->
+        <div class="store-card is-live">
+          <div class="store-head">
+            <div class="store-ico">
+              <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M3.6 2.4c-.3.3-.5.8-.5 1.4v16.4c0 .6.2 1.1.5 1.4l.1.1 9.2-9.2v-.2L3.7 2.3l-.1.1zm12.3 12.4-3.1-3.1v-.2l3.1-3.1.1.1 3.7 2.1c1 .6 1 1.6 0 2.2l-3.7 2.1-.1-.1zM12.7 12l-9 9c.4.4 1 .4 1.8 0l10.3-5.9L12.7 12zm0 0 3.1-3.1L5.5 3c-.8-.4-1.4-.4-1.8 0l9 9z"/></svg>
+            </div>
+            <div>
+              <strong style="font-size:16px;display:block;">Google Play (أندرويد)</strong>
+              <span class="status-live">متاح للتحميل الآن ✓</span>
+            </div>
+          </div>
+          <a href="https://play.google.com/store/apps/details?id=app.elmuslim" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="width:100%;">
+            تحميل من Google Play
+          </a>
+        </div>
+
+        <!-- Apple App Store (In Review) -->
+        <div class="store-card">
+          <div class="store-head">
+            <div class="store-ico">
+              <svg viewBox="0 0 24 24" width="25" height="25" fill="currentColor" aria-hidden="true"><path d="M18.7 19.5c-.8 1.2-1.7 2.4-3 2.4-1.3 0-1.7-.8-3.2-.8-1.5 0-2 .8-3.2.8-1.3 0-2.3-1.3-3.1-2.5-1.7-2.5-3-7-1.2-10 .9-1.5 2.4-2.4 4.1-2.4 1.3 0 2.5.9 3.2.9.8 0 2.2-1.1 3.8-.9.6 0 2.5.3 3.6 2-3.1 1.9-2.6 6 .5 7.2-.4 1.2-1 2.3-1.5 3.3zM15.6 5.4c.7-.8 1.1-2 1-3.1-1 0-2.2.7-2.9 1.5-.6.7-1.2 1.9-1 3 1.1.1 2.2-.6 2.9-1.4z"/></svg>
+            </div>
+            <div>
+              <strong style="font-size:16px;display:block;">Apple App Store (آيفون)</strong>
+              <span class="status-review">قيد المراجعة الرسمية لدى Apple</span>
+            </div>
+          </div>
+          <a href="/" class="btn btn-soft" style="width:100%;">
+            استخدم نسخة الآيفون عبر الويب الآن
+          </a>
+        </div>
+
+        <!-- Huawei AppGallery (In Review) -->
+        <div class="store-card">
+          <div class="store-head">
+            <div class="store-ico">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><path d="M8 10a4 4 0 0 0 8 0"/></svg>
+            </div>
+            <div>
+              <strong style="font-size:16px;display:block;">Huawei AppGallery</strong>
+              <span class="status-review">قريباً — نسخة هواوي HMS</span>
+            </div>
+          </div>
+          <a href="/" class="btn btn-soft" style="width:100%;">
+            افتح المنصة على أجهزة هواوي
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Highlights -->
+    <section class="features-strip" aria-label="مميزات تطبيق المسلم">
+      <div class="feat-item">
+        <strong>المصحف الشريف بـ ١٠ نسخ</strong>
+        <span>مصحف المدينة الكامل (٦٠٤ صفحات) مع التفسير والتجويد ونظام المستويات والورد اليومي.</span>
+      </div>
+      <div class="feat-item">
+        <strong>مواقيت الصلاة والقبلة 3D</strong>
+        <span>بوصلة كعبة ثلاثية الأبعاد وتنبيهات الأذان والأذكار والورد اليومي بدون إنترنت.</span>
+      </div>
+      <div class="feat-item">
+        <strong>قصص الأنبياء والسيرة والأطفال</strong>
+        <span>أكثر من ٧٦ ألف كلمة موثّقة: قصص الأنبياء الـ ٢٥، السيرة النبوية الكاملة، و٥٠ قصة أطفال بالصوت.</span>
+      </div>
+      <div class="feat-item">
+        <strong>مجتمع المسلم والختمة والريلز</strong>
+        <span>تواصل إيماني راقٍ، ختمة جماعية، ريلز دعوية، وأسماء الله الحسنى والأربعون النووية.</span>
+      </div>
+    </section>
+
+    <footer>
+      <strong>تطبيق المسلم — elmuslim.app</strong> • مجاني وخالٍ تماماً من الإعلانات<br />
+      <a href="/">الرئيسية</a> • <a href="/privacy-policy/">سياسة الخصوصية</a> • <a href="/contact/">تواصل معنا</a>
+    </footer>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      var SHARE_URL = 'https://elmuslim.app/elmuslim-app/';
+      var SHARE_TEXT =
+        'أهديك «تطبيق المسلم» (القرآن الكريم، مواقيت الصلاة، الأذكار، القبلة 3D، قصص الأنبياء والسيرة النبوية) مجاناً وبلا إعلانات.\n' +
+        'شاركنا الثواب والصدقة الجارية في مبادرة الوصول إلى مليار مسلم، وأرسله لأقرب ٥ أشخاص إلى قلبك:\n' +
+        SHARE_URL;
+
+      function showToast(msg) {
+        var t = document.getElementById('toast');
+        if (!t) return;
+        t.textContent = msg;
+        t.classList.add('show');
+        clearTimeout(window.__tTimer);
+        window.__tTimer = setTimeout(function () { t.classList.remove('show'); }, 2600);
+      }
+
+      var waBtn = document.getElementById('btn-share-wa');
+      if (waBtn) waBtn.href = 'https://wa.me/?text=' + encodeURIComponent(SHARE_TEXT);
+
+      var tgBtn = document.getElementById('btn-share-tg');
+      if (tgBtn) tgBtn.href = 'https://t.me/share/url?url=' + encodeURIComponent(SHARE_URL) + '&text=' + encodeURIComponent(SHARE_TEXT);
+
+      document.getElementById('btn-copy-link')?.addEventListener('click', function () {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(SHARE_URL).then(function () {
+            showToast('تم نسخ رابط تطبيق المسلم — جزاك الله خيراً ✓');
+          });
+        } else {
+          showToast('الرابط: ' + SHARE_URL);
+        }
+      });
+
+      document.getElementById('btn-native-share')?.addEventListener('click', function () {
+        if (navigator.share) {
+          navigator.share({
+            title: 'تطبيق المسلم — شاركنا الثواب',
+            text: SHARE_TEXT,
+            url: SHARE_URL
+          }).catch(function () {});
+        } else {
+          document.getElementById('btn-copy-link')?.click();
+        }
+      });
+
+      var saved = [];
+      try { saved = JSON.parse(localStorage.getItem('elmuslim_5_friends') || '[]'); } catch (e) {}
+      document.querySelectorAll('.friend-pill').forEach(function (btn) {
+        var id = btn.dataset.friend;
+        if (saved.indexOf(id) !== -1) btn.classList.add('sent');
+        btn.addEventListener('click', function () {
+          btn.classList.toggle('sent');
+          var active = [];
+          document.querySelectorAll('.friend-pill.sent').forEach(function (b) { active.push(b.dataset.friend); });
+          try { localStorage.setItem('elmuslim_5_friends', JSON.stringify(active)); } catch (e) {}
+          if (active.length === 5) {
+            showToast('بارك الله فيك! أتممت تحدي أقرب ٥ أشخاص — جعله الله صدقة جارية لك ✓');
+          } else {
+            showToast('تم تسجيل المشاركة (' + active.length + ' / 5) — جزاك الله خيراً');
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

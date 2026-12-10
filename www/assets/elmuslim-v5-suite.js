@@ -555,10 +555,10 @@
         });
       };
 
-      let lo = 16.5; // NEVER shrink to tiny unreadable text!
+      let lo = 13.5;
       let hi = 24.5;
-      let best = 18.5;
-      for (let i = 0; i < 8; i++) {
+      let best = 16.5;
+      for (let i = 0; i < 10; i++) {
         const mid = (lo + hi) / 2;
         applyPx(mid);
         if (flow.scrollHeight <= availH) {
@@ -568,9 +568,10 @@
           hi = mid;
         }
       }
-      const finalPx = Math.max(15.5, Math.min(28, best + mushafReaderFontOffset));
+      const finalPx = Math.max(13.5, Math.min(28, best + mushafReaderFontOffset));
       applyPx(finalPx);
       stage.style.overflowY = flow.scrollHeight > availH + 6 ? 'auto' : 'hidden';
+      stage.style.justifyContent = flow.scrollHeight <= availH ? 'center' : 'flex-start';
       stage.style.visibility = 'visible';
     }
 

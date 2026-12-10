@@ -486,6 +486,18 @@
         </div>
       </div>
 
+      <!-- Ready-to-Copy Viral Message Card -->
+      <div style="background:linear-gradient(145deg,#F1F5F9,#FFFFFF);border:1.5px solid rgba(11,94,71,0.28);border-radius:18px;padding:16px;margin:14px 0;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
+          <strong style="font-size:14.5px;color:var(--emerald-deep);">الرسالة الجاهزة للنسخ والإرسال:</strong>
+          <button type="button" class="btn btn-primary" id="btn-copy-message" style="padding:7px 14px;font-size:13px;">نسخ الرسالة كاملة</button>
+        </div>
+        <div id="ready-share-message" style="white-space:pre-line;font-size:14.5px;line-height:1.85;color:var(--ink);background:#FFFFFF;padding:13px 14px;border-radius:14px;border:1px solid var(--border);user-select:all;">احنا مشاركين في حملة المليار مسلم وهدفنا نجمع مليار مسلم في مكان واحد
+التطبيق صدقة جارية عن جميع المسلمين
+انسخ الرسالة دي وابعتها لأقرب 5 أشخاص لقلبك وكُن جزء من الثواب الدائم مدى الحياة
+https://elmuslim.app/elmuslim-app/</div>
+      </div>
+
       <!-- Copy Official Link -->
       <div class="copy-box">
         <div class="copy-url" id="share-url-text">https://elmuslim.app/elmuslim-app/</div>
@@ -591,9 +603,27 @@
     (function () {
       var SHARE_URL = 'https://elmuslim.app/elmuslim-app/';
       var SHARE_TEXT =
-        'أهديك «تطبيق المسلم» (القرآن الكريم، مواقيت الصلاة، الأذكار، القبلة 3D، قصص الأنبياء والسيرة النبوية) مجاناً وبلا إعلانات.\n' +
-        'شاركنا الثواب والصدقة الجارية في مبادرة الوصول إلى مليار مسلم، وأرسله لأقرب ٥ أشخاص إلى قلبك:\n' +
+        'احنا مشاركين في حملة المليار مسلم وهدفنا نجمع مليار مسلم في مكان واحد\n' +
+        'التطبيق صدقة جارية عن جميع المسلمين\n' +
+        'انسخ الرسالة دي وابعتها لأقرب 5 أشخاص لقلبك وكُن جزء من الثواب الدائم مدى الحياة\n' +
         SHARE_URL;
+
+      function copyText(text, successMsg) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            showToast(successMsg);
+          }).catch(function () {
+            showToast('انسخ الرسالة من المربع أعلاه');
+          });
+        } else {
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy'); showToast(successMsg); } catch (e) {}
+          document.body.removeChild(ta);
+        }
+      }
 
       function showToast(msg) {
         var t = document.getElementById('toast');
@@ -610,14 +640,12 @@
       var tgBtn = document.getElementById('btn-share-tg');
       if (tgBtn) tgBtn.href = 'https://t.me/share/url?url=' + encodeURIComponent(SHARE_URL) + '&text=' + encodeURIComponent(SHARE_TEXT);
 
+      document.getElementById('btn-copy-message')?.addEventListener('click', function () {
+        copyText(SHARE_TEXT, 'تم نسخ الرسالة الجاهزة بالرابط — ابعتها لأقرب 5 أشخاص لقلبك ✓');
+      });
+
       document.getElementById('btn-copy-link')?.addEventListener('click', function () {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(SHARE_URL).then(function () {
-            showToast('تم نسخ رابط تطبيق المسلم — جزاك الله خيراً ✓');
-          });
-        } else {
-          showToast('الرابط: ' + SHARE_URL);
-        }
+        copyText(SHARE_URL, 'تم نسخ رابط تطبيق المسلم — جزاك الله خيراً ✓');
       });
 
       document.getElementById('btn-native-share')?.addEventListener('click', function () {

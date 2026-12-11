@@ -413,26 +413,8 @@
      Zero ad personalization, zero Google signals, anonymized IP
      -------------------------------------------------------------------------- */
   function initPrivacySafeAnalytics() {
-    if (isNative) return;
-    if (window.location.hostname !== 'elmuslim.app' && window.location.hostname !== 'www.elmuslim.app') return;
-    const params = new URLSearchParams(window.location.search);
-    if (params.get('view') === 'kids') return;
-
-    window.dataLayer = window.dataLayer || [];
-    function gtag() { window.dataLayer.push(arguments); }
-    window.gtag = gtag;
-    gtag('js', new Date());
-    gtag('config', GA_MEASUREMENT_ID, {
-      anonymize_ip: true,
-      allow_google_signals: false,
-      allow_ad_personalization_signals: false,
-      cookie_flags: 'SameSite=Lax;Secure'
-    });
-
-    const s = document.createElement('script');
-    s.async = true;
-    s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_MEASUREMENT_ID;
-    document.head.appendChild(s);
+    // Unified GA4 analytics (Web + PWA + iOS + Android + Huawei HMS) is handled by /assets/elmuslim-ga4-analytics.js
+    if (window.__ELMUSLIM_GA4_BOOTED__) return;
   }
 
   /* --------------------------------------------------------------------------

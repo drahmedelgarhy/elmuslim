@@ -438,6 +438,104 @@
   let mushafReaderFontOffset = 0;
   let mushafToolsDrawerOpen = false;
 
+
+  const SURAH_INDEX_114 = [[1,"الفاتحة",7,"مكية",1],[2,"البقرة",286,"مدنية",2],[3,"آل عمران",200,"مدنية",50],[4,"النساء",176,"مدنية",77],[5,"المائدة",120,"مدنية",106],[6,"الأنعام",165,"مكية",128],[7,"الأعراف",206,"مكية",151],[8,"الأنفال",75,"مدنية",177],[9,"التوبة",129,"مدنية",187],[10,"يونس",109,"مكية",208],[11,"هود",123,"مكية",221],[12,"يوسف",111,"مكية",235],[13,"الرعد",43,"مدنية",249],[14,"إبراهيم",52,"مكية",255],[15,"الحجر",99,"مكية",262],[16,"النحل",128,"مكية",267],[17,"الإسراء",111,"مكية",282],[18,"الكهف",110,"مكية",293],[19,"مريم",98,"مكية",305],[20,"طه",135,"مكية",312],[21,"الأنبياء",112,"مكية",322],[22,"الحج",78,"مدنية",332],[23,"المؤمنون",118,"مكية",342],[24,"النور",64,"مدنية",350],[25,"الفرقان",77,"مكية",359],[26,"الشعراء",227,"مكية",367],[27,"النمل",93,"مكية",377],[28,"القصص",88,"مكية",385],[29,"العنكبوت",69,"مكية",396],[30,"الروم",60,"مكية",404],[31,"لقمان",34,"مكية",411],[32,"السجدة",30,"مكية",415],[33,"الأحزاب",73,"مدنية",418],[34,"سبأ",54,"مكية",428],[35,"فاطر",45,"مكية",434],[36,"يس",83,"مكية",440],[37,"الصافات",182,"مكية",446],[38,"ص",88,"مكية",453],[39,"الزمر",75,"مكية",458],[40,"غافر",85,"مكية",467],[41,"فصلت",54,"مكية",477],[42,"الشورى",53,"مكية",483],[43,"الزخرف",89,"مكية",489],[44,"الدخان",59,"مكية",496],[45,"الجاثية",37,"مكية",499],[46,"الأحقاف",35,"مكية",502],[47,"محمد",38,"مدنية",507],[48,"الفتح",29,"مدنية",511],[49,"الحجرات",18,"مدنية",515],[50,"ق",45,"مكية",518],[51,"الذاريات",60,"مكية",520],[52,"الطور",49,"مكية",523],[53,"النجم",62,"مكية",526],[54,"القمر",55,"مكية",528],[55,"الرحمن",78,"مدنية",531],[56,"الواقعة",96,"مكية",534],[57,"الحديد",29,"مدنية",537],[58,"المجادلة",22,"مدنية",542],[59,"الحشر",24,"مدنية",545],[60,"الممتحنة",13,"مدنية",549],[61,"الصف",14,"مدنية",551],[62,"الجمعة",11,"مدنية",553],[63,"المنافقون",11,"مدنية",554],[64,"التغابن",18,"مدنية",556],[65,"الطلاق",12,"مدنية",558],[66,"التحريم",12,"مدنية",560],[67,"الملك",30,"مكية",562],[68,"القلم",52,"مكية",564],[69,"الحاقة",52,"مكية",566],[70,"المعارج",44,"مكية",568],[71,"نوح",28,"مكية",570],[72,"الجن",28,"مكية",572],[73,"المزمل",20,"مكية",574],[74,"المدثر",56,"مكية",575],[75,"القيامة",40,"مكية",577],[76,"الإنسان",31,"مدنية",578],[77,"المرسلات",50,"مكية",580],[78,"النبأ",40,"مكية",582],[79,"النازعات",46,"مكية",583],[80,"عبس",42,"مكية",585],[81,"التكوير",29,"مكية",586],[82,"الانفطار",19,"مكية",587],[83,"المطففين",36,"مكية",587],[84,"الانشقاق",25,"مكية",589],[85,"البروج",22,"مكية",590],[86,"الطارق",17,"مكية",591],[87,"الأعلى",19,"مكية",591],[88,"الغاشية",26,"مكية",592],[89,"الفجر",30,"مكية",593],[90,"البلد",20,"مكية",594],[91,"الشمس",15,"مكية",595],[92,"الليل",21,"مكية",595],[93,"الضحى",11,"مكية",596],[94,"الشرح",8,"مكية",596],[95,"التين",8,"مكية",597],[96,"العلق",19,"مكية",597],[97,"القدر",5,"مكية",598],[98,"البينة",8,"مدنية",598],[99,"الزلزلة",8,"مدنية",599],[100,"العاديات",11,"مكية",599],[101,"القارعة",11,"مكية",600],[102,"التكاثر",8,"مكية",600],[103,"العصر",3,"مكية",601],[104,"الهمزة",9,"مكية",601],[105,"الفيل",5,"مكية",601],[106,"قريش",4,"مكية",602],[107,"الماعون",7,"مكية",602],[108,"الكوثر",3,"مكية",602],[109,"الكافرون",6,"مكية",603],[110,"النصر",3,"مدنية",603],[111,"المسد",5,"مكية",603],[112,"الإخلاص",4,"مكية",604],[113,"الفلق",5,"مكية",604],[114,"الناس",6,"مكية",604]];
+
+  function normalizeArSearch(s) {
+    return String(s || '')
+      .replace(/[\u064B-\u065F\u0670]/g, '')
+      .replace(/[أإآ]/g, 'ا')
+      .replace(/ة/g, 'ه')
+      .replace(/ى/g, 'ي')
+      .replace(/سورة\s*/g, '')
+      .trim()
+      .toLowerCase();
+  }
+
+  function getSurahForPage(page) {
+    const p = Number(page) || 1;
+    let current = SURAH_INDEX_114[0];
+    for (let i = 0; i < SURAH_INDEX_114.length; i++) {
+      if (SURAH_INDEX_114[i][4] <= p) current = SURAH_INDEX_114[i];
+      else break;
+    }
+    return current;
+  }
+
+  function openSurahIndexModal(fromFullScreen) {
+    let modal = document.getElementById('surah-index-modal');
+    if (!modal) {
+      modal = document.createElement('div');
+      modal.id = 'surah-index-modal';
+      modal.className = 'modal-backdrop';
+      modal.style.zIndex = '120';
+      modal.innerHTML = '<div class="card" id="surah-index-body" style="max-width:520px;width:94%;max-height:84dvh;display:flex;flex-direction:column;padding:16px;gap:10px;"></div>';
+      document.body.appendChild(modal);
+    }
+    const body = modal.querySelector('#surah-index-body');
+    const curPage = getApp()?.getState?.()?.mushafPage || 1;
+    const curSurahNum = getSurahForPage(curPage)[0];
+
+    function renderList(query) {
+      const q = normalizeArSearch(query);
+      const list = SURAH_INDEX_114.filter((s) => {
+        if (!q) return true;
+        return normalizeArSearch(s[1]).includes(q) || String(s[0]) === q || toArNum(s[0]) === q;
+      });
+      const box = body.querySelector('#surah-index-list');
+      if (!box) return;
+      box.innerHTML = list.length
+        ? list.map((s) => {
+            const active = s[0] === curSurahNum;
+            return `<button type="button" data-pick-surah-page="${s[4]}" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:13px;border:1.5px solid ${active ? 'var(--emerald, #0B5E47)' : 'var(--border-hairline, rgba(15,23,42,0.1))'};background:${active ? 'rgba(11,94,71,0.08)' : 'var(--bg-surface, #FFFFFF)'};color:var(--ink-primary, #0F172A);cursor:pointer;text-align:right;font-family:inherit;">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <span style="width:30px;height:30px;border-radius:10px;background:${active ? '#0B5E47' : 'var(--bg-surface-soft, #F1F5F9)'};color:${active ? '#FFF' : 'var(--emerald, #0B5E47)'};display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:12.5px;flex-shrink:0;">${toArNum(s[0])}</span>
+                <div>
+                  <div style="font-weight:800;font-size:15px;">سورة ${esc(s[1])}</div>
+                  <div style="font-size:11.5px;color:var(--ink-tertiary, #64748B);">${esc(s[3])} • ${toArNum(s[2])} آية</div>
+                </div>
+              </div>
+              <span style="font-size:12px;font-weight:700;color:var(--emerald, #0B5E47);white-space:nowrap;">ص ${toArNum(s[4])}</span>
+            </button>`;
+          }).join('')
+        : '<div style="text-align:center;padding:24px;color:var(--ink-tertiary);font-size:13.5px;">لا توجد سورة مطابقة للبحث.</div>';
+
+      box.querySelectorAll('[data-pick-surah-page]').forEach((btn) => {
+        btn.onclick = () => {
+          const pg = Number(btn.dataset.pickSurahPage) || 1;
+          modal.classList.remove('open');
+          document.body.style.overflow = '';
+          const app = getApp();
+          app?.jumpToQuran?.(pg);
+          if (fromFullScreen) {
+            setTimeout(() => openFitScreenMushaf(true), 220);
+          }
+        };
+      });
+    }
+
+    body.innerHTML = `
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <div>
+          <strong style="font-size:16.5px;display:block;">📖 فهرس سور القرآن الكريم (١١٤ سورة)</strong>
+          <span style="font-size:12px;color:var(--ink-tertiary);">اختر أي سورة للانتقال الفوري إلى صفحتها في مصحف المدينة</span>
+        </div>
+        <button type="button" class="icon-btn" id="surah-index-close" aria-label="إغلاق">✕</button>
+      </div>
+      <input type="search" id="surah-index-search" class="search-input" placeholder="ابحث باسم السورة (مثل: البقرة، الكهف، يس، الملك) أو رقمها..." style="width:100%;padding:10px 13px;border-radius:12px;" />
+      <div id="surah-index-list" style="overflow-y:auto;display:flex;flex-direction:column;gap:7px;padding-left:2px;flex:1;min-height:240px;"></div>
+    `;
+
+    modal.classList.add('open');
+    renderList('');
+    body.querySelector('#surah-index-close').onclick = () => {
+      modal.classList.remove('open');
+      document.body.style.overflow = '';
+    };
+    body.querySelector('#surah-index-search').oninput = (e) => renderList(e.target.value);
+    setTimeout(() => body.querySelector('#surah-index-search')?.focus(), 80);
+  }
+
   function openFitScreenMushaf(keepToolsState = false) {
     try {
       const app = getApp();
@@ -494,7 +592,7 @@
         <div class="madinah-top-bar">
           <button type="button" class="madinah-circle-btn" id="madinah-btn-menu" aria-label="أدوات المصحف والألوان">☰</button>
           <span class="madinah-ribbon-pill">${esc(juzLabel)}</span>
-          <span class="madinah-ribbon-pill">${esc(surahName)}</span>
+          <button type="button" class="madinah-ribbon-pill" id="madinah-btn-surah-index" style="cursor:pointer;border:none;font-family:inherit;">${esc(surahName)} ▾</button>
           <button type="button" class="madinah-circle-btn" id="madinah-btn-search" aria-label="البحث في القرآن">🔍</button>
         </div>
 
@@ -605,6 +703,7 @@
       mushafToolsDrawerOpen = false;
       overlay.querySelector('#madinah-tools-sheet')?.classList.remove('open');
     };
+    overlay.querySelector('#madinah-btn-surah-index')?.addEventListener('click', () => openSurahIndexModal(true));
     overlay.querySelector('#madinah-btn-search').onclick = () => {
       closeReader();
       document.getElementById('btn-unified-search')?.click();
@@ -999,6 +1098,33 @@
   }
 
   function decorateQuranView() {
+    // Inject 114-Surah Selector + Searchable Index right above Juz & Hizb dropdowns
+    const juzSel = document.getElementById('juz-jump-select');
+    if (juzSel && juzSel.parentElement && !document.getElementById('el-surah-jump-row')) {
+      const curPg = getApp()?.getState?.()?.mushafPage || 1;
+      const activeSurah = getSurahForPage(curPg);
+      const row = document.createElement('div');
+      row.id = 'el-surah-jump-row';
+      row.style.cssText = 'display:flex;gap:8px;width:100%;margin-bottom:8px;align-items:center;';
+      row.innerHTML = `
+        <select id="el-surah-jump-select" aria-label="الانتقال إلى السورة" style="flex:1;min-width:0;padding:9px 11px;border-radius:11px;border:1.5px solid rgba(11,94,71,0.28);background:var(--bg-surface, #FFFFFF);font-size:13.5px;font-weight:700;color:var(--ink-primary, #0F172A);">
+          ${SURAH_INDEX_114.map((s) => `<option value="${s[4]}" ${s[0] === activeSurah[0] ? 'selected' : ''}>${toArNum(s[0])}. سورة ${esc(s[1])} (ص ${toArNum(s[4])})</option>`).join('')}
+        </select>
+        <button type="button" id="btn-open-surah-index" class="btn btn-primary" style="padding:9px 13px;font-size:12.5px;font-weight:800;border-radius:11px;white-space:nowrap;">📖 فهرس السور</button>
+      `;
+      juzSel.parentElement.insertAdjacentElement('beforebegin', row);
+      row.querySelector('#el-surah-jump-select').onchange = (ev) => {
+        const pg = Number(ev.target.value) || 1;
+        getApp()?.jumpToQuran?.(pg);
+      };
+      row.querySelector('#btn-open-surah-index').onclick = () => openSurahIndexModal(false);
+    } else if (document.getElementById('el-surah-jump-select')) {
+      const curPg = getApp()?.getState?.()?.mushafPage || 1;
+      const activeSurah = getSurahForPage(curPg);
+      const sel = document.getElementById('el-surah-jump-select');
+      if (sel && Number(sel.value) !== activeSurah[4]) sel.value = String(activeSurah[4]);
+    }
+
     const sheet = document.querySelector('.mushaf-sheet');
     if (!sheet) return;
 

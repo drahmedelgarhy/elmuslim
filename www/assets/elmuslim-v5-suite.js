@@ -1105,12 +1105,41 @@
       const activeSurah = getSurahForPage(curPg);
       const row = document.createElement('div');
       row.id = 'el-surah-jump-row';
-      row.style.cssText = 'display:flex;gap:8px;width:100%;margin-bottom:8px;align-items:center;';
+      row.style.cssText = 'display:grid;grid-template-columns:1fr auto;gap:8px;width:100%;margin-bottom:8px;align-items:stretch;';
+      const selectStyle = [
+        'width:100%',
+        'min-width:0',
+        'height:42px',
+        'padding:0 12px 0 30px',
+        'border-radius:12px',
+        'border:1px solid var(--border-hairline, rgba(15,23,42,0.12))',
+        'background-color:var(--bg-surface-soft, #F1F5F9)',
+        'font-family:inherit',
+        'font-size:13.5px',
+        'font-weight:700',
+        'color:var(--ink-primary, #0F172A)',
+        'text-align:right',
+        'text-align-last:right',
+        'appearance:none',
+        '-webkit-appearance:none',
+        'background-image:url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2714%27 height=%2714%27 viewBox=%270 0 24 24%27 fill=%27none%27 stroke=%27%23475569%27 stroke-width=%272.2%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27%3E%3Cpolyline points=%276 9 12 15 18 9%27/%3E%3C/svg%3E")',
+        'background-repeat:no-repeat',
+        'background-position:left 10px center',
+        'cursor:pointer',
+      ].join(';');
+      // Harmonize Juz & Hizb selects to the exact same height, typography, and crisp chevron
+      juzSel.setAttribute('style', selectStyle);
+      const hizbSel = document.getElementById('hizb-jump-select');
+      if (hizbSel) hizbSel.setAttribute('style', selectStyle);
+
       row.innerHTML = `
-        <select id="el-surah-jump-select" aria-label="الانتقال إلى السورة" style="flex:1;min-width:0;padding:9px 11px;border-radius:11px;border:1.5px solid rgba(11,94,71,0.28);background:var(--bg-surface, #FFFFFF);font-size:13.5px;font-weight:700;color:var(--ink-primary, #0F172A);">
-          ${SURAH_INDEX_114.map((s) => `<option value="${s[4]}" ${s[0] === activeSurah[0] ? 'selected' : ''}>${toArNum(s[0])}. سورة ${esc(s[1])} (ص ${toArNum(s[4])})</option>`).join('')}
+        <select id="el-surah-jump-select" aria-label="الانتقال إلى السورة" style="${selectStyle}">
+          ${SURAH_INDEX_114.map((s) => `<option value="${s[4]}" ${s[0] === activeSurah[0] ? 'selected' : ''}>${toArNum(s[0])}. سورة ${esc(s[1])} — ص ${toArNum(s[4])}</option>`).join('')}
         </select>
-        <button type="button" id="btn-open-surah-index" class="btn btn-primary" style="padding:9px 13px;font-size:12.5px;font-weight:800;border-radius:11px;white-space:nowrap;">📖 فهرس السور</button>
+        <button type="button" id="btn-open-surah-index" class="btn btn-primary" style="height:42px;padding:0 14px;font-size:13px;font-weight:700;border-radius:12px;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;box-shadow:none;">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span>فهرس السور</span>
+        </button>
       `;
       juzSel.parentElement.insertAdjacentElement('beforebegin', row);
       row.querySelector('#el-surah-jump-select').onchange = (ev) => {

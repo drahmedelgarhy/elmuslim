@@ -46,6 +46,8 @@ rules_version = '2';
 //   - displayName: string (required, 1..60 chars)
 //   - bio: string (required, 0..240 chars)
 //   - avatarColor: string (required, 1..24 chars)
+//   - photoDataUrl: string (optional, '' or base64 data:image <= 260000 chars or https:// URL <= 600 chars)
+//   - coverColor: string (optional, 0..40 chars)
 //   - dmPolicy: string (required, enum: 'everyone' | 'none')
 //   - charterAccepted: bool (required)
 //   - createdAt: timestamp (required, immutable, == request.time on create)
@@ -53,18 +55,21 @@ rules_version = '2';
 //
 // Collection: community_posts
 // Document ID: {postId} (auto-generated ID)
-// Access: Publicly readable; authenticated author create/edit/delete; authenticated counter updates
+// Access: Publicly readable; authenticated author create/edit/delete; authenticated engagement/reaction updates
 // Fields:
 //   - authorUid: string (required, immutable, == request.auth.uid on create)
 //   - authorName: string (required, immutable, 1..60 chars)
 //   - authorColor: string (required, immutable, 1..24 chars)
+//   - authorPhoto: string (optional, '' or base64 data:image <= 260000 chars or https:// URL <= 600 chars)
 //   - category: string (required, enum: 'tadabbur' | 'dua' | 'khatmah' | 'benefit' | 'general')
 //   - text: string (required, 0..2500 chars; text.size() >= 1 || imageDataUrl.size() >= 20)
 //   - imageDataUrl: string (required, immutable, 0..420000 chars, '' or base64 data:image)
 //   - sharedRef: string (required, 0..400 chars)
 //   - amanCount: int (required, 0 on create, 0..1000000 on update)
 //   - likedUids: list (required, [] on create, size <= 500 on update)
+//   - reactions: map (optional, {} on create, size <= 500, values in 'like'|'love'|'care'|'haha'|'angry'|'unlike')
 //   - commentCount: int (required, 0 on create, 0..100000 on update)
+//   - shareCount: int (optional, 0 on create, 0..1000000 on update)
 //   - createdAt: timestamp (required, immutable, == request.time on create)
 //   - updatedAt: timestamp (required, == request.time on create and update)
 //
@@ -175,6 +180,28 @@ rules_version = '2';
 //   - pinnedBy: string (optional, admin-only, '' or safe UID)
 //   - createdAt: timestamp (required, immutable, == request.time on create)
 //   - updatedAt: timestamp (optional)
+//
+// Collection: community_follows
+// Document ID: {followId} (deterministic '{followerUid}_{followingUid}')
+// Access: Publicly readable (non-PII); authenticated non-banned follower create; no update; follower or admin delete
+// Fields:
+//   - followerUid: string (required, == request.auth.uid)
+//   - followingUid: string (required, safe UID, != request.auth.uid)
+//   - followerName: string (optional, 0..60 chars)
+//   - followingName: string (optional, 0..60 chars)
+//   - createdAt: timestamp (required, == request.time on create)
+//
+// Collection: community_friends
+// Document ID: {pairId} (deterministic sorted '{uid1}_{uid2}')
+// Access: Publicly readable (non-PII); requester create (pending, unblocked); recipient accept; participant or admin delete
+// Fields:
+//   - participants: list<string> (required, immutable, size 2, distinct safe UIDs containing requesterUid & recipientUid)
+//   - requesterUid: string (required, immutable, == request.auth.uid on create)
+//   - recipientUid: string (required, immutable, != requesterUid)
+//   - participantNames: map (optional, <= 4 keys)
+//   - status: string (required, 'pending' on create, 'accepted' on recipient update)
+//   - createdAt: timestamp (required, immutable, == request.time on create)
+//   - updatedAt: timestamp (required, == request.time on create and update)
 //
 // ===============================================================
 
@@ -291,6 +318,38 @@ service cloud.firestore {
         (val == '' || val.matches("^data:image/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$"));
     }
 
+    function isValidPhotoUrl(val) {
+      return val is string && (
+        val == '' ||
+        (val.size() <= 260000 && val.matches("^data:image/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$")) ||
+        (val.size() <= 600 && val.matches("^https://.+"))
+      );
+    }
+
+    function isValidReactionType(val) {
+      return val is string && val in ['like', 'love', 'care', 'haha', 'angry', 'unlike'];
+    }
+
+    function isValidPostReactionsDiff(afterData, beforeData, uid) {
+      return !afterData.diff(beforeData).affectedKeys().hasAny(['reactions']) ||
+        (
+          (
+            !('reactions' in beforeData)
+              ? ('reactions' in afterData && afterData.reactions is map && afterData.reactions.keys().hasOnly([uid]))
+              : (
+                  'reactions' in afterData
+                    ? (afterData.reactions is map && afterData.reactions.diff(beforeData.reactions).affectedKeys().hasOnly([uid]))
+                    : (beforeData.reactions is map && beforeData.reactions.keys().hasOnly([uid]))
+                )
+          ) &&
+          (
+            !('reactions' in afterData) ||
+            !(uid in afterData.reactions) ||
+            isValidReactionType(afterData.reactions[uid])
+          )
+        );
+    }
+
     function isValidHttpUrl(url) {
       return url is string &&
         url.size() >= 8 &&
@@ -369,6 +428,7 @@ service cloud.firestore {
     function isValidCommunityProfile(data, userId) {
       return hasOnlyAllowedFields([
           'uid', 'displayName', 'bio', 'avatarColor',
+          'photoDataUrl', 'coverColor',
           'dmPolicy', 'charterAccepted', 'createdAt', 'updatedAt'
         ]) &&
         hasRequiredFields([
@@ -381,6 +441,8 @@ service cloud.firestore {
         validStringLength(data.displayName, 1, 60) &&
         validStringLength(data.bio, 0, 240) &&
         validStringLength(data.avatarColor, 1, 24) &&
+        (!('photoDataUrl' in data) || isValidPhotoUrl(data.photoDataUrl)) &&
+        (!('coverColor' in data) || validStringLength(data.coverColor, 0, 40)) &&
         data.dmPolicy is string &&
         data.dmPolicy in ['everyone', 'none'] &&
         data.charterAccepted is bool &&
@@ -390,9 +452,9 @@ service cloud.firestore {
 
     function isValidCommunityPost(data) {
       return hasOnlyAllowedFields([
-          'authorUid', 'authorName', 'authorColor', 'category',
+          'authorUid', 'authorName', 'authorColor', 'authorPhoto', 'category',
           'text', 'imageDataUrl', 'sharedRef',
-          'amanCount', 'likedUids', 'commentCount',
+          'amanCount', 'likedUids', 'reactions', 'commentCount', 'shareCount',
           'pinned', 'isPinned', 'pinnedAt', 'pinnedBy',
           'createdAt', 'updatedAt'
         ]) &&
@@ -405,6 +467,7 @@ service cloud.firestore {
         isValidSafeUid(data.authorUid) &&
         validStringLength(data.authorName, 1, 60) &&
         validStringLength(data.authorColor, 1, 24) &&
+        (!('authorPhoto' in data) || isValidPhotoUrl(data.authorPhoto)) &&
         data.category is string &&
         data.category in ['tadabbur', 'dua', 'khatmah', 'benefit', 'general'] &&
         validStringLength(data.text, 0, 2500) &&
@@ -414,7 +477,13 @@ service cloud.firestore {
         isIntInRange(data.amanCount, 0, 1000000) &&
         data.likedUids is list &&
         data.likedUids.size() <= 500 &&
+        (!('reactions' in data) || (
+          data.reactions is map &&
+          data.reactions.size() <= 500 &&
+          data.reactions.values().hasOnly(['like', 'love', 'care', 'haha', 'angry', 'unlike'])
+        )) &&
         isIntInRange(data.commentCount, 0, 100000) &&
+        (!('shareCount' in data) || isIntInRange(data.shareCount, 0, 1000000)) &&
         (!('pinned' in data) || data.pinned is bool) &&
         (!('isPinned' in data) || data.isPinned is bool) &&
         (!('pinnedAt' in data) || data.pinnedAt is timestamp || data.pinnedAt == null) &&
@@ -594,6 +663,60 @@ service cloud.firestore {
         (!('updatedAt' in data) || data.updatedAt is timestamp);
     }
 
+    function isValidCommunityFollow(data, followId) {
+      return hasOnlyAllowedFields([
+          'followerUid', 'followingUid', 'followerName', 'followingName', 'createdAt'
+        ]) &&
+        hasRequiredFields([
+          'followerUid', 'followingUid', 'createdAt'
+        ]) &&
+        isValidSafeUid(data.followerUid) &&
+        data.followerUid == request.auth.uid &&
+        isValidSafeUid(data.followingUid) &&
+        data.followingUid != request.auth.uid &&
+        followId == request.auth.uid + '_' + data.followingUid &&
+        (!('followerName' in data) || validStringLength(data.followerName, 0, 60)) &&
+        (!('followingName' in data) || validStringLength(data.followingName, 0, 60)) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidCommunityFriend(data, pairId) {
+      return hasOnlyAllowedFields([
+          'participants', 'requesterUid', 'recipientUid',
+          'participantNames', 'status', 'createdAt', 'updatedAt'
+        ]) &&
+        hasRequiredFields([
+          'participants', 'requesterUid', 'recipientUid',
+          'status', 'createdAt', 'updatedAt'
+        ]) &&
+        data.participants is list &&
+        data.participants.size() == 2 &&
+        isValidSafeUid(data.participants[0]) &&
+        isValidSafeUid(data.participants[1]) &&
+        data.participants[0] != data.participants[1] &&
+        isValidSafeUid(data.requesterUid) &&
+        isValidSafeUid(data.recipientUid) &&
+        data.requesterUid != data.recipientUid &&
+        data.requesterUid in data.participants &&
+        data.recipientUid in data.participants &&
+        (
+          pairId == data.requesterUid + '_' + data.recipientUid ||
+          pairId == data.recipientUid + '_' + data.requesterUid
+        ) &&
+        (!('participantNames' in data) || (
+          data.participantNames is map &&
+          data.participantNames.keys().size() <= 4 &&
+          (!(data.participants[0] in data.participantNames) ||
+            validStringLength(data.participantNames[data.participants[0]], 0, 120)) &&
+          (!(data.participants[1] in data.participantNames) ||
+            validStringLength(data.participantNames[data.participants[1]], 0, 120))
+        )) &&
+        data.status is string &&
+        data.status in ['pending', 'accepted'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
     // ===============================================================
     // Collection Rules
     // ===============================================================
@@ -696,7 +819,9 @@ service cloud.firestore {
         (!('pinnedBy' in request.resource.data) || isAdmin()) &&
         request.resource.data.amanCount == 0 &&
         request.resource.data.likedUids.size() == 0 &&
+        (!('reactions' in request.resource.data) || request.resource.data.reactions.size() == 0) &&
         request.resource.data.commentCount == 0 &&
+        (!('shareCount' in request.resource.data) || request.resource.data.shareCount == 0) &&
         request.resource.data.createdAt == request.time &&
         request.resource.data.updatedAt == request.time;
 
@@ -713,6 +838,7 @@ service cloud.firestore {
             )
           ) ||
           (
+            isNotBanned() &&
             request.resource.data.updatedAt == request.time &&
             (
               (
@@ -723,9 +849,11 @@ service cloud.firestore {
               ) ||
               (
                 request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-                  'likedUids', 'amanCount', 'commentCount', 'updatedAt'
+                  'reactions', 'likedUids', 'amanCount', 'commentCount', 'shareCount', 'updatedAt'
                 ]) &&
-                request.resource.data.likedUids.removeAll(resource.data.likedUids).hasOnly([request.auth.uid])
+                request.resource.data.likedUids.removeAll(resource.data.likedUids).hasOnly([request.auth.uid]) &&
+                resource.data.likedUids.removeAll(request.resource.data.likedUids).hasOnly([request.auth.uid]) &&
+                isValidPostReactionsDiff(request.resource.data, resource.data, request.auth.uid)
               )
             )
           )
@@ -919,6 +1047,50 @@ service cloud.firestore {
         );
 
       allow delete: if isAdmin();
+    }
+
+    // Public Community Follow Graph (deterministic ID '{followerUid}_{followingUid}')
+    match /community_follows/{followId} {
+      allow read: if true;
+
+      allow create: if isAuthenticated() &&
+        isNotBanned() &&
+        isValidCommunityFollow(request.resource.data, followId) &&
+        request.resource.data.createdAt == request.time;
+
+      allow update: if false;
+
+      allow delete: if isAuthenticated() &&
+        (resource.data.followerUid == request.auth.uid || isAdmin());
+    }
+
+    // Public Community Friendships (deterministic sorted ID '{uid1}_{uid2}')
+    match /community_friends/{pairId} {
+      allow read: if true;
+
+      allow create: if isAuthenticated() &&
+        isNotBanned() &&
+        isValidCommunityFriend(request.resource.data, pairId) &&
+        request.resource.data.requesterUid == request.auth.uid &&
+        request.resource.data.recipientUid != request.auth.uid &&
+        request.resource.data.status == 'pending' &&
+        notBlockedPair(request.resource.data.requesterUid, request.resource.data.recipientUid) &&
+        request.resource.data.createdAt == request.time &&
+        request.resource.data.updatedAt == request.time;
+
+      allow update: if isAuthenticated() &&
+        isNotBanned() &&
+        isValidCommunityFriend(request.resource.data, pairId) &&
+        resource.data.status == 'pending' &&
+        request.auth.uid == resource.data.recipientUid &&
+        request.resource.data.status == 'accepted' &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt']) &&
+        areImmutableFieldsUnchanged(['participants', 'requesterUid', 'recipientUid', 'createdAt']) &&
+        request.resource.data.createdAt == resource.data.createdAt &&
+        request.resource.data.updatedAt == request.time;
+
+      allow delete: if isAuthenticated() &&
+        (request.auth.uid in resource.data.participants || isAdmin());
     }
 
     // Default deny all other collections and paths

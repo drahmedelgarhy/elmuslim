@@ -1,0 +1,369 @@
+/* ============================================================================
+   ELMUSLIM SOCIAL COMMUNITY v6 — Facebook / Instagram / Threads Pure White UX
+   ============================================================================ */
+
+.community-shell {
+  max-width: 680px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-bottom: 24px;
+}
+
+/* Pure White Header Bar (Instagram / Threads Minimalism) */
+.social-top-header {
+  background: #FFFFFF;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: 20px;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+}
+html[data-theme="night"] .social-top-header,
+html[data-theme="night"] .social-tabs-bar,
+html[data-theme="night"] .social-composer-card,
+html[data-theme="night"] .social-post-card,
+html[data-theme="night"] .social-profile-card,
+html[data-theme="night"] .social-person-card,
+html[data-theme="night"] .social-dm-card {
+  background: #161B22 !important;
+  border-color: rgba(255, 255, 255, 0.09) !important;
+  color: #F8FAFC !important;
+}
+
+/* Official Facebook/Instagram Blue Verified Checkmark */
+.fb-verified-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+  flex-shrink: 0;
+  margin-inline-start: 2px;
+}
+
+/* Clean White Segmented Tabs */
+.social-tabs-bar {
+  background: #FFFFFF;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: 18px;
+  padding: 6px;
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+}
+.social-tabs-bar::-webkit-scrollbar { display: none; }
+.social-tab-pill {
+  flex: 1 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 8px 13px;
+  border-radius: 13px;
+  border: none;
+  background: transparent;
+  color: #475569;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+.social-tab-pill:hover {
+  background: #F1F5F9;
+  color: #0F172A;
+}
+.social-tab-pill.active {
+  background: #0F172A;
+  color: #FFFFFF;
+}
+html[data-theme="night"] .social-tab-pill { color: #94A3B8; }
+html[data-theme="night"] .social-tab-pill.active { background: #1877F2; color: #FFFFFF; }
+
+/* Pure White Composer & Post Cards */
+.social-composer-card,
+.social-post-card,
+.social-profile-card,
+.social-person-card,
+.social-dm-card {
+  background: #FFFFFF !important;
+  border: 1px solid rgba(15, 23, 42, 0.08) !important;
+  border-radius: 20px !important;
+  padding: 15px 16px !important;
+  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.04) !important;
+}
+.social-post-card {
+  margin-bottom: 12px;
+  position: relative;
+}
+.social-post-card.is-pinned {
+  border-color: rgba(24, 119, 242, 0.35) !important;
+}
+
+/* Circular Avatar (supports real uploaded photo or crisp initial) */
+.social-avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 16px;
+  color: #FFFFFF;
+  flex-shrink: 0;
+  overflow: hidden;
+  border: 1.5px solid rgba(15, 23, 42, 0.08);
+  cursor: pointer;
+  object-fit: cover;
+  transition: transform 0.15s ease;
+}
+.social-avatar:active { transform: scale(0.95); }
+.social-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.social-avatar-lg {
+  width: 88px;
+  height: 88px;
+  font-size: 32px;
+  border: 3px solid #FFFFFF;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.14);
+}
+.social-author-link {
+  background: none;
+  border: none;
+  padding: 0;
+  font-family: inherit;
+  font-weight: 800;
+  font-size: 14.5px;
+  color: inherit;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  text-align: start;
+}
+.social-author-link:hover { text-decoration: underline; }
+
+/* Post Image (Instagram / Facebook crisp framing) */
+.social-post-image {
+  width: 100%;
+  max-height: 460px;
+  object-fit: cover;
+  border-radius: 14px;
+  margin-top: 10px;
+  border: 1px solid rgba(15, 23, 42, 0.07);
+  display: block;
+}
+
+/* Facebook-Style Reaction Summary Strip */
+.fb-react-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 2px 7px;
+  margin-top: 6px;
+  font-size: 12.5px;
+  color: #64748B;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.07);
+}
+.fb-react-icons-stack {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.fb-react-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: #F1F5F9;
+  font-size: 12px;
+  border: 1.5px solid #FFFFFF;
+  margin-inline-end: -4px;
+}
+
+/* Facebook-Style 3-Column Action Bar + Floating Reaction Picker */
+.fb-action-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  padding-top: 6px;
+}
+.fb-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 6px;
+  border-radius: 10px;
+  border: none;
+  background: transparent;
+  color: #475569;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.14s ease, transform 0.12s ease;
+}
+.fb-action-btn:hover { background: #F1F5F9; }
+.fb-action-btn:active { transform: scale(0.96); }
+.fb-action-btn.react-like { color: #1877F2; }
+.fb-action-btn.react-love { color: #E11D48; }
+.fb-action-btn.react-care { color: #D97706; }
+.fb-action-btn.react-haha { color: #D97706; }
+.fb-action-btn.react-angry { color: #EA580C; }
+.fb-action-btn.react-unlike { color: #475569; background: #F1F5F9; }
+html[data-theme="night"] .fb-action-btn { color: #CBD5E1; }
+html[data-theme="night"] .fb-action-btn:hover { background: rgba(255, 255, 255, 0.08); }
+
+/* Floating 6-Reaction Picker Tray */
+.fb-reaction-tray {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  inset-inline-start: 0;
+  z-index: 45;
+  display: none;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 8px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.18);
+  animation: fbTrayPop 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.fb-reaction-tray.open { display: inline-flex; }
+html[data-theme="night"] .fb-reaction-tray {
+  background: #1F2937;
+  border-color: rgba(255, 255, 255, 0.14);
+}
+@keyframes fbTrayPop {
+  from { opacity: 0; transform: translateY(8px) scale(0.92); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.fb-react-choice {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  font-size: 22px;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+.fb-react-choice:hover {
+  transform: scale(1.28) translateY(-4px);
+  background: #F1F5F9;
+}
+.fb-react-choice.selected {
+  background: rgba(24, 119, 242, 0.14);
+  box-shadow: 0 0 0 2px #1877F2;
+}
+
+/* Profile Stats Row (Instagram / Threads Style) */
+.profile-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin: 14px 0;
+  padding: 12px 8px;
+  border-radius: 16px;
+  background: #F8FAFC;
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  text-align: center;
+}
+html[data-theme="night"] .profile-stats-grid {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+.profile-stat-num {
+  display: block;
+  font-size: 17px;
+  font-weight: 800;
+  color: #0F172A;
+}
+html[data-theme="night"] .profile-stat-num { color: #F8FAFC; }
+.profile-stat-lbl {
+  font-size: 11.5px;
+  color: #64748B;
+  font-weight: 600;
+}
+
+/* People & Friend Cards */
+.people-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 10px;
+}
+.social-btn-blue {
+  background: #1877F2;
+  color: #FFFFFF;
+  border: none;
+  border-radius: 11px;
+  padding: 7px 13px;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.social-btn-blue:hover { background: #166FE5; }
+.social-btn-gray {
+  background: #F1F5F9;
+  color: #0F172A;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  border-radius: 11px;
+  padding: 7px 13px;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+html[data-theme="night"] .social-btn-gray {
+  background: rgba(255, 255, 255, 0.08);
+  color: #F8FAFC;
+}
+
+/* Clean DM Chat Bubbles */
+.dm-bubble-me {
+  align-self: flex-start;
+  background: #1877F2;
+  color: #FFFFFF;
+  padding: 9px 13px;
+  border-radius: 18px 18px 4px 18px;
+  max-width: 82%;
+  font-size: 14px;
+  line-height: 1.65;
+}
+.dm-bubble-peer {
+  align-self: flex-end;
+  background: #F1F5F9;
+  color: #0F172A;
+  padding: 9px 13px;
+  border-radius: 18px 18px 18px 4px;
+  max-width: 82%;
+  font-size: 14px;
+  line-height: 1.65;
+}
+html[data-theme="night"] .dm-bubble-peer {
+  background: #1F2937;
+  color: #F8FAFC;
+}

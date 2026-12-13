@@ -708,8 +708,8 @@
         <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;">
           <button type="button" class="list-card" data-bento-go="community" style="padding:14px 12px;text-align:right;background:linear-gradient(135deg,#073B2C,#0E6B50);color:#fff;border:none;">
             <div style="font-size:18px;margin-bottom:4px;">🤝💬</div>
-            <div style="font-weight:700;font-size:14px;">مجتمع المسلم والرسائل</div>
-            <div style="font-size:11.5px;opacity:0.86;">بوستات وصور وتواصل وختمة</div>
+            <div style="font-weight:700;font-size:14px;">مجتمع المسلم</div>
+            <div style="font-size:11.5px;opacity:0.86;">منشورات وصور وتدبر وختمة</div>
           </button>
           <button type="button" class="list-card" data-bento-go="qibla" style="padding:14px 12px;text-align:right;background:linear-gradient(135deg,#092D22,#145A43);color:#FDE68A;border:none;">
             <div style="font-size:18px;margin-bottom:4px;">🕋✨</div>
@@ -1687,18 +1687,9 @@
       frSnap?.forEach((d) => frs.push({ id: d.id, ...d.data() }));
       commState.friends = frs;
 
-      // Load DM threads & ensure own profile if signed in
-      if (u?.uid) {
-        const tSnap = await fsMod
-          .getDocs(fsMod.query(fsMod.collection(db, 'community_threads'), fsMod.where('participants', 'array-contains', u.uid), fsMod.limit(30)))
-          .catch(() => null);
-        const ths = [];
-        tSnap?.forEach((d) => ths.push({ id: d.id, ...d.data() }));
-        ths.sort((a, b) => ((b.updatedAt?.seconds || 0) - (a.updatedAt?.seconds || 0)));
-        commState.threads = ths;
-        if (!commState.profilesMap[u.uid]) {
-          ensureMyCommunityProfile().catch(() => {});
-        }
+      // Ensure own profile if signed in (1-on-1 DMs disabled for Apple Guideline 2.5.19 compliance)
+      if (u?.uid && !commState.profilesMap[u.uid]) {
+        ensureMyCommunityProfile().catch(() => {});
       }
     } finally {
       commState.loadingFeed = false;
@@ -1706,62 +1697,6 @@
         getApp().rerender();
       }
     }
-  }
-
-  function openDirectMessageWith(peerUid, peerName) {
-    const app = getApp();
-    const u = currentUser();
-    if (!u?.uid) {
-      app?.toast('سجّل الدخول بحساب Apple أو Google أولاً لمراسلة الأعضاء');
-      app?.openAuthModal();
-      return;
-    }
-    if (peerUid === u.uid || peerUid.startsWith('elmuslim_')) return;
-    if (commState.blockedMap[peerUid]) {
-      app?.toast('هذا العضو ضمن قائمة الحظر لديك.');
-      return;
-    }
-    const threadId = [u.uid, peerUid].sort().join('_');
-    commState.subTab = 'messages';
-    commState.activeThreadId = threadId;
-    commState.activePeerUid = peerUid;
-    commState.activePeerName = peerName || 'عضو المسلم';
-    commState.activeMessages = [];
-    subscribeActiveDmMessages(threadId);
-    app?.rerender();
-  }
-
-  async function subscribeActiveDmMessages(threadId) {
-    if (commState.dmUnsub) {
-      try {
-        commState.dmUnsub();
-      } catch {}
-      commState.dmUnsub = null;
-    }
-    if (!threadId) return;
-    const fb = await getFb();
-    if (!fb) return;
-    const { db, fsMod } = fb;
-    const tRef = fsMod.doc(db, 'community_threads', threadId);
-    const tSnap = await fsMod.getDoc(tRef).catch(() => null);
-    if (!tSnap || !tSnap.exists()) {
-      commState.activeMessages = [];
-      if (getApp()?.getState()?.view === 'community') getApp().rerender();
-      return;
-    }
-    const q = fsMod.query(fsMod.collection(db, 'community_threads', threadId, 'messages'), fsMod.orderBy('createdAt', 'asc'), fsMod.limit(80));
-    commState.dmUnsub = fsMod.onSnapshot(
-      q,
-      (snap) => {
-        const msgs = [];
-        snap.forEach((d) => msgs.push({ id: d.id, ...d.data() }));
-        commState.activeMessages = msgs;
-        if (getApp()?.getState()?.view === 'community' && commState.subTab === 'messages') {
-          getApp().rerender();
-        }
-      },
-      () => {}
-    );
   }
 
   function renderPostCardHTML(p, u, isAdmin) {
@@ -1811,8 +1746,7 @@
           <div style="display:flex;align-items:center;gap:4px;flex-shrink:0;">
             ${
               !isMine && !p.isSeed
-                ? `<button type="button" class="social-btn-gray" data-dm-member="${esc(p.authorUid)}" data-dm-name="${esc(authorName)}" title="مراسلة" style="padding:5px 8px;font-size:12px;">✉️</button>
-                   <button type="button" class="social-btn-gray" data-report-post="${esc(p.id)}" data-report-uid="${esc(p.authorUid)}" title="إبلاغ" style="padding:5px 8px;font-size:12px;">🚩</button>
+                ? `<button type="button" class="social-btn-gray" data-report-post="${esc(p.id)}" data-report-uid="${esc(p.authorUid)}" title="إبلاغ" style="padding:5px 8px;font-size:12px;">🚩</button>
                    <button type="button" class="social-btn-gray" data-block-uid="${esc(p.authorUid)}" data-block-name="${esc(authorName)}" title="حظر" style="padding:5px 8px;font-size:12px;">🚫</button>`
                 : ''
             }
@@ -2017,7 +1951,6 @@
                           <div style="display:flex;gap:6px;flex-wrap:wrap;">
                             <button type="button" class="${following ? 'social-btn-gray' : 'social-btn-blue'}" data-toggle-follow="${esc(m.uid)}" data-follow-name="${esc(m.displayName || 'عضو')}" style="flex:1;">${following ? 'تتابعه ✓' : '+ متابعة'}</button>
                             ${friendBtn}
-                            <button type="button" class="social-btn-gray" data-dm-member="${esc(m.uid)}" data-dm-name="${esc(m.displayName || 'عضو')}" title="مراسلة">✉️</button>
                           </div>
                         </div>
                       `;
@@ -2083,9 +2016,9 @@
                   </label>`
                 : ''
             }
-            <div style="display:flex;align-items:center;gap:5px;justify-content:center;margin-top:4px;">
+            <div style="display:flex;align-items:center;gap:5px;justify-content:center;margin-top:4px;flex-wrap:wrap;">
               <strong style="font-size:19px;">${esc(prof.displayName || 'عضو المسلم')}</strong>
-              ${isMe && isAdmin ? VERIFIED_BADGE : ''}
+              ${isMe && isAdmin ? VERIFIED_BADGE : prof?.isPlus ? (window.ElmuslimPlus?.renderBadgeHtml?.(false) || '') : ''}
             </div>
             <p style="margin:0;font-size:13.5px;color:#64748B;max-width:460px;">${esc(prof.bio || 'عضو في مجتمع المسلم')}</p>
           </div>
@@ -2102,7 +2035,6 @@
               ? `<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
                   <button type="button" class="${following ? 'social-btn-gray' : 'social-btn-blue'}" data-toggle-follow="${esc(targetUid)}" data-follow-name="${esc(prof.displayName)}" style="min-width:110px;">${following ? 'تتابعه ✓' : '+ متابعة'}</button>
                   ${friendActionBtn}
-                  <button type="button" class="social-btn-gray" data-dm-member="${esc(targetUid)}" data-dm-name="${esc(prof.displayName)}">💬 مراسلة</button>
                 </div>`
               : `<form id="comm-profile-edit-form" style="display:flex;flex-direction:column;gap:8px;margin-top:10px;padding-top:12px;border-top:1px solid rgba(15,23,42,0.08);">
                   <div style="font-size:13px;font-weight:800;color:#0F172A;">تعديل بيانات البروفايل</div>
@@ -2152,7 +2084,7 @@
                 <h1 style="margin:0;font-size:18px;font-weight:800;">مجتمع المسلم</h1>
                 ${isAdmin ? VERIFIED_BADGE : ''}
               </div>
-              <div style="font-size:12px;color:#64748B;">منشورات • صور • أصدقاء • متابعة • رسائل مباشرة</div>
+              <div style="font-size:12px;color:#64748B;">منشورات • صور • أصدقاء • متابعة • ختمة جماعية</div>
             </div>
           </div>
           ${
@@ -2167,7 +2099,6 @@
           <button type="button" class="social-tab-pill ${sub === 'feed' ? 'active' : ''}" data-comm-tab="feed">🏠 الرئيسية</button>
           <button type="button" class="social-tab-pill ${sub === 'people' ? 'active' : ''}" data-comm-tab="people">👥 الأشخاص${incomingCount ? ` (${toArNum(incomingCount)})` : ''}</button>
           <button type="button" class="social-tab-pill ${sub === 'profile' ? 'active' : ''}" data-comm-tab="profile">👤 بروفايلي</button>
-          <button type="button" class="social-tab-pill ${sub === 'messages' ? 'active' : ''}" data-comm-tab="messages">💬 الرسائل</button>
           <button type="button" class="social-tab-pill ${sub === 'reels' ? 'active' : ''}" data-comm-tab="reels">🎬 ريلز</button>
           <button type="button" class="social-tab-pill ${sub === 'khatmah' ? 'active' : ''}" data-comm-tab="khatmah">📖 الختمة</button>
         </div>
@@ -2181,7 +2112,7 @@
               !u
                 ? `
               <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
-                <div style="font-size:13.5px;color:#475569;">سجّل دخولك عبر Apple أو Google للنشر والتفاعل وإضافة الأصدقاء والمراسلة.</div>
+                <div style="font-size:13.5px;color:#475569;">سجّل دخولك عبر Apple أو Google للنشر والتفاعل وإضافة الأصدقاء.</div>
                 <button type="button" class="social-btn-blue" id="btn-comm-open-auth" style="padding:8px 16px;">تسجيل الدخول</button>
               </div>
             `
@@ -2265,152 +2196,7 @@
                 ? renderProfileTabHTML(u, isAdmin)
                 : sub === 'reels'
                   ? renderReelsHTML(u, isAdmin)
-                  : sub === 'messages'
-                    ? renderDirectMessagesHTML(u)
-                    : renderSharedKhatmahHTML(u)
-        }
-      </div>
-    `;
-  }
-
-  function renderDirectMessagesHTML(u) {
-    if (!u) {
-      return `
-        <div class="card" style="padding:28px 20px;text-align:center;">
-          <strong style="font-size:17px;display:block;margin-bottom:8px;">صندوق الرسائل الخاصة بين الأعضاء</strong>
-          <p style="margin:0 0 14px;font-size:14px;color:var(--ink-secondary);">سجّل الدخول بحسابك لبدء محادثات خاصة نصية ومصوّرة مع أعضاء مجتمع المسلم بأمانٍ وخصوصية.</p>
-          <button type="button" class="btn btn-primary" id="btn-dm-signin">تسجيل الدخول الآن</button>
-        </div>
-      `;
-    }
-
-    if (commState.activeThreadId && commState.activePeerUid) {
-      return `
-        <div class="card" style="padding:16px;display:flex;flex-direction:column;gap:12px;">
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding-bottom:10px;border-bottom:1px solid var(--border-hairline);flex-wrap:wrap;">
-            <div style="display:flex;align-items:center;gap:8px;">
-              <button type="button" class="btn btn-soft" id="btn-dm-back" style="padding:6px 11px;font-size:12.5px;">→ رجوع</button>
-              <strong style="font-size:15.5px;">${esc(commState.activePeerName)}</strong>
-            </div>
-            <div style="display:flex;gap:6px;">
-              <button type="button" class="btn btn-soft" data-report-post="thread_${esc(commState.activeThreadId)}" data-report-uid="${esc(commState.activePeerUid)}" style="padding:5px 9px;font-size:11.5px;">🚩 إبلاغ</button>
-              <button type="button" class="btn btn-soft" data-block-uid="${esc(commState.activePeerUid)}" data-block-name="${esc(commState.activePeerName)}" style="padding:5px 9px;font-size:11.5px;color:#B91C1C;">🚫 حظر</button>
-            </div>
-          </div>
-
-          <div id="el-dm-messages-box" style="display:flex;flex-direction:column;gap:8px;min-height:220px;max-height:380px;overflow-y:auto;padding:6px 2px;">
-            ${
-              commState.activeMessages.length
-                ? commState.activeMessages
-                    .map((m) => {
-                      const mine = m.senderUid === u.uid;
-                      return `
-                      <div class="dm-bubble ${mine ? 'mine' : 'theirs'}">
-                        ${m.text ? `<div>${esc(m.text)}</div>` : ''}
-                        ${m.imageDataUrl ? `<img src="${esc(m.imageDataUrl)}" alt="صورة مرفقة" style="max-width:100%;max-height:210px;border-radius:12px;margin-top:6px;display:block;" />` : ''}
-                        <div style="font-size:10.5px;opacity:0.75;margin-top:4px;">${esc(formatTimeAgo(m.createdAt))}</div>
-                      </div>
-                    `;
-                    })
-                    .join('')
-                : '<div style="margin:auto;text-align:center;font-size:13px;color:var(--ink-tertiary);">ابدأ المحادثة بتحية الإسلام: السلام عليكم ورحمة الله وبركاته</div>'
-            }
-          </div>
-
-          ${
-            commState.dmDraftImage
-              ? `<div style="position:relative;align-self:flex-start;">
-                  <img src="${esc(commState.dmDraftImage)}" alt="صورة" style="height:84px;border-radius:10px;" />
-                  <button type="button" class="btn btn-soft" id="btn-dm-clear-img" style="padding:2px 7px;font-size:11px;">✕</button>
-                </div>`
-              : ''
-          }
-
-          <form id="el-dm-send-form" style="display:flex;gap:6px;align-items:center;">
-            <label class="btn btn-soft" style="padding:9px 11px;cursor:pointer;margin:0;" title="إرسال صورة">
-              📷
-              <input type="file" id="el-dm-photo-input" accept="image/*" style="display:none;" />
-            </label>
-            <input type="text" id="el-dm-input" class="search-input" maxlength="1200" placeholder="اكتب رسالتك بأدبٍ ومودة..." value="${esc(commState.dmDraftText)}" style="flex:1;padding:10px 13px;" />
-            <button type="submit" class="btn btn-primary" style="padding:10px 16px;font-weight:700;">إرسال</button>
-          </form>
-        </div>
-      `;
-    }
-
-    const blockedEntries = Object.entries(commState.blockedMap);
-    return `
-      <div style="display:flex;flex-direction:column;gap:14px;">
-        <div class="card" style="padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
-          <span style="font-size:13px;font-weight:700;">خصوصية استقبال الرسائل الخاصة:</span>
-          <select id="el-dm-policy-select" class="prayer-select" style="width:auto;height:38px;">
-            <option value="everyone" ${commState.dmPolicy === 'everyone' ? 'selected' : ''}>مسموح من أعضاء المجتمع</option>
-            <option value="none" ${commState.dmPolicy === 'none' ? 'selected' : ''}>إغلاق الرسائل الجديدة</option>
-          </select>
-        </div>
-
-        <div class="card" style="padding:16px;">
-          <strong style="display:block;font-size:15.5px;margin-bottom:10px;">💬 محادثاتك الحالية (${toArNum(commState.threads.length)})</strong>
-          ${
-            commState.threads.length
-              ? `<div style="display:flex;flex-direction:column;gap:8px;">
-                  ${commState.threads
-                    .map((th) => {
-                      const peerUid = (th.participants || []).find((x) => x !== u.uid) || '';
-                      if (commState.blockedMap[peerUid]) return '';
-                      const peerName = th.participantNames?.[peerUid] || 'عضو المسلم';
-                      return `
-                        <button type="button" class="dm-thread-item" data-open-thread="${esc(th.id)}" data-peer-uid="${esc(peerUid)}" data-peer-name="${esc(peerName)}">
-                          <div>
-                            <div style="font-weight:700;font-size:14.5px;">${esc(peerName)}</div>
-                            <div style="font-size:12.5px;color:var(--ink-secondary);margin-top:2px;">${esc(th.lastMessage || 'صورة مرفقة')}</div>
-                          </div>
-                          <span style="font-size:11.5px;color:var(--ink-tertiary);">${esc(formatTimeAgo(th.updatedAt))}</span>
-                        </button>
-                      `;
-                    })
-                    .join('')}
-                </div>`
-              : '<div style="font-size:13px;color:var(--ink-secondary);">لا توجد محادثات بعد — اختر أي عضوٍ من القائمة أدناه أو اضغط «💬 مراسلة» بجانب أي منشور لبدء التواصل.</div>'
-          }
-        </div>
-
-        <div class="card" style="padding:16px;">
-          <strong style="display:block;font-size:15px;margin-bottom:10px;">👥 أعضاء متاحون للتواصل (${toArNum(commState.members.filter((m) => m.dmPolicy !== 'none').length)})</strong>
-          <div style="display:flex;flex-wrap:wrap;gap:8px;">
-            ${
-              commState.members.filter((m) => m.dmPolicy !== 'none').length
-                ? commState.members
-                    .filter((m) => m.dmPolicy !== 'none')
-                    .map(
-                      (m) => `
-                    <button type="button" class="btn btn-soft" data-dm-member="${esc(m.uid)}" data-dm-name="${esc(m.displayName)}" style="padding:8px 13px;font-size:13px;">
-                      💬 ${esc(m.displayName)}
-                    </button>
-                  `
-                    )
-                    .join('')
-                : '<span style="font-size:12.5px;color:var(--ink-tertiary);">يظهر هنا الأعضاء فور تفعيلهم لملف المجتمع.</span>'
-            }
-          </div>
-        </div>
-
-        ${
-          blockedEntries.length
-            ? `
-          <div class="card" style="padding:14px 16px;">
-            <strong style="display:block;font-size:14px;margin-bottom:8px;">قائمة المحظورين (${toArNum(blockedEntries.length)})</strong>
-            <div style="display:flex;flex-wrap:wrap;gap:8px;">
-              ${blockedEntries
-                .map(
-                  ([bUid, bName]) =>
-                    `<button type="button" class="btn btn-soft" data-unblock-uid="${esc(bUid)}" style="padding:5px 10px;font-size:12px;">إلغاء حظر ${esc(bName)}</button>`
-                )
-                .join('')}
-            </div>
-          </div>
-        `
-            : ''
+                  : renderSharedKhatmahHTML(u)
         }
       </div>
     `;
@@ -3188,96 +2974,6 @@
         } catch {}
         app.toast('تم إلغاء الحظر.');
       };
-    });
-
-    // Direct Messages events
-    document.querySelectorAll('[data-dm-member]').forEach((b) => {
-      b.onclick = () => openDirectMessageWith(b.dataset.dmMember, b.dataset.dmName);
-    });
-    document.querySelectorAll('[data-open-thread]').forEach((b) => {
-      b.onclick = () => openDirectMessageWith(b.dataset.peerUid, b.dataset.peerName);
-    });
-    document.getElementById('btn-dm-back')?.addEventListener('click', () => {
-      if (commState.dmUnsub) {
-        commState.dmUnsub();
-        commState.dmUnsub = null;
-      }
-      commState.activeThreadId = '';
-      commState.activePeerUid = '';
-      app.rerender();
-    });
-    document.getElementById('el-dm-policy-select')?.addEventListener('change', async (e) => {
-      commState.dmPolicy = e.target.value;
-      await ensureMyCommunityProfile().catch(() => {});
-      app.toast('تم تحديث إعداد خصوصية الرسائل الخاصة ✓');
-    });
-    document.getElementById('el-dm-photo-input')?.addEventListener('change', async (e) => {
-      const f = e.target.files?.[0];
-      if (!f) return;
-      try {
-        commState.dmDraftImage = await compressImageFile(f);
-        app.rerender();
-      } catch (err) {
-        app.toast(err?.message || 'تعذّر إرفاق الصورة');
-      }
-    });
-    document.getElementById('btn-dm-clear-img')?.addEventListener('click', () => {
-      commState.dmDraftImage = '';
-      app.rerender();
-    });
-    document.getElementById('el-dm-input')?.addEventListener('input', (e) => {
-      commState.dmDraftText = e.target.value;
-    });
-    document.getElementById('el-dm-send-form')?.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const u = currentUser();
-      if (!u?.uid || !commState.activeThreadId || !commState.activePeerUid) return;
-      const txt = (document.getElementById('el-dm-input')?.value || commState.dmDraftText || '').trim();
-      const img = commState.dmDraftImage || '';
-      if (!txt && !img) return;
-      commState.dmDraftText = '';
-      commState.dmDraftImage = '';
-      try {
-        await ensureMyCommunityProfile();
-        const { db, fsMod } = await getFb();
-        const threadRef = fsMod.doc(db, 'community_threads', commState.activeThreadId);
-        const tSnap = await fsMod.getDoc(threadRef);
-        const participants = [u.uid, commState.activePeerUid].sort();
-        const namesMap = {
-          [u.uid]: displayNameFor(u),
-          [commState.activePeerUid]: commState.activePeerName || 'عضو المسلم',
-        };
-        const preview = (txt || '📷 صورة مرفقة').slice(0, 140);
-        if (!tSnap.exists()) {
-          await fsMod.setDoc(threadRef, {
-            participants,
-            participantNames: namesMap,
-            lastMessage: preview,
-            lastSenderUid: u.uid,
-            createdAt: fsMod.serverTimestamp(),
-            updatedAt: fsMod.serverTimestamp(),
-          });
-          subscribeActiveDmMessages(commState.activeThreadId);
-        } else {
-          await fsMod.updateDoc(threadRef, {
-            participantNames: namesMap,
-            lastMessage: preview,
-            lastSenderUid: u.uid,
-            updatedAt: fsMod.serverTimestamp(),
-          });
-        }
-        await fsMod.addDoc(fsMod.collection(db, 'community_threads', commState.activeThreadId, 'messages'), {
-          senderUid: u.uid,
-          senderName: displayNameFor(u),
-          text: txt,
-          imageDataUrl: img,
-          createdAt: fsMod.serverTimestamp(),
-        });
-        triggerHaptic('light');
-        app.rerender();
-      } catch {
-        app.toast('تعذّر إرسال الرسالة (قد يكون العضو أوقف استقبال الرسائل).');
-      }
     });
 
     // Shared 30-Juz Khatmah events

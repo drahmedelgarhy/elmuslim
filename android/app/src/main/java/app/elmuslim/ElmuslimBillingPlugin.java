@@ -9,6 +9,7 @@ import com.android.billingclient.api.BillingClient;
 import com.android.billingclient.api.BillingClientStateListener;
 import com.android.billingclient.api.BillingFlowParams;
 import com.android.billingclient.api.BillingResult;
+import com.android.billingclient.api.PendingPurchasesParams;
 import com.android.billingclient.api.ProductDetails;
 import com.android.billingclient.api.Purchase;
 import com.android.billingclient.api.PurchasesUpdatedListener;
@@ -48,7 +49,12 @@ public class ElmuslimBillingPlugin extends Plugin implements PurchasesUpdatedLis
             if (billingClient == null) {
                 billingClient = BillingClient.newBuilder(getContext())
                     .setListener(this)
-                    .enablePendingPurchases()
+                    .enablePendingPurchases(
+                        PendingPurchasesParams.newBuilder()
+                            .enableOneTimeProducts()
+                            .enablePrepaidPlans()
+                            .build()
+                    )
                     .build();
             }
             billingClient.startConnection(new BillingClientStateListener() {
@@ -87,7 +93,8 @@ public class ElmuslimBillingPlugin extends Plugin implements PurchasesUpdatedLis
                 .setProductList(prodList)
                 .build();
 
-            billingClient.queryProductDetailsAsync(params, (billingResult, detailsList) -> {
+            billingClient.queryProductDetailsAsync(params, (billingResult, queryResult) -> {
+                List<ProductDetails> detailsList = queryResult != null ? queryResult.getProductDetailsList() : null;
                 JSObject ret = new JSObject();
                 JSArray arr = new JSArray();
                 if (billingResult.getResponseCode() == BillingClient.BillingResponseCode.OK && detailsList != null) {
@@ -166,7 +173,8 @@ public class ElmuslimBillingPlugin extends Plugin implements PurchasesUpdatedLis
                         .build()
                 ))
                 .build();
-            billingClient.queryProductDetailsAsync(params, (res, list) -> {
+            billingClient.queryProductDetailsAsync(params, (res, queryResult) -> {
+                List<ProductDetails> list = queryResult != null ? queryResult.getProductDetailsList() : null;
                 if (res.getResponseCode() == BillingClient.BillingResponseCode.OK && list != null && !list.isEmpty()) {
                     ProductDetails pd = list.get(0);
                     productCache.put(pd.getProductId(), pd);

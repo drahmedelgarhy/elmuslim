@@ -1,6 +1,7 @@
 /* ============================================================================
-   ELMUSLIM HEADER, MOBILE & HOME EDITORIAL POLISH (v7.0)
-   Fixes header overlap, clipped account chip, empty hero void, and tile layout.
+   ELMUSLIM HEADER, MOBILE & HOME EDITORIAL POLISH (v7.1)
+   Uses exact DOM selectors (.nav-pills, #btn-live-chip, #el-home-bento-v4)
+   Zero overlap, zero clipped text, zero duplicate sections at EVERY width!
    ============================================================================ */
 
 /* 1. Rock-Solid Zero-Overlap Header Across Every Screen Width */
@@ -8,48 +9,56 @@
   display: flex !important;
   align-items: center !important;
   justify-content: space-between !important;
-  gap: 10px !important;
-  max-width: 1200px !important;
+  gap: 12px !important;
+  max-width: 1240px !important;
   margin: 0 auto !important;
-  padding: 8px 14px !important;
+  padding: 8px 16px !important;
   flex-wrap: nowrap !important;
 }
 
 #brand-home,
-.brand-lockup {
+.site-header .brand {
   flex: 0 0 auto !important;
   min-width: max-content !important;
   display: inline-flex !important;
   align-items: center !important;
   gap: 8px !important;
   position: relative !important;
-  z-index: 3 !important;
+  z-index: 4 !important;
 }
 
-/* Remove unnecessary production clutter icons from header */
+/* Remove redundant / clutter controls from the top header */
 #btn-phone-preview,
-#btn-mobile-academy {
+#btn-mobile-academy,
+#btn-live-chip,
+.live-prayer-chip {
   display: none !important;
 }
 
-.site-header .nav-rail {
-  flex: 1 1 auto !important;
+/* Clean, centered, never-clipped desktop navigation pills (6 crisp primary sections) */
+.site-header .nav-pills {
+  flex: 0 1 auto !important;
   min-width: 0 !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
-  gap: 3px !important;
-  overflow-x: auto !important;
-  scrollbar-width: none !important;
+  gap: 4px !important;
   padding: 4px !important;
+  overflow: visible !important;
 }
-.site-header .nav-rail::-webkit-scrollbar { display: none; }
 
-.site-header .nav-pill {
+/* Keep the top bar ultra-clean: 6 core items on desktop; التجويد والأطفال are right in the Home cards & More menu */
+.site-header .nav-pills .nav-pill[data-nav="academy"],
+.site-header .nav-pills .nav-pill[data-nav="kids"] {
+  display: none !important;
+}
+
+.site-header .nav-pills .nav-pill {
   flex: 0 0 auto !important;
   white-space: nowrap !important;
-  padding: 7px 11px !important;
-  font-size: 13px !important;
+  padding: 7px 13px !important;
+  font-size: 13.5px !important;
+  font-weight: 700 !important;
 }
 
 .site-header .header-actions {
@@ -58,6 +67,8 @@
   align-items: center !important;
   gap: 6px !important;
   flex-wrap: nowrap !important;
+  position: relative !important;
+  z-index: 4 !important;
 }
 
 #btn-auth-account {
@@ -72,22 +83,9 @@
   text-overflow: clip !important;
 }
 
-/* On medium laptops / tablets (< 1180px), trim secondary desktop pills & countdown chip so nothing EVER crowds */
-@media (max-width: 1180px) {
-  .header-countdown-pill,
-  #header-countdown-pill,
-  .site-header .nav-pill[data-nav="academy"],
-  .site-header .nav-pill[data-nav="library"],
-  .site-header .nav-pill[data-nav="kids"] {
-    display: none !important;
-  }
-}
-
-/* On Mobile & Small Tablets (<= 900px): Clean 2-side header + 6-tab bottom dock */
-@media (max-width: 900px) {
-  .site-header .nav-rail,
-  .header-countdown-pill,
-  #header-countdown-pill {
+/* On Tablets & Mobile (<= 960px): Hide desktop .nav-pills completely -> sleek 2-side header + 6-tab bottom dock */
+@media (max-width: 960px) {
+  .site-header .nav-pills {
     display: none !important;
   }
   .site-header .header-inner {
@@ -96,23 +94,16 @@
   }
 }
 
-/* 2. Balanced Compact Hero Sanctuary (No Wasted Empty Void!) */
+/* 2. Remove Duplicate Legacy Home Bento Section (already replaced by crisp 6-tile Quick Grid) */
+#el-home-bento-v4,
+.home-explore-bento {
+  display: none !important;
+}
+
+/* 3. Balanced Compact Hero Sanctuary */
 .hero-sanctuary {
-  padding: 20px 20px 18px !important;
+  padding: 20px 22px 18px !important;
   border-radius: 24px !important;
-}
-
-.hero-sanctuary .hero-grid,
-.hero-sanctuary .hero-top-grid {
-  align-items: center !important;
-  gap: 16px !important;
-}
-
-.hero-sanctuary .countdown-ring-card,
-.hero-sanctuary .next-prayer-box {
-  max-width: 260px !important;
-  margin-inline: auto !important;
-  padding: 16px 18px !important;
 }
 
 @media (max-width: 768px) {
@@ -130,7 +121,7 @@
   }
 }
 
-/* 3. Clean Horizontal Scrollable Mushaf 10-Theme Strip */
+/* 4. Clean Horizontal Scrollable Mushaf 10-Theme Strip */
 .mushaf-theme-swatches {
   display: flex !important;
   flex-wrap: nowrap !important;
@@ -146,7 +137,7 @@
   white-space: nowrap !important;
 }
 
-/* 4. Editorial Quick Feature Cards (Crisp Horizontal Alignment, Zero Awkward Empty Space) */
+/* 5. Editorial Quick Feature Cards (Crisp Horizontal Alignment, Zero Awkward Empty Space) */
 .home-quick-grid {
   display: grid !important;
   grid-template-columns: repeat(3, minmax(0, 1fr)) !important;

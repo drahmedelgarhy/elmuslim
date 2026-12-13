@@ -532,9 +532,9 @@
                     <circle cx="140" cy="140" r="56" fill="none" stroke="rgba(15,23,42,0.06)" stroke-width="1"/>
                     ${ticksSvg}
                     <text x="140" y="34" text-anchor="middle" font-size="13.5" fill="#0B5E47" font-weight="800">ش</text>
-                    <text x="140" y="256" text-anchor="middle" font-size="12.5" fill="#64748B" font-weight="700">ج</text>
-                    <text x="252" y="145" text-anchor="middle" font-size="12" fill="#64748B" font-weight="700">شرق</text>
-                    <text x="28" y="145" text-anchor="middle" font-size="12" fill="#64748B" font-weight="700">غرب</text>
+                    <text x="140" y="254" text-anchor="middle" font-size="12.5" fill="#64748B" font-weight="700">ج</text>
+                    <text x="244" y="145" text-anchor="middle" font-size="12" fill="#64748B" font-weight="700">شرق</text>
+                    <text x="36" y="145" text-anchor="middle" font-size="12" fill="#64748B" font-weight="700">غرب</text>
                   </svg>
                 </div>
 

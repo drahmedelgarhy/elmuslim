@@ -380,10 +380,19 @@ html[data-theme="night"] .qibla-swiss-card.is-aligned .qibla-align-pill {
   border: 1px solid var(--border-hairline, rgba(15, 23, 42, 0.07));
 }
 
-/* Remove yellow gold button styling on Qibla page header button too */
-#btn-preview-adhan.btn-gold {
+/* Remove yellow gold button styling globally for clean architectural emerald */
+.btn-gold,
+.btn.btn-gold,
+#btn-preview-adhan {
   background: var(--emerald, #0B5E47) !important;
+  background-image: none !important;
   color: #FFFFFF !important;
-  border: none !important;
+  border: 1px solid rgba(11, 94, 71, 0.25) !important;
+  box-shadow: 0 6px 16px -6px rgba(11, 94, 71, 0.35) !important;
+}
+.btn-gold:hover,
+.btn.btn-gold:hover,
+#btn-preview-adhan:hover {
+  background: #094D3A !important;
 }
 

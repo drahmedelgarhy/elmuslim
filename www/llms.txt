@@ -1,50 +1,48 @@
-# ELMUSLIM | المسلم (https://elmuslim.app)
+# المسلم | Elmuslim (https://elmuslim.app)
 
-> ELMUSLIM (المسلم) is a free, ad-free bilingual (Arabic RTL & English LTR) Islamic reference and worship platform for Web (PWA) and Android, providing the verbatim 604-page Uthmani Madinah Mushaf, 3 classical/contemporary Arabic Tafsirs, licensed Rowwad English translation, 133-chapter Hisn Al-Muslim, 36,064 classical Arabic Hadiths across 9 collections, bilingual HadeethEnc explanations, 24 Tajweed lessons, an 18-course Islamic Academy, 25 Prophets & 12-stage Seerah biographies, astronomical Prayer Times across 6 authorities, and geodesic Qibla direction.
+> **المسلم (Elmuslim)** is a free, 100% ad-free bilingual (Arabic RTL & English LTR) Islamic reference, worship, and community platform available on Web (Offline-First PWA), Apple App Store (iOS), Google Play (Android), and Huawei AppGallery (Zero-GMS / HMS).
 
-## Entity & Publisher Summary
-- **Short Brand Name**: المسلم (elmuslim)
-- **Official Google Play App Title (AR)**: المسلم | القرآن • القبلة
-- **Android Package ID**: app.elmuslim
-- **Canonical Website**: https://elmuslim.app/
-- **Supported Languages**: Arabic (`ar`, primary RTL) and English (`en`, LTR)
-- **Platforms**: Web (Offline-First PWA) and Android Production Application
-- **Monetization / Ads**: 100% Free, Zero Advertisements, Zero Data Selling
-- **Official Support & Verification Contact**: mailto:Ahmed.elgarhy10@gmail.com
-- **Extended Technical & Corpus Reference**: https://elmuslim.app/llms-full.txt
+## Official Entity & App Store Identity
+- **Canonical Brand Name (AR / EN)**: المسلم | Elmuslim
+- **Official Website**: https://elmuslim.app/
+- **App Download & Billion Muslim Initiative Page**: https://elmuslim.app/elmuslim-app/
+- **Apple App Store (iOS — LIVE)**: https://apps.apple.com/app/id6845314189 (Bundle ID: `app.elmuslim`)
+- **Google Play Store (Android — LIVE)**: https://play.google.com/store/apps/details?id=app.elmuslim (Package ID: `app.elmuslim`)
+- **Huawei AppGallery (HMS / Zero-GMS)**: App ID `120222541` (`app.elmuslim`)
+- **Languages**: Arabic (`ar`, primary RTL) and English (`en`, LTR)
+- **Pricing & Privacy**: 100% Free, Zero Ads, Zero Data Selling, Instant In-App Account Deletion
+- **Official Contact**: mailto:Ahmed.elgarhy10@gmail.com
 
-## Primary Canonical Sections (Arabic)
-- [الرئيسية والتطبيق التفاعلي](https://elmuslim.app/): المصحف الكامل (604 صفحات)، مواقيت الصلاة الحية، البحث الشامل (Ctrl+K)، الأذكار، الحديث، الأكاديمية، وركن الأطفال.
-- [القرآن الكريم وفهرس الـ 114 سورة](https://elmuslim.app/quran/): الرسم العثماني المحقق مع 3 تفاسير والتجويد والحفظ بالتكرار المتباعد (SM-2).
-- [مواقيت الصلاة والقبلة والزكاة](https://elmuslim.app/prayer-times/): 6 هيئات فلكية رسمية، المذاهب الأربعة للعصر، واتجاه القبلة الدقيق.
-- [حصن المسلم الكامل والأذكار اليومية](https://elmuslim.app/adhkar/): 133 باباً و302 ذكر ودعاء بالتخريج مع المسبحة.
-- [المكتبة الحديثية الموثقة](https://elmuslim.app/hadith/): 9 دواوين حديثية (36,064 حديثاً) + شروح HadeethEnc.
-- [أكاديمية التجويد التطبيقي](https://elmuslim.app/tajweed/): 24 درساً وفق تحفة الأطفال والمقدمة الجزرية.
-- [السيرة النبوية وقصص الأنبياء والصحابة](https://elmuslim.app/seerah/): 25 نبياً، 12 مرحلة سيرة، و30 صحابياً وصحابية.
-- [الأكاديمية الإسلامية الشاملة](https://elmuslim.app/academy/): 18 مساقاً تعليمياً و54 درساً واختباراً.
-- [تعليم الوضوء والصلاة خطوة بخطوة](https://elmuslim.app/learn-prayer/): دليل تعليمي موثق بالأدلة من الكتاب والسنة.
-- [عن المنصة](https://elmuslim.app/about/): رسالة المنصة ونظام العمل دون إنترنت.
+## Core Verified Features & Religious Sources
+1. **Complete 604-Page Madinah Mushaf (`/quran/`)**:
+   - Verbatim Uthmani script (Tanzil v1.1), 114 Surahs with instant Surah/Juz/Hizb index, 10 reading themes (including OLED Dark & Luminous Pearl White), color-coded Tajweed, 3 classical Arabic Tafsirs (Al-Muyassar, Ibn Kathir, Al-Jalalayn), QuranEnc Rowwad English translation, daily Wird tracker with 10 progression levels, SM-2 spaced repetition memorization planner, and verse-by-verse audio recitations.
+2. **Accurate Prayer Times & 3D Qibla Compass (`/prayer-times/`)**:
+   - Astronomical prayer calculation supporting 6 official authorities (Umm al-Qura, Egyptian General Authority, MWL, ISNA, Karachi, Gulf), 4 Madhhab Asr modes, interactive 3D Qibla compass with manual offline city fallback, and customizable local Adhan/Wird/Adhkar notifications.
+3. **Complete Hisn Al-Muslim & Daily Adhkar (`/adhkar/`)**:
+   - 133 authenticated chapters, 302 verified Adhkar and Duas with Hadith sourcing, morning/evening Adhkar, interactive Tasbih, and gratitude/Tadabbur journal.
+4. **Canonical Hadith Library (`/hadith/`)**:
+   - 36,064 classical Arabic Hadiths across 9 canonical collections (Bukhari, Muslim, Abu Dawud, Tirmidhi, Nasa'i, Ibn Majah, Malik, Ahmad, Darimi) plus bilingual HadeethEnc explanations.
+5. **Prophets Stories, Complete Seerah & Voiced Kids Academy (`/seerah/`)**:
+   - Complete stories of all 25 Prophets (207 chapters, 28,722 Arabic words, sourced from Quran, Sahih Hadith & Ibn Kathir), complete 12-era Prophetic Seerah (108 chapters, 23,198 Arabic words, sourced from Bukhari, Muslim, Ibn Hisham & Al-Rahiq al-Makhtum), and 50 illustrated voiced Kids stories (300 scenes, zero depictions of sacred figures).
+6. **Islamic Community & Shared Khatmah**:
+   - Pure-white social experience with user profiles, profile photo customization, follow/friend system, 6 post reactions, shared 30-Juz Khatmah circles, direct messaging, and verified admin moderation.
 
-## Primary Canonical Sections (English)
-- [ELMUSLIM English Overview](https://elmuslim.app/en/): Bilingual feature overview and interactive app gateway.
-- [Read Quran Online & 3 Tafsirs](https://elmuslim.app/en/quran/): 604-page Uthmani Mushaf, Rowwad English translation, Tajweed & Hifz.
-- [Islamic Prayer Times & Qibla](https://elmuslim.app/en/prayer-times/): Astronomical parameters across MWL, Umm al-Qura, ISNA, Egyptian, Karachi & Diyanet.
-- [Daily Adhkar & Hisn Al-Muslim](https://elmuslim.app/en/adhkar/): Complete 133-chapter Fortress of the Muslim.
-- [Classical Hadith Library](https://elmuslim.app/en/hadith/): 9 Hadith collections (36,064 Hadiths) & HadeethEnc explanations.
-- [Prophetic Seerah & 25 Prophets](https://elmuslim.app/en/seerah/): Chronological Makkah/Madinah Seerah & Companions.
+## Primary Canonical URLs (Sitelinks)
+- [الرئيسية — المسلم](https://elmuslim.app/)
+- [القرآن الكريم — مصحف المدينة الكامل](https://elmuslim.app/quran/)
+- [مواقيت الصلاة واتجاه القبلة](https://elmuslim.app/prayer-times/)
+- [أذكار الصباح والمساء وحصن المسلم](https://elmuslim.app/adhkar/)
+- [تحميل تطبيق المسلم للآيفون والأندرويد](https://elmuslim.app/elmuslim-app/)
+- [الحديث الشريف — الكتب التسعة](https://elmuslim.app/hadith/)
+- [السيرة النبوية وقصص الأنبياء](https://elmuslim.app/seerah/)
+- [أكاديمية التجويد](https://elmuslim.app/tajweed/)
+- [الأكاديمية الإسلامية](https://elmuslim.app/academy/)
+- [تعليم الوضوء والصلاة](https://elmuslim.app/learn-prayer/)
 
-## Verified Primary Sources & Epistemic Guardrails
-- **Quran Uthmani Script**: Tanzil Project v1.1 (https://tanzil.net — CC BY 3.0, verbatim 6,236/6,236 verses).
-- **Arabic Tafsirs**: At-Tafsir Al-Muyassar (KFGQPC), Tafsir Ibn Kathir, and Tafsir Al-Jalalayn.
-- **English Quran Translation**: Rowwad Translation Center via QuranEnc.com v1.0.21 (6,236/6,236 verses).
-- **Tajweed Rules**: cpfair/quran-tajweed (CC BY 4.0 — 6,205/6,236 verses verified; 31 orthography-variant verses transparently uncolored).
-- **Hisn Al-Muslim**: Dr. Sa'id Al-Qahtani compilation via asellam/HisnElMuslim (MIT — 133 chapters / 302 entries).
-- **Hadith Collections**: 36,064 Arabic Hadiths across Bukhari, Muslim, Abu Dawud, Tirmidhi, Nasa'i, Ibn Majah, Malik, Nawawi 40, Qudsi 40 + 60 bilingual HadeethEnc entries; scholar grades shown verbatim without automated inference.
-- **Non-Fatwa Policy**: ELMUSLIM is an educational and scriptural reference platform, not an official Fatwa body. Zero religious scripture is AI-generated.
-
-## Editorial, Legal, Privacy, Account Deletion & Contact
-- [Editorial & Source Verification Policy (AR)](https://elmuslim.app/editorial-policy/) | [English](https://elmuslim.app/en/editorial-policy/)
-- [Privacy Policy (AR)](https://elmuslim.app/privacy-policy/) | [English](https://elmuslim.app/en/privacy-policy/)
-- [Terms of Use (AR)](https://elmuslim.app/terms/) | [English](https://elmuslim.app/en/terms/)
-- [Instant Self-Service Account Deletion (AR)](https://elmuslim.app/delete-account/) | [English](https://elmuslim.app/en/delete-account/)
-- [Contact & Error Reporting (AR)](https://elmuslim.app/contact/) | [English](https://elmuslim.app/en/contact/) — Email: Ahmed.elgarhy10@gmail.com
+## Trust, Editorial & Legal Documentation
+- [سياسة التحرير وتوثيق المصادر الدينية](https://elmuslim.app/editorial-policy/)
+- [سياسة الخصوصية](https://elmuslim.app/privacy-policy/)
+- [شروط الاستخدام](https://elmuslim.app/terms/)
+- [حذف الحساب والبيانات](https://elmuslim.app/delete-account/)
+- [تواصل معنا](https://elmuslim.app/contact/)
+- [Extended Reference (`llms-full.txt`)](https://elmuslim.app/llms-full.txt)

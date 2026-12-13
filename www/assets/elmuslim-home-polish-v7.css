@@ -1,0 +1,206 @@
+/* ============================================================================
+   ELMUSLIM HEADER, MOBILE & HOME EDITORIAL POLISH (v7.0)
+   Fixes header overlap, clipped account chip, empty hero void, and tile layout.
+   ============================================================================ */
+
+/* 1. Rock-Solid Zero-Overlap Header Across Every Screen Width */
+.site-header .header-inner {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+  max-width: 1200px !important;
+  margin: 0 auto !important;
+  padding: 8px 14px !important;
+  flex-wrap: nowrap !important;
+}
+
+#brand-home,
+.brand-lockup {
+  flex: 0 0 auto !important;
+  min-width: max-content !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  position: relative !important;
+  z-index: 3 !important;
+}
+
+/* Remove unnecessary production clutter icons from header */
+#btn-phone-preview,
+#btn-mobile-academy {
+  display: none !important;
+}
+
+.site-header .nav-rail {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 3px !important;
+  overflow-x: auto !important;
+  scrollbar-width: none !important;
+  padding: 4px !important;
+}
+.site-header .nav-rail::-webkit-scrollbar { display: none; }
+
+.site-header .nav-pill {
+  flex: 0 0 auto !important;
+  white-space: nowrap !important;
+  padding: 7px 11px !important;
+  font-size: 13px !important;
+}
+
+.site-header .header-actions {
+  flex: 0 0 auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  flex-wrap: nowrap !important;
+}
+
+#btn-auth-account {
+  flex: 0 0 auto !important;
+  white-space: nowrap !important;
+  min-width: max-content !important;
+  padding: 6px 12px !important;
+}
+#btn-auth-account .account-chip-label {
+  max-width: none !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+}
+
+/* On medium laptops / tablets (< 1180px), trim secondary desktop pills & countdown chip so nothing EVER crowds */
+@media (max-width: 1180px) {
+  .header-countdown-pill,
+  #header-countdown-pill,
+  .site-header .nav-pill[data-nav="academy"],
+  .site-header .nav-pill[data-nav="library"],
+  .site-header .nav-pill[data-nav="kids"] {
+    display: none !important;
+  }
+}
+
+/* On Mobile & Small Tablets (<= 900px): Clean 2-side header + 6-tab bottom dock */
+@media (max-width: 900px) {
+  .site-header .nav-rail,
+  .header-countdown-pill,
+  #header-countdown-pill {
+    display: none !important;
+  }
+  .site-header .header-inner {
+    padding: 7px 12px !important;
+    gap: 8px !important;
+  }
+}
+
+/* 2. Balanced Compact Hero Sanctuary (No Wasted Empty Void!) */
+.hero-sanctuary {
+  padding: 20px 20px 18px !important;
+  border-radius: 24px !important;
+}
+
+.hero-sanctuary .hero-grid,
+.hero-sanctuary .hero-top-grid {
+  align-items: center !important;
+  gap: 16px !important;
+}
+
+.hero-sanctuary .countdown-ring-card,
+.hero-sanctuary .next-prayer-box {
+  max-width: 260px !important;
+  margin-inline: auto !important;
+  padding: 16px 18px !important;
+}
+
+@media (max-width: 768px) {
+  .hero-sanctuary {
+    padding: 16px 14px !important;
+    border-radius: 22px !important;
+  }
+  .hero-sanctuary h1 {
+    font-size: 20px !important;
+    line-height: 1.35 !important;
+  }
+  .hero-sanctuary p {
+    font-size: 13px !important;
+    line-height: 1.65 !important;
+  }
+}
+
+/* 3. Clean Horizontal Scrollable Mushaf 10-Theme Strip */
+.mushaf-theme-swatches {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  overflow-x: auto !important;
+  gap: 7px !important;
+  padding: 4px 2px 6px !important;
+  scrollbar-width: none !important;
+  -webkit-overflow-scrolling: touch !important;
+}
+.mushaf-theme-swatches::-webkit-scrollbar { display: none; }
+.mushaf-swatch-btn {
+  flex: 0 0 auto !important;
+  white-space: nowrap !important;
+}
+
+/* 4. Editorial Quick Feature Cards (Crisp Horizontal Alignment, Zero Awkward Empty Space) */
+.home-quick-grid {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+  margin-top: 12px !important;
+}
+
+@media (max-width: 720px) {
+  .home-quick-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 9px !important;
+  }
+}
+
+.home-quick-tile {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 11px !important;
+  padding: 13px 14px !important;
+  border-radius: 16px !important;
+  background: var(--bg-surface, #FFFFFF) !important;
+  border: 1px solid var(--border-hairline, rgba(15, 23, 42, 0.09)) !important;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03) !important;
+  text-align: right !important;
+  min-height: 58px !important;
+  transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease !important;
+}
+.home-quick-tile:hover {
+  border-color: rgba(11, 94, 71, 0.35) !important;
+  box-shadow: 0 6px 18px -8px rgba(6, 56, 42, 0.18) !important;
+  transform: translateY(-1px) !important;
+}
+.home-quick-tile-ico {
+  width: 36px !important;
+  height: 36px !important;
+  border-radius: 11px !important;
+  background: rgba(11, 94, 71, 0.08) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  font-size: 18px !important;
+  flex-shrink: 0 !important;
+}
+.home-quick-tile span:last-child {
+  font-size: 13.5px !important;
+  font-weight: 800 !important;
+  color: var(--ink-primary, #0F172A) !important;
+  line-height: 1.35 !important;
+}
+html[data-theme="night"] .home-quick-tile-ico {
+  background: rgba(16, 185, 129, 0.14) !important;
+}
+html[data-theme="night"] .home-quick-tile span:last-child {
+  color: #F8FAFC !important;
+}

@@ -195,3 +195,195 @@ html[data-theme="night"] .home-quick-tile-ico {
 html[data-theme="night"] .home-quick-tile span:last-child {
   color: #F8FAFC !important;
 }
+
+/* 6. Swiss-Apple Architectural Qibla Compass + Real 3D Kaaba (Zero Yellow!) */
+.qibla-swiss-card {
+  background: var(--bg-surface, #FFFFFF);
+  border: 1px solid var(--border-hairline, rgba(15, 23, 42, 0.09));
+  border-radius: 26px;
+  padding: 24px;
+  box-shadow: 0 12px 32px -18px rgba(15, 23, 42, 0.12);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+.qibla-swiss-card.is-aligned {
+  border-color: #10B981;
+  box-shadow: 0 14px 36px -14px rgba(16, 185, 129, 0.28);
+}
+.qibla-swiss-grid {
+  display: grid;
+  grid-template-columns: minmax(280px, 340px) 1fr;
+  gap: 28px;
+  align-items: center;
+}
+@media (max-width: 820px) {
+  .qibla-swiss-card { padding: 18px 14px; }
+  .qibla-swiss-grid { grid-template-columns: 1fr; gap: 18px; }
+}
+.qibla-dial-col {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.qibla-swiss-viewport {
+  position: relative;
+  width: 290px;
+  height: 290px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: pan-y;
+  user-select: none;
+}
+.qibla-swiss-top-marker {
+  position: absolute;
+  top: -2px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 7px solid transparent;
+  border-right: 7px solid transparent;
+  border-top: 10px solid #0B5E47;
+  z-index: 6;
+}
+.qibla-swiss-card.is-aligned .qibla-swiss-top-marker {
+  border-top-color: #10B981;
+}
+.qibla-swiss-plane {
+  position: relative;
+  width: 274px;
+  height: 274px;
+  border-radius: 999px;
+  background: radial-gradient(circle at 50% 40%, #FFFFFF 0%, #F8FAFC 70%, #EEF2F6 100%);
+  border: 2px solid rgba(15, 23, 42, 0.08);
+  box-shadow: inset 0 2px 10px rgba(15, 23, 42, 0.05), 0 12px 28px -12px rgba(15, 23, 42, 0.14);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+html[data-theme="night"] .qibla-swiss-plane {
+  background: radial-gradient(circle at 50% 40%, #1E293B 0%, #0F172A 100%);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+.qibla-swiss-card.is-aligned .qibla-swiss-plane {
+  border-color: #10B981;
+  box-shadow: 0 0 0 5px rgba(16, 185, 129, 0.16), 0 14px 30px -10px rgba(16, 185, 129, 0.32);
+}
+.qibla-swiss-bezel,
+.qibla-swiss-rotor {
+  position: absolute;
+  inset: 0;
+}
+.qibla-swiss-rotor {
+  transition: transform 0.12s linear;
+}
+.kaaba-real-anchor {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  width: 62px;
+  height: 62px;
+  margin-left: -31px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: rotate(var(--kaaba-counter-rot, 0deg));
+  transition: transform 0.12s linear;
+  z-index: 5;
+}
+.kaaba-real-halo {
+  position: absolute;
+  inset: -6px;
+  border-radius: 999px;
+  background: radial-gradient(circle, rgba(16, 185, 129, 0.42) 0%, rgba(16, 185, 129, 0) 70%);
+  opacity: 0;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+.qibla-swiss-card.is-aligned .kaaba-real-halo {
+  opacity: 1;
+  transform: scale(1.22);
+}
+.kaaba-real-img {
+  position: relative;
+  width: 60px;
+  height: 60px;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.28));
+  transition: transform 0.25s ease, filter 0.25s ease;
+}
+.qibla-swiss-card.is-aligned .kaaba-real-img {
+  transform: scale(1.1);
+  filter: drop-shadow(0 0 14px rgba(16, 185, 129, 0.72));
+}
+.qibla-info-col {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  text-align: right;
+}
+.qibla-city-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--bg-surface-soft, #F1F5F9);
+  color: var(--ink-primary, #0F172A);
+  font-size: 13px;
+  font-weight: 800;
+  border: 1px solid var(--border-hairline, rgba(15, 23, 42, 0.08));
+}
+.qibla-align-pill {
+  padding: 11px 16px;
+  border-radius: 14px;
+  background: var(--bg-surface-soft, #F1F5F9);
+  border: 1px solid var(--border-hairline, rgba(15, 23, 42, 0.09));
+  color: var(--ink-primary, #0F172A);
+  font-size: 14.5px;
+  font-weight: 700;
+  text-align: center;
+}
+.qibla-swiss-card.is-aligned .qibla-align-pill {
+  background: rgba(16, 185, 129, 0.12);
+  border-color: #10B981;
+  color: #065F46;
+}
+html[data-theme="night"] .qibla-swiss-card.is-aligned .qibla-align-pill {
+  color: #6EE7B7;
+}
+.qibla-metrics-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.qibla-metric-box {
+  background: var(--bg-surface-soft, #F8FAFC);
+  border: 1px solid var(--border-hairline, rgba(15, 23, 42, 0.07));
+  border-radius: 14px;
+  padding: 11px 10px;
+  text-align: center;
+}
+.qibla-metric-lbl {
+  display: block;
+  font-size: 11.5px;
+  color: var(--ink-tertiary, #64748B);
+  font-weight: 600;
+  margin-bottom: 3px;
+}
+.qibla-metric-val {
+  font-size: 16.5px;
+  font-weight: 800;
+  color: var(--ink-primary, #0F172A);
+}
+.qibla-manual-box {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--bg-surface-soft, #F8FAFC);
+  border: 1px solid var(--border-hairline, rgba(15, 23, 42, 0.07));
+}
+
+/* Remove yellow gold button styling on Qibla page header button too */
+#btn-preview-adhan.btn-gold {
+  background: var(--emerald, #0B5E47) !important;
+  color: #FFFFFF !important;
+  border: none !important;
+}
+

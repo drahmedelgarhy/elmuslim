@@ -507,95 +507,103 @@
 
     const wrapper = document.createElement('section');
     wrapper.style.marginBottom = '20px';
+    const ticksSvg = Array.from({ length: 72 }, (_, i) => {
+      const deg = i * 5;
+      const major = deg % 90 === 0;
+      const mid = deg % 30 === 0 && !major;
+      const r1 = major ? 124 : mid ? 128 : 132;
+      const sw = major ? 2.2 : mid ? 1.3 : 0.8;
+      const col = major ? '#0B5E47' : 'rgba(15,23,42,0.22)';
+      return `<line x1="140" y1="${140 - r1}" x2="140" y2="4" stroke="${col}" stroke-width="${sw}" transform="rotate(${deg} 140 140)"/>`;
+    }).join('');
+
     wrapper.innerHTML = `
-      <div class="qibla-3d-hero" id="el-qibla-3d-hero">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
-          <span style="font-size:12px;padding:4px 11px;border-radius:999px;background:rgba(255,255,255,0.12);color:#FDE68A;font-weight:700;">
-            📍 ${esc(city.name)}
-          </span>
-          <span style="font-size:12px;padding:4px 11px;border-radius:999px;background:rgba(255,255,255,0.1);color:rgba(255,255,255,0.88);" class="tabular">
-            زاوية القبلة: <strong>${esc(q.bearing)}°</strong> • المسافة: <strong>${esc(q.distKm ?? q.distanceKm ?? 0)} كم</strong>
-          </span>
-        </div>
+      <div class="qibla-swiss-card" id="el-qibla-3d-hero">
+        <div class="qibla-swiss-grid">
+          <!-- Left/Center: Precision Swiss Compass Dial + Real 3D Architectural Kaaba -->
+          <div class="qibla-dial-col">
+            <div class="qibla-swiss-viewport" id="el-qibla-3d-viewport">
+              <div class="qibla-swiss-top-marker" aria-hidden="true"></div>
+              <div class="qibla-swiss-plane" id="el-qibla-3d-plane">
+                <div class="qibla-swiss-bezel">
+                  <svg id="el-qibla-cardinal-svg" viewBox="0 0 280 280" style="width:100%;height:100%;transition:transform 0.12s linear;">
+                    <circle cx="140" cy="140" r="135" fill="none" stroke="rgba(15,23,42,0.1)" stroke-width="1.5"/>
+                    <circle cx="140" cy="140" r="102" fill="none" stroke="rgba(11,94,71,0.12)" stroke-width="1" stroke-dasharray="2 5"/>
+                    <circle cx="140" cy="140" r="56" fill="none" stroke="rgba(15,23,42,0.06)" stroke-width="1"/>
+                    ${ticksSvg}
+                    <text x="140" y="34" text-anchor="middle" font-size="13.5" fill="#0B5E47" font-weight="800">ش</text>
+                    <text x="140" y="256" text-anchor="middle" font-size="12.5" fill="#64748B" font-weight="700">ج</text>
+                    <text x="252" y="145" text-anchor="middle" font-size="12" fill="#64748B" font-weight="700">شرق</text>
+                    <text x="28" y="145" text-anchor="middle" font-size="12" fill="#64748B" font-weight="700">غرب</text>
+                  </svg>
+                </div>
 
-        <div id="el-qibla-sensor-pill" style="font-size:12px;color:rgba(255,255,255,0.78);margin-bottom:4px;">
-          جاري تهيئة البوصلة ثلاثية الأبعاد...
-        </div>
+                <!-- Precision Qibla Azimuth Rotor + Photorealistic 3D Kaaba -->
+                <div class="qibla-swiss-rotor" id="el-qibla-3d-rotor">
+                  <svg viewBox="0 0 280 280" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;">
+                    <line x1="140" y1="62" x2="140" y2="140" stroke="#0B5E47" stroke-width="3.2" stroke-linecap="round"/>
+                    <polygon points="140,56 146,72 134,72" fill="#0B5E47"/>
+                    <line x1="140" y1="140" x2="140" y2="206" stroke="rgba(15,23,42,0.18)" stroke-width="2" stroke-linecap="round"/>
+                    <circle cx="140" cy="140" r="7" fill="#FFFFFF" stroke="#0B5E47" stroke-width="3"/>
+                  </svg>
 
-        <div class="qibla-3d-viewport" id="el-qibla-3d-viewport">
-          <div class="qibla-top-pointer" aria-hidden="true"></div>
-          <div class="qibla-emerald-beam" aria-hidden="true"></div>
-
-          <div class="qibla-3d-plane" id="el-qibla-3d-plane">
-            <div class="qibla-3d-dial">
-              <svg id="el-qibla-cardinal-svg" viewBox="0 0 280 280" style="width:100%;height:100%;transition:transform 0.12s linear;">
-                <circle cx="140" cy="140" r="126" fill="none" stroke="rgba(232,192,110,0.28)" stroke-width="1.4" stroke-dasharray="3 6"/>
-                <circle cx="140" cy="140" r="92" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
-                <text x="140" y="26" text-anchor="middle" font-size="14" fill="#FDE68A" font-weight="700">ش (N)</text>
-                <text x="140" y="264" text-anchor="middle" font-size="13" fill="rgba(255,255,255,0.68)" font-weight="700">ج</text>
-                <text x="256" y="145" text-anchor="middle" font-size="12.5" fill="rgba(255,255,255,0.68)">شرق</text>
-                <text x="24" y="145" text-anchor="middle" font-size="12.5" fill="rgba(255,255,255,0.68)">غرب</text>
-              </svg>
-            </div>
-
-            <div class="qibla-3d-rotor" id="el-qibla-3d-rotor">
-              <!-- Golden/Emerald guidance needle pointing directly to 3D Kaaba -->
-              <svg viewBox="0 0 280 280" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;">
-                <defs>
-                  <linearGradient id="qiblaRayGrad" x1="0%" y1="0%" x2="0%" y2="100%">
-                    <stop offset="0%" stop-color="#34D399"/>
-                    <stop offset="55%" stop-color="#E8C06E"/>
-                    <stop offset="100%" stop-color="rgba(232,192,110,0.08)"/>
-                  </linearGradient>
-                </defs>
-                <polygon points="140,72 151,142 140,130 129,142" fill="url(#qiblaRayGrad)"/>
-                <polygon points="140,210 147,142 140,152 133,142" fill="rgba(255,255,255,0.22)"/>
-                <circle cx="140" cy="140" r="8" fill="#E8C06E" stroke="#06281E" stroke-width="2"/>
-              </svg>
-
-              <!-- Sculpted 3D Al-Kaaba Al-Musharrafa Monument -->
-              <div class="kaaba-3d-anchor" aria-label="مجسم الكعبة المشرفة ثلاثي الأبعاد">
-                <div class="kaaba-emerald-halo"></div>
-                <div class="kaaba-cube">
-                  <div class="kaaba-face front"></div>
-                  <div class="kaaba-face back"></div>
-                  <div class="kaaba-face right"></div>
-                  <div class="kaaba-face left"></div>
-                  <div class="kaaba-face top"></div>
+                  <div class="kaaba-3d-anchor kaaba-real-anchor" aria-label="الكعبة المشرفة ثلاثية الأبعاد">
+                    <div class="kaaba-real-halo"></div>
+                    <img src="/icons/kaaba-3d-real.png?v=1" alt="الكعبة المشرفة" class="kaaba-real-img" draggable="false" />
+                  </div>
                 </div>
               </div>
             </div>
           </div>
-        </div>
 
-        <div style="margin-bottom:12px;">
-          <span class="qibla-align-badge" id="el-qibla-align-badge">جاري تحديد اتجاه الكعبة المشرفة...</span>
-        </div>
+          <!-- Right/Bottom: Clean Telemetry, Guidance & Controls (Zero Yellow) -->
+          <div class="qibla-info-col">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+              <span class="qibla-city-chip">${esc(city.name)}</span>
+              <span id="el-qibla-sensor-pill" style="font-size:12px;color:var(--ink-tertiary, #64748B);font-weight:600;">
+                الوضع التفاعلي — المس البوصلة أو فعّل المستشعر
+              </span>
+            </div>
 
-        <div id="el-qibla-cal-hint" style="display:none;margin:0 auto 12px;max-width:340px;padding:9px 12px;border-radius:12px;background:rgba(232,192,110,0.16);border:1px solid rgba(232,192,110,0.38);font-size:12px;color:#FEF3C7;">
-          لزيادة دقة البوصلة المغناطيسية: حرّك الهاتف برفق على شكل رقم (8) بعيداً عن الأغطية المغناطيسية.
-        </div>
+            <div class="qibla-align-pill" id="el-qibla-align-badge">جاري تحديد اتجاه الكعبة المشرفة...</div>
 
-        <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;">
-          <button type="button" class="btn btn-gold" id="btn-el-qibla-activate" style="padding:9px 18px;font-size:13.5px;font-weight:700;">
-            🧭 تفعيل البوصلة ثلاثية الأبعاد
-          </button>
-          <button type="button" class="btn btn-glass" id="btn-el-qibla-gps-sync" style="padding:9px 15px;font-size:13px;background:rgba(255,255,255,0.13);color:#fff;border-color:rgba(255,255,255,0.22);">
-            📍 تحديث موقعي (GPS)
-          </button>
-        </div>
+            <div class="qibla-metrics-row">
+              <div class="qibla-metric-box">
+                <span class="qibla-metric-lbl">زاوية القبلة</span>
+                <strong class="qibla-metric-val tabular">${esc(q.bearing)}°</strong>
+              </div>
+              <div class="qibla-metric-box">
+                <span class="qibla-metric-lbl">المسافة لمكة</span>
+                <strong class="qibla-metric-val tabular">${esc(q.distKm ?? q.distanceKm ?? 0)} كم</strong>
+              </div>
+              <div class="qibla-metric-box">
+                <span class="qibla-metric-lbl">اتجاه الجهاز</span>
+                <strong class="qibla-metric-val tabular" id="el-qibla-heading-readout">${Math.round(qibla3D.heading)}°</strong>
+              </div>
+            </div>
 
-        <details style="margin-top:14px;text-align:right;background:rgba(0,0,0,0.22);border-radius:14px;padding:10px 14px;border:1px solid rgba(255,255,255,0.1);">
-          <summary style="cursor:pointer;font-size:12.5px;font-weight:700;color:#FDE68A;">
-            الضبط اليدوي والدليل الفلكي (اتجاه الجهاز الحالي: <span id="el-qibla-heading-readout" class="tabular">${Math.round(qibla3D.heading)}°</span>)
-          </summary>
-          <div style="padding-top:10px;">
-            <input type="range" id="el-qibla-manual-slider" min="0" max="359" value="${Math.round(qibla3D.heading)}" style="width:100%;accent-color:#34D399;" aria-label="تدوير البوصلة يدوياً" />
-            <div style="font-size:12px;color:rgba(255,255,255,0.78);margin-top:6px;line-height:1.7;">
-              تنحرف الكعبة المشرفة عن الشمال الحقيقي لمدينتك بزاوية <strong>${esc(q.bearing)}° (${esc(q.cardinalAr)})</strong> على مسافة كروية قدرها <strong>${esc(q.distKm ?? q.distanceKm ?? 0)} كم</strong>.
+            <div id="el-qibla-cal-hint" style="display:none;padding:9px 12px;border-radius:12px;background:#F1F5F9;border:1px solid rgba(15,23,42,0.1);font-size:12px;color:#334155;">
+              لزيادة دقة البوصلة المغناطيسية: حرّك الهاتف برفق على شكل رقم (8) بعيداً عن الأغطية المغناطيسية.
+            </div>
+
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary" id="btn-el-qibla-activate" style="flex:1;min-width:155px;height:42px;font-size:13.5px;font-weight:700;border-radius:12px;">
+                تفعيل البوصلة الحية
+              </button>
+              <button type="button" class="btn btn-soft" id="btn-el-qibla-gps-sync" style="flex:1;min-width:145px;height:42px;font-size:13px;font-weight:700;border-radius:12px;">
+                تحديث موقعي (GPS)
+              </button>
+            </div>
+
+            <div class="qibla-manual-box">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                <span style="font-size:12px;font-weight:700;color:var(--ink-secondary, #475569);">الضبط اليدوي للبوصلة</span>
+                <span style="font-size:11.5px;color:var(--ink-tertiary, #64748B);">${esc(q.cardinalAr || '')}</span>
+              </div>
+              <input type="range" id="el-qibla-manual-slider" min="0" max="359" value="${Math.round(qibla3D.heading)}" style="width:100%;accent-color:#0B5E47;" aria-label="تدوير البوصلة يدوياً" />
             </div>
           </div>
-        </details>
+        </div>
       </div>
     `;
 

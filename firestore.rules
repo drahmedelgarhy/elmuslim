@@ -26,6 +26,12 @@ rules_version = '2';
 //   - tasbihCount: int (required, 0..100000)
 //   - tasbihTotalToday: int (required, 0..1000000)
 //   - kidsStars: int (required, 0..1000000)
+//   - isPlus: bool (optional) - Elmuslim Plus active supporter entitlement
+//   - plusPlan: string (optional, enum: '' | 'monthly' | 'yearly' | 'lifetime')
+//   - plusStore: string (optional, enum: '' | 'apple' | 'google' | 'web' | 'admin')
+//   - plusProductId: string (optional, 0..80 chars)
+//   - plusExpiresAt: int (optional, 0..9999999999999, epoch ms)
+//   - plusUpdatedAt: int (optional, 0..9999999999999, epoch ms)
 //   - createdAt: timestamp (required, immutable, == request.time on create)
 //   - updatedAt: timestamp (required, == request.time on create and update)
 //
@@ -50,6 +56,8 @@ rules_version = '2';
 //   - coverColor: string (optional, 0..40 chars)
 //   - dmPolicy: string (required, enum: 'everyone' | 'none')
 //   - charterAccepted: bool (required)
+//   - isPlus: bool (optional) - Public Elmuslim Plus supporter badge flag
+//   - plusPlan: string (optional, enum: '' | 'monthly' | 'yearly' | 'lifetime')
 //   - createdAt: timestamp (required, immutable, == request.time on create)
 //   - updatedAt: timestamp (required, == request.time on create and update)
 //
@@ -301,6 +309,14 @@ service cloud.firestore {
       return val is int && val >= minVal && val <= maxVal;
     }
 
+    function isValidPlusPlan(val) {
+      return val is string && val in ['', 'monthly', 'yearly', 'lifetime'];
+    }
+
+    function isValidPlusStore(val) {
+      return val is string && val in ['', 'apple', 'google', 'web', 'admin'];
+    }
+
     function userDocExists(userId) {
       return exists(/databases/$(database)/documents/users/$(userId));
     }
@@ -376,6 +392,8 @@ service cloud.firestore {
           'theme', 'senior', 'cityId', 'reciterId',
           'mushafPage', 'memorizedPagesCsv', 'hiddenKeysCsv', 'hisnCountsCsv',
           'tasbihPresetIdx', 'tasbihCount', 'tasbihTotalToday', 'kidsStars',
+          'isPlus', 'plusPlan', 'plusStore', 'plusProductId',
+          'plusExpiresAt', 'plusUpdatedAt',
           'createdAt', 'updatedAt'
         ]) &&
         hasRequiredFields([
@@ -409,6 +427,12 @@ service cloud.firestore {
         isIntInRange(data.tasbihCount, 0, 100000) &&
         isIntInRange(data.tasbihTotalToday, 0, 1000000) &&
         isIntInRange(data.kidsStars, 0, 1000000) &&
+        (!('isPlus' in data) || data.isPlus is bool) &&
+        (!('plusPlan' in data) || isValidPlusPlan(data.plusPlan)) &&
+        (!('plusStore' in data) || isValidPlusStore(data.plusStore)) &&
+        (!('plusProductId' in data) || validStringLength(data.plusProductId, 0, 80)) &&
+        (!('plusExpiresAt' in data) || isIntInRange(data.plusExpiresAt, 0, 9999999999999)) &&
+        (!('plusUpdatedAt' in data) || isIntInRange(data.plusUpdatedAt, 0, 9999999999999)) &&
         data.createdAt is timestamp &&
         data.updatedAt is timestamp;
     }
@@ -429,7 +453,9 @@ service cloud.firestore {
       return hasOnlyAllowedFields([
           'uid', 'displayName', 'bio', 'avatarColor',
           'photoDataUrl', 'coverColor',
-          'dmPolicy', 'charterAccepted', 'createdAt', 'updatedAt'
+          'dmPolicy', 'charterAccepted',
+          'isPlus', 'plusPlan',
+          'createdAt', 'updatedAt'
         ]) &&
         hasRequiredFields([
           'uid', 'displayName', 'bio', 'avatarColor',
@@ -446,6 +472,8 @@ service cloud.firestore {
         data.dmPolicy is string &&
         data.dmPolicy in ['everyone', 'none'] &&
         data.charterAccepted is bool &&
+        (!('isPlus' in data) || data.isPlus is bool) &&
+        (!('plusPlan' in data) || isValidPlusPlan(data.plusPlan)) &&
         data.createdAt is timestamp &&
         data.updatedAt is timestamp;
     }

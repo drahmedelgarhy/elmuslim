@@ -6,6 +6,7 @@ import CoreLocation
 import CryptoKit
 import Security
 import UserNotifications
+import StoreKit
 import Capacitor
 
 // MARK: - SceneDelegate
@@ -121,8 +122,9 @@ class ElmuslimBridgeViewController: CAPBridgeViewController {
         // Default light Sanctuary header uses dark status bar icons/clock
         self.statusBarStyle = .darkContent
 
-        // Register native plugin instance (Pure SPM, zero Ruby/CocoaPods)
+        // Register native plugin instances (Pure SPM, zero Ruby/CocoaPods)
         bridge?.registerPluginInstance(ElmuslimNativePlugin())
+        bridge?.registerPluginInstance(ElmuslimBillingPlugin())
 
         let emeraldDeep = UIColor(red: 6.0 / 255.0, green: 40.0 / 255.0, blue: 30.0 / 255.0, alpha: 1.0)
         view.backgroundColor = emeraldDeep
@@ -1593,5 +1595,189 @@ class ElmuslimNativePlugin: CAPInstancePlugin,
             .replacingOccurrences(of: "+", with: "-")
             .replacingOccurrences(of: "/", with: "_")
             .replacingOccurrences(of: "=", with: "")
+    }
+}
+
+// MARK: - ElmuslimBillingPlugin (Native StoreKit 2 Subscriptions — Apple Guideline 3.1.2)
+
+@objc(ElmuslimBillingPlugin)
+public class ElmuslimBillingPlugin: CAPPlugin, CAPBridgedPlugin {
+    public let identifier = "ElmuslimBillingPlugin"
+    public let jsName = "ElmuslimBilling"
+    public let pluginMethods: [CAPPluginMethod] = [
+        CAPPluginMethod(name: "getProducts", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "purchase", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "restorePurchases", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "getStatus", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "manageSubscriptions", returnType: CAPPluginReturnPromise)
+    ]
+
+    private let defaultProductIds = ["elmuslim_plus_monthly", "elmuslim_plus_yearly"]
+    private var updatesTask: Task<Void, Never>?
+
+    public override func load() {
+        super.load()
+        if #available(iOS 15.0, *) {
+            updatesTask = Task.detached {
+                for await verification in Transaction.updates {
+                    if case .verified(let transaction) = verification {
+                        await transaction.finish()
+                    }
+                }
+            }
+        }
+    }
+
+    deinit {
+        updatesTask?.cancel()
+    }
+
+    @objc func getProducts(_ call: CAPPluginCall) {
+        guard #available(iOS 15.0, *) else {
+            call.resolve(["available": false, "store": "apple", "products": []])
+            return
+        }
+        let ids = (call.getArray("productIds", String.self) ?? defaultProductIds)
+        Task {
+            do {
+                let products = try await Product.products(for: Set(ids))
+                let list: [[String: Any]] = products.map { p in
+                    var hasTrial = false
+                    if let sub = p.subscription, let intro = sub.introductoryOffer, intro.paymentMode == .freeTrial {
+                        hasTrial = true
+                    }
+                    return [
+                        "productId": p.id,
+                        "displayName": p.displayName,
+                        "description": p.description,
+                        "displayPrice": p.displayPrice,
+                        "price": NSDecimalNumber(decimal: p.price).doubleValue,
+                        "currencyCode": p.priceFormatStyle.currencyCode,
+                        "hasFreeTrial": hasTrial
+                    ]
+                }
+                call.resolve(["available": true, "store": "apple", "products": list])
+            } catch {
+                call.resolve(["available": false, "store": "apple", "products": [], "error": error.localizedDescription])
+            }
+        }
+    }
+
+    @objc func purchase(_ call: CAPPluginCall) {
+        guard #available(iOS 15.0, *) else {
+            call.reject("StoreKit 2 requires iOS 15+")
+            return
+        }
+        guard let productId = call.getString("productId"), !productId.isEmpty else {
+            call.reject("Missing productId")
+            return
+        }
+        Task { @MainActor in
+            do {
+                let products = try await Product.products(for: [productId])
+                guard let product = products.first else {
+                    call.reject("PRODUCT_NOT_FOUND")
+                    return
+                }
+                let result = try await product.purchase()
+                switch result {
+                case .success(let verification):
+                    switch verification {
+                    case .verified(let tx):
+                        await tx.finish()
+                        let expMs = tx.expirationDate.map { Int64($0.timeIntervalSince1970 * 1000) } ?? 0
+                        call.resolve([
+                            "active": true,
+                            "store": "apple",
+                            "productId": tx.productID,
+                            "transactionId": String(tx.id),
+                            "expiresAt": expMs
+                        ])
+                    case .unverified(_, let err):
+                        call.reject("UNVERIFIED: \(err.localizedDescription)")
+                    }
+                case .userCancelled:
+                    call.resolve(["active": false, "cancelled": true, "store": "apple"])
+                case .pending:
+                    call.resolve(["active": false, "pending": true, "store": "apple"])
+                @unknown default:
+                    call.resolve(["active": false, "store": "apple"])
+                }
+            } catch {
+                call.reject(error.localizedDescription)
+            }
+        }
+    }
+
+    @objc func restorePurchases(_ call: CAPPluginCall) {
+        guard #available(iOS 15.0, *) else {
+            call.resolve(["active": false, "store": "apple"])
+            return
+        }
+        Task {
+            do {
+                try await AppStore.sync()
+                let status = await self.currentEntitlementPayload()
+                call.resolve(status)
+            } catch {
+                call.reject(error.localizedDescription)
+            }
+        }
+    }
+
+    @objc func getStatus(_ call: CAPPluginCall) {
+        guard #available(iOS 15.0, *) else {
+            call.resolve(["active": false, "store": "apple"])
+            return
+        }
+        Task {
+            let status = await self.currentEntitlementPayload()
+            call.resolve(status)
+        }
+    }
+
+    @objc func manageSubscriptions(_ call: CAPPluginCall) {
+        Task { @MainActor in
+            if #available(iOS 15.0, *),
+               let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene {
+                do {
+                    try await AppStore.showManageSubscriptions(in: scene)
+                    call.resolve(["opened": true])
+                    return
+                } catch {}
+            }
+            if let url = URL(string: "https://apps.apple.com/account/subscriptions") {
+                UIApplication.shared.open(url, options: [:]) { ok in
+                    call.resolve(["opened": ok])
+                }
+            } else {
+                call.resolve(["opened": false])
+            }
+        }
+    }
+
+    @available(iOS 15.0, *)
+    private func currentEntitlementPayload() async -> [String: Any] {
+        var bestProductId = ""
+        var bestExpMs: Int64 = 0
+        for await result in Transaction.currentEntitlements {
+            if case .verified(let tx) = result,
+               tx.revocationDate == nil,
+               defaultProductIds.contains(tx.productID) {
+                let expMs = tx.expirationDate.map { Int64($0.timeIntervalSince1970 * 1000) } ?? 0
+                if expMs == 0 || expMs > Int64(Date().timeIntervalSince1970 * 1000) {
+                    if bestProductId.isEmpty || tx.productID.contains("yearly") {
+                        bestProductId = tx.productID
+                        bestExpMs = expMs
+                    }
+                }
+            }
+        }
+        return [
+            "active": !bestProductId.isEmpty,
+            "store": "apple",
+            "productId": bestProductId,
+            "expiresAt": bestExpMs
+        ]
     }
 }

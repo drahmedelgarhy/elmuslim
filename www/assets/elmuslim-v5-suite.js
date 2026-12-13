@@ -828,6 +828,18 @@
         <span>←</span>
       </a>
 
+      <!-- Elmuslim Plus Membership CTA -->
+      <button type="button" class="more-feature-btn" id="more-open-plus" style="width:100%;background:linear-gradient(135deg,#0B5E47,#0F766E);color:#FFF;border:none;margin-bottom:8px;box-shadow:0 8px 20px -10px rgba(11,94,71,0.45);">
+        <span style="width:32px;height:32px;border-radius:10px;background:rgba(255,255,255,0.16);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">
+          <svg viewBox="0 0 20 20" width="18" height="18" fill="none"><path d="M10 2.5l2.2 4.45 4.9.71-3.55 3.46.84 4.88L10 13.7l-4.39 2.3.84-4.88L2.9 7.66l4.9-.71L10 2.5z" fill="#FFFFFF"/></svg>
+        </span>
+        <div style="flex:1;text-align:right;">
+          <div style="font-size:14.5px;font-weight:800;">عضوية المسلم بلس • داعم للتطبيق</div>
+          <div style="font-size:11.5px;opacity:0.9;font-weight:500;">شارة التوثيق الزمردية • تحميل التلاوات بلا إنترنت • دعم استمرار التطبيق</div>
+        </div>
+        <span>←</span>
+      </button>
+
       <!-- Notification Center Hero CTA -->
       <button type="button" class="more-feature-btn" id="more-open-notif" style="width:100%;background:linear-gradient(135deg,#0B5E47,#073B2C);color:#FFF;border:none;margin-bottom:6px;">
         <span style="font-size:22px;">🔔</span>
@@ -856,6 +868,8 @@
     modal.classList.add('open');
 
     body.querySelector('#more-drawer-close').onclick = () => closeModal('more-drawer-modal');
+    const plusBtn = body.querySelector('#more-open-plus');
+    if (plusBtn) plusBtn.onclick = () => { closeModal('more-drawer-modal'); window.ElmuslimPlus?.openModal?.(); };
     modal.onclick = (e) => { if (e.target === modal) closeModal('more-drawer-modal'); };
 
     const loginBtn = body.querySelector('#more-btn-login');

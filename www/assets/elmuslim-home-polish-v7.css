@@ -396,3 +396,60 @@ html[data-theme="night"] .qibla-swiss-card.is-aligned .qibla-align-pill {
   background: #094D3A !important;
 }
 
+/* ==========================================================================
+   Real 3D Studio Section Icons on Home Quick Tiles
+   ========================================================================== */
+.home-quick-tile {
+  padding: 14px 18px !important;
+  gap: 14px !important;
+  align-items: center !important;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease !important;
+}
+.home-quick-tile:hover {
+  transform: translateY(-2px);
+  border-color: rgba(11, 94, 71, 0.22) !important;
+  box-shadow: 0 10px 24px -12px rgba(11, 94, 71, 0.2) !important;
+}
+.home-quick-tile-ico-3d {
+  width: 48px !important;
+  height: 48px !important;
+  min-width: 48px !important;
+  border-radius: 14px !important;
+  background: linear-gradient(145deg, #F8FAFC 0%, #EEF4F1 100%) !important;
+  border: 1px solid rgba(11, 94, 71, 0.08) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 4px !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 4px 10px -4px rgba(15, 23, 42, 0.08) !important;
+}
+html[data-theme="night"] .home-quick-tile-ico-3d {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.08) 0%, rgba(16, 185, 129, 0.1) 100%) !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+.home-quick-tile-ico-3d img {
+  width: 40px !important;
+  height: 40px !important;
+  object-fit: contain !important;
+  filter: drop-shadow(0 4px 6px rgba(15, 23, 42, 0.16));
+  transition: transform 0.22s ease;
+}
+.home-quick-tile:hover .home-quick-tile-ico-3d img {
+  transform: scale(1.09) translateY(-1px);
+}
+@media (max-width: 640px) {
+  .home-quick-tile {
+    padding: 12px 10px !important;
+    gap: 8px !important;
+  }
+  .home-quick-tile-ico-3d {
+    width: 44px !important;
+    height: 44px !important;
+    min-width: 44px !important;
+  }
+  .home-quick-tile-ico-3d img {
+    width: 36px !important;
+    height: 36px !important;
+  }
+}
+

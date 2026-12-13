@@ -1071,14 +1071,14 @@
         </div>
       </section>
 
-      <!-- Card 3: Million-Dollar Quick Access Grid -->
+      <!-- Card 3: Real 3D Studio Quick Access Grid -->
       <section class="home-quick-grid">
-        <button type="button" class="home-quick-tile" data-v5-go="adhkar"><span class="home-quick-tile-ico">📿</span><span>الأذكار والحسنات</span></button>
-        <button type="button" class="home-quick-tile" data-v5-go="qibla"><span class="home-quick-tile-ico">🧭</span><span>القبلة 3D</span></button>
-        <button type="button" class="home-quick-tile" data-v5-go="community"><span class="home-quick-tile-ico">💬</span><span>المجتمع</span></button>
-        <button type="button" class="home-quick-tile" data-v5-go="library"><span class="home-quick-tile-ico">📚</span><span>قصص الأنبياء</span></button>
-        <button type="button" class="home-quick-tile" data-v5-go="kids"><span class="home-quick-tile-ico">🧒</span><span>قصص الأطفال</span></button>
-        <button type="button" class="home-quick-tile" id="home-open-notif-tile"><span class="home-quick-tile-ico">🔔</span><span>مركز الإشعارات</span></button>
+        <button type="button" class="home-quick-tile" data-v5-go="adhkar"><span class="home-quick-tile-ico home-quick-tile-ico-3d"><img src="/icons/icon-3d-adhkar.png?v=1" alt="" width="44" height="44" loading="eager" decoding="async" /></span><span>الأذكار والحسنات</span></button>
+        <button type="button" class="home-quick-tile" data-v5-go="qibla"><span class="home-quick-tile-ico home-quick-tile-ico-3d"><img src="/icons/kaaba-3d-real.png?v=1" alt="" width="44" height="44" loading="eager" decoding="async" /></span><span>القبلة 3D</span></button>
+        <button type="button" class="home-quick-tile" data-v5-go="community"><span class="home-quick-tile-ico home-quick-tile-ico-3d"><img src="/icons/icon-3d-community.png?v=1" alt="" width="44" height="44" loading="eager" decoding="async" /></span><span>المجتمع</span></button>
+        <button type="button" class="home-quick-tile" data-v5-go="library"><span class="home-quick-tile-ico home-quick-tile-ico-3d"><img src="/icons/icon-3d-prophets.png?v=1" alt="" width="44" height="44" loading="eager" decoding="async" /></span><span>قصص الأنبياء</span></button>
+        <button type="button" class="home-quick-tile" data-v5-go="kids"><span class="home-quick-tile-ico home-quick-tile-ico-3d"><img src="/icons/icon-3d-kids.png?v=1" alt="" width="44" height="44" loading="eager" decoding="async" /></span><span>قصص الأطفال</span></button>
+        <button type="button" class="home-quick-tile" id="home-open-notif-tile"><span class="home-quick-tile-ico home-quick-tile-ico-3d"><img src="/icons/icon-3d-notifications.png?v=1" alt="" width="44" height="44" loading="eager" decoding="async" /></span><span>مركز الإشعارات</span></button>
       </section>
     `;
 

@@ -730,3 +730,34 @@ html[data-theme="night"] .el-plus-mission {
   text-align: center;
 }
 
+/* ==========================================================================
+   Native AdMob Inline-With-Content Slots (2 per page on Native Apps only)
+   ========================================================================== */
+.el-ad-inline-slot {
+  width: 100%;
+  min-height: 100px;
+  height: 100px;
+  margin: 12px 0;
+  border-radius: 16px;
+  background: var(--bg-surface-soft, #F8FAFC);
+  border: 1px solid var(--border-hairline, rgba(15, 23, 42, 0.07));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+html[data-theme="night"] .el-ad-inline-slot {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+.el-ad-slot-label {
+  font-size: 11px;
+  color: var(--ink-tertiary, #94A3B8);
+  font-weight: 600;
+  pointer-events: none;
+}
+html.is-elmuslim-plus .el-ad-inline-slot {
+  display: none !important;
+}
+

@@ -7,7 +7,11 @@ import CryptoKit
 import Security
 import UserNotifications
 import StoreKit
+import AppTrackingTransparency
 import Capacitor
+#if canImport(GoogleMobileAds)
+import GoogleMobileAds
+#endif
 
 // MARK: - SceneDelegate
 
@@ -125,6 +129,7 @@ class ElmuslimBridgeViewController: CAPBridgeViewController {
         // Register native plugin instances (Pure SPM, zero Ruby/CocoaPods)
         bridge?.registerPluginInstance(ElmuslimNativePlugin())
         bridge?.registerPluginInstance(ElmuslimBillingPlugin())
+        bridge?.registerPluginInstance(ElmuslimAdMobPlugin())
 
         let emeraldDeep = UIColor(red: 6.0 / 255.0, green: 40.0 / 255.0, blue: 30.0 / 255.0, alpha: 1.0)
         view.backgroundColor = emeraldDeep
@@ -1781,3 +1786,310 @@ public class ElmuslimBillingPlugin: CAPPlugin, CAPBridgedPlugin {
         ]
     }
 }
+
+// MARK: - ElmuslimAdMobPlugin (Native Google Mobile Ads — App Open, Interstitial & 2x Inline Adaptive Banners)
+
+@objc(ElmuslimAdMobPlugin)
+public class ElmuslimAdMobPlugin: CAPPlugin, CAPBridgedPlugin {
+    public let identifier = "ElmuslimAdMobPlugin"
+    public let jsName = "ElmuslimAdMob"
+    public let pluginMethods: [CAPPluginMethod] = [
+        CAPPluginMethod(name: "initialize", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "setAdsDisabled", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "showAppOpen", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "showInterstitial", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "syncInlineSlots", returnType: CAPPluginReturnPromise)
+    ]
+
+    private let appOpenUnitID = "ca-app-pub-6585513721433011/4508532001"
+    private let interstitialUnitID = "ca-app-pub-6585513721433011/5506432250"
+    private let inlineBannerUnitID = "ca-app-pub-6585513721433011/1690796974"
+
+    private var initialized = false
+    private var adsDisabled = false
+    private var isShowingFullScreen = false
+    private var pendingColdStartAppOpen = true
+    private var lastAppOpenShownAt: TimeInterval = 0
+    private var lastInterstitialShownAt: TimeInterval = 0
+
+    #if canImport(GoogleMobileAds)
+    private var appOpenAd: GADAppOpenAd?
+    private var appOpenLoadedAt: TimeInterval = 0
+    private var isLoadingAppOpen = false
+    private var interstitialAd: GADInterstitialAd?
+    private var isLoadingInterstitial = false
+    private var overlayClipView: UIView?
+    private var inlineBanners: [String: GADBannerView] = [:]
+    private var fullScreenDelegateProxy: ElmuslimAdFullScreenProxy?
+    #endif
+
+    public override func load() {
+        super.load()
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(handleAppDidBecomeActive),
+            name: UIApplication.didBecomeActiveNotification,
+            object: nil
+        )
+    }
+
+    @objc private func handleAppDidBecomeActive() {
+        #if canImport(GoogleMobileAds)
+        if initialized && !adsDisabled {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { [weak self] in
+                _ = self?.tryShowAppOpen()
+            }
+        }
+        #endif
+    }
+
+    @objc func initialize(_ call: CAPPluginCall) {
+        adsDisabled = call.getBool("adsDisabled") ?? false
+        #if canImport(GoogleMobileAds)
+        DispatchQueue.main.async { [weak self] in
+            guard let self = self else { return }
+            let startAds = {
+                if !self.initialized {
+                    self.initialized = true
+                    GADMobileAds.sharedInstance().start { _ in
+                        if !self.adsDisabled {
+                            self.loadAppOpenAd()
+                            self.loadInterstitialAd()
+                        }
+                    }
+                } else if !self.adsDisabled {
+                    self.loadAppOpenAd()
+                    self.loadInterstitialAd()
+                }
+                call.resolve(["ok": true, "platform": "ios"])
+            }
+            if #available(iOS 14.5, *), ATTrackingManager.trackingAuthorizationStatus == .notDetermined {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+                    ATTrackingManager.requestTrackingAuthorization { _ in
+                        DispatchQueue.main.async { startAds() }
+                    }
+                }
+            } else {
+                startAds()
+            }
+        }
+        #else
+        call.resolve(["ok": false, "platform": "ios"])
+        #endif
+    }
+
+    @objc func setAdsDisabled(_ call: CAPPluginCall) {
+        adsDisabled = call.getBool("disabled") ?? false
+        #if canImport(GoogleMobileAds)
+        DispatchQueue.main.async { [weak self] in
+            guard let self = self else { return }
+            if self.adsDisabled {
+                self.destroyAllInlineSlots()
+            } else if self.initialized {
+                self.loadAppOpenAd()
+                self.loadInterstitialAd()
+            }
+        }
+        #endif
+        call.resolve(["disabled": adsDisabled])
+    }
+
+    @objc func showAppOpen(_ call: CAPPluginCall) {
+        #if canImport(GoogleMobileAds)
+        DispatchQueue.main.async { [weak self] in
+            let shown = self?.tryShowAppOpen() ?? false
+            call.resolve(["shown": shown])
+        }
+        #else
+        call.resolve(["shown": false])
+        #endif
+    }
+
+    @objc func showInterstitial(_ call: CAPPluginCall) {
+        #if canImport(GoogleMobileAds)
+        DispatchQueue.main.async { [weak self] in
+            guard let self = self else { call.resolve(["shown": false]); return }
+            let now = Date().timeIntervalSince1970
+            guard !self.adsDisabled, !self.isShowingFullScreen,
+                  let ad = self.interstitialAd,
+                  let rootVC = self.bridge?.viewController,
+                  (now - self.lastInterstitialShownAt) >= 70.0 else {
+                if !self.adsDisabled && self.interstitialAd == nil { self.loadInterstitialAd() }
+                call.resolve(["shown": false])
+                return
+            }
+            self.interstitialAd = nil
+            self.isShowingFullScreen = true
+            self.lastInterstitialShownAt = now
+            let proxy = ElmuslimAdFullScreenProxy { [weak self] in
+                self?.isShowingFullScreen = false
+                self?.loadInterstitialAd()
+            }
+            self.fullScreenDelegateProxy = proxy
+            ad.fullScreenContentDelegate = proxy
+            ad.present(fromRootViewController: rootVC)
+            call.resolve(["shown": true])
+        }
+        #else
+        call.resolve(["shown": false])
+        #endif
+    }
+
+    @objc func syncInlineSlots(_ call: CAPPluginCall) {
+        #if canImport(GoogleMobileAds)
+        let hideAll = call.getBool("hideAll") ?? false
+        let clipTop = CGFloat(call.getFloat("clipTop") ?? 56)
+        let clipBottom = CGFloat(call.getFloat("clipBottom") ?? 760)
+        let slots = call.getArray("slots", JSObject.self) ?? []
+
+        DispatchQueue.main.async { [weak self] in
+            guard let self = self else { return }
+            if self.adsDisabled || self.isShowingFullScreen || hideAll || slots.isEmpty {
+                self.hideAllInlineSlots()
+                call.resolve()
+                return
+            }
+            guard let rootVC = self.bridge?.viewController, let hostView = rootVC.view else {
+                call.resolve()
+                return
+            }
+
+            if self.overlayClipView == nil {
+                let cv = ElmuslimPassThroughView(frame: .zero)
+                cv.backgroundColor = .clear
+                cv.clipsToBounds = true
+                hostView.addSubview(cv)
+                self.overlayClipView = cv
+            }
+            guard let clipView = self.overlayClipView else { call.resolve(); return }
+            let clipH = max(0, clipBottom - clipTop)
+            clipView.frame = CGRect(x: 0, y: clipTop, width: hostView.bounds.width, height: clipH)
+            clipView.isHidden = false
+
+            var seen = Set<String>()
+            for (idx, s) in slots.enumerated() {
+                let id = (s["id"] as? String) ?? "slot_\(idx)"
+                let visible = (s["visible"] as? Bool) ?? false
+                let x = CGFloat((s["x"] as? NSNumber)?.doubleValue ?? 0)
+                let y = CGFloat((s["y"] as? NSNumber)?.doubleValue ?? -9999)
+                let w = CGFloat((s["width"] as? NSNumber)?.doubleValue ?? 320)
+                let h = CGFloat((s["height"] as? NSNumber)?.doubleValue ?? 100)
+                seen.insert(id)
+
+                var banner = self.inlineBanners[id]
+                if banner == nil && w >= 200 {
+                    let adSize = GADInlineAdaptiveBannerAdSizeWithWidthAndMaxHeight(max(280, w), min(100, max(60, h)))
+                    let bv = GADBannerView(adSize: adSize)
+                    bv.adUnitID = self.inlineBannerUnitID
+                    bv.rootViewController = rootVC
+                    bv.load(GADRequest())
+                    clipView.addSubview(bv)
+                    self.inlineBanners[id] = bv
+                    banner = bv
+                }
+                guard let bv = banner else { continue }
+                let relY = y - clipTop
+                let inBand = visible && (relY + h > 0) && (relY < clipH)
+                if inBand {
+                    bv.frame = CGRect(x: x, y: relY, width: w, height: h)
+                    bv.isHidden = false
+                } else {
+                    bv.isHidden = true
+                }
+            }
+            for (k, bv) in self.inlineBanners where !seen.contains(k) {
+                bv.isHidden = true
+            }
+            call.resolve()
+        }
+        #else
+        call.resolve()
+        #endif
+    }
+
+    #if canImport(GoogleMobileAds)
+    private func hideAllInlineSlots() {
+        overlayClipView?.isHidden = true
+        for (_, bv) in inlineBanners { bv.isHidden = true }
+    }
+
+    private func destroyAllInlineSlots() {
+        for (_, bv) in inlineBanners { bv.removeFromSuperview() }
+        inlineBanners.removeAll()
+        overlayClipView?.isHidden = true
+    }
+
+    private func isAppOpenValid() -> Bool {
+        return appOpenAd != nil && (Date().timeIntervalSince1970 - appOpenLoadedAt) < (4.0 * 3600.0)
+    }
+
+    private func loadAppOpenAd() {
+        guard !adsDisabled, !isLoadingAppOpen, !isAppOpenValid() else { return }
+        isLoadingAppOpen = true
+        GADAppOpenAd.load(withAdUnitID: appOpenUnitID, request: GADRequest()) { [weak self] ad, _ in
+            DispatchQueue.main.async {
+                guard let self = self else { return }
+                self.isLoadingAppOpen = false
+                guard let ad = ad else { return }
+                self.appOpenAd = ad
+                self.appOpenLoadedAt = Date().timeIntervalSince1970
+                if self.pendingColdStartAppOpen && !self.adsDisabled {
+                    self.pendingColdStartAppOpen = false
+                    _ = self.tryShowAppOpen()
+                }
+            }
+        }
+    }
+
+    @discardableResult
+    private func tryShowAppOpen() -> Bool {
+        let now = Date().timeIntervalSince1970
+        guard !adsDisabled, !isShowingFullScreen, isAppOpenValid(),
+              let ad = appOpenAd,
+              let rootVC = bridge?.viewController,
+              (now - lastAppOpenShownAt) >= 180.0 else {
+            if !adsDisabled { loadAppOpenAd() }
+            return false
+        }
+        appOpenAd = nil
+        isShowingFullScreen = true
+        lastAppOpenShownAt = now
+        let proxy = ElmuslimAdFullScreenProxy { [weak self] in
+            self?.isShowingFullScreen = false
+            self?.loadAppOpenAd()
+        }
+        fullScreenDelegateProxy = proxy
+        ad.fullScreenContentDelegate = proxy
+        ad.present(fromRootViewController: rootVC)
+        return true
+    }
+
+    private func loadInterstitialAd() {
+        guard !adsDisabled, !isLoadingInterstitial, interstitialAd == nil else { return }
+        isLoadingInterstitial = true
+        GADInterstitialAd.load(withAdUnitID: interstitialUnitID, request: GADRequest()) { [weak self] ad, _ in
+            DispatchQueue.main.async {
+                guard let self = self else { return }
+                self.isLoadingInterstitial = false
+                self.interstitialAd = ad
+            }
+        }
+    }
+    #endif
+}
+
+#if canImport(GoogleMobileAds)
+private final class ElmuslimAdFullScreenProxy: NSObject, GADFullScreenContentDelegate {
+    private let onDone: () -> Void
+    init(onDone: @escaping () -> Void) { self.onDone = onDone }
+    func adDidDismissFullScreenContent(_ ad: GADFullScreenPresentingAd) { onDone() }
+    func ad(_ ad: GADFullScreenPresentingAd, didFailToPresentFullScreenContentWithError error: Error) { onDone() }
+}
+
+private final class ElmuslimPassThroughView: UIView {
+    override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
+        let hit = super.hitTest(point, with: event)
+        return hit === self ? nil : hit
+    }
+}
+#endif

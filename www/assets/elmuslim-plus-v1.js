@@ -87,6 +87,9 @@
     if (document.documentElement) {
       document.documentElement.classList.toggle('is-elmuslim-plus', !!plusState.active);
     }
+    if (window.ElmuslimAds && typeof window.ElmuslimAds.setDisabled === 'function') {
+      window.ElmuslimAds.setDisabled(!!plusState.active);
+    }
   }
 
   function getDisplayPrices() {
@@ -270,7 +273,7 @@
       </div>
 
       <p class="el-plus-mission">
-        اشتراكك الرمزي يفتح لك المزايا المتقدمة وشارة العضو الداعم، ويساهم في تطوير الخوادم واستمرار المصحف والأذكار <strong>مجانية للجميع وبلا إعلانات</strong>.
+        اشتراكك الرمزي يزيل الإعلانات بالكامل ويفتح لك المزايا المتقدمة وشارة العضو الداعم، ويساهم في تطوير الخوادم واستمرار المصحف والأذكار <strong>مجانية للجميع</strong>.
       </p>
 
       ${
@@ -304,7 +307,7 @@
         </div>
         <div class="el-plus-benefit">
           <span class="el-plus-b-check">✓</span>
-          <div><strong>تجربة نقية 100% بلا إعلانات</strong><span>مع جميع ثيمات المصحف ومكتبة قصص الأطفال الصوتية الكاملة</span></div>
+          <div><strong>إزالة جميع الإعلانات بالكامل (بدون إعلانات 100%)</strong><span>تجربة روحانية صافية بلا أي إعلانات مع جميع ثيمات المصحف وقصص الأطفال</span></div>
         </div>
       </div>
 

@@ -13,8 +13,8 @@
     <!-- Optional runtime local notifications for Prayer Times & Adhkar reminders (user-triggered only) -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
-    <!-- Explicitly strip Advertising ID (zero ad SDKs, zero tracking, family-friendly compliance) -->
-    <uses-permission android:name="com.google.android.gms.permission.AD_ID" tools:node="remove" />
+    <!-- Advertising ID permission required for Google AdMob on Android 13+ -->
+    <uses-permission android:name="com.google.android.gms.permission.AD_ID" />
 
     <!-- Do not exclude Wi-Fi tablets, Huawei HMS devices, or GPS-less devices -->
     <uses-feature android:name="android.hardware.location" android:required="false" />
@@ -32,6 +32,11 @@
         android:usesCleartextTraffic="false"
         android:networkSecurityConfig="@xml/network_security_config"
         android:theme="@style/AppTheme">
+
+        <!-- Google AdMob App ID (المسلم | Elmuslim Android) -->
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="ca-app-pub-6585513721433011~8758076276" />
 
         <activity
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|locale|smallestScreenSize|screenLayout|uiMode|navigation|density"

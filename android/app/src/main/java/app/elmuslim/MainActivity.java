@@ -23,6 +23,7 @@ public class MainActivity extends BridgeActivity {
     protected void onCreate(Bundle savedInstanceState) {
         registerPlugin(ElmuslimNativePlugin.class);
         registerPlugin(ElmuslimBillingPlugin.class);
+        registerPlugin(ElmuslimAdMobPlugin.class);
         super.onCreate(savedInstanceState);
 
         Window window = getWindow();

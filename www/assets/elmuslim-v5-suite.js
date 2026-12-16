@@ -853,7 +853,7 @@
       <!-- All Features 2-Column Grid -->
       <div class="more-grid">
         <button type="button" class="more-feature-btn" data-more-go="library" data-more-sub="prophets"><span>📚</span><span>قصص الأنبياء الكاملة (٢٥)</span></button>
-        <button type="button" class="more-feature-btn" data-more-go="kids"><span>🧒</span><span>قصص الأطفال بالصوت (٥٠)</span></button>
+        <button type="button" class="more-feature-btn" data-more-go="kids"><span>🧒</span><span>قصص الأطفال المصوّرة (٥٠)</span></button>
         <button type="button" class="more-feature-btn" data-more-go="library" data-more-gem="asma99"><span>۞</span><span>أسماء الله الحسنى (٩٩)</span></button>
         <button type="button" class="more-feature-btn" data-more-go="library" data-more-gem="nawawi42"><span>📜</span><span>الأربعون النووية (٤٢)</span></button>
         <button type="button" class="more-feature-btn" data-more-go="library" data-more-gem="ruqyah"><span>🤲</span><span>الرقية الشرعية والأدعية</span></button>

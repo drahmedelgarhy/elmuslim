@@ -761,3 +761,12 @@ html.is-elmuslim-plus .el-ad-inline-slot {
   display: none !important;
 }
 
+/* Permanently hide all robotic/AI TTS voice buttons (real human Quran & Adhan audio preserved) */
+[data-speak-text],
+[data-speak-prayer],
+#btn-speak-letter,
+#btn-kstory-listen,
+#btn-kstory-stop-audio {
+  display: none !important;
+}
+

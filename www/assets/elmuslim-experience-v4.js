@@ -275,41 +275,20 @@
   // --------------------------------------------------------------------------
   let isSpeaking = false;
 
-  async function speakArabic(text) {
-    const clean = String(text || '').replace(/[﴿﴾]/g, ' ').trim();
-    if (!clean) return;
-    stopArabicSpeech();
-    isSpeaking = true;
-    const np = getNativePlugin();
-    if (isCapNative() && np?.speakArabicText) {
-      await np.speakArabicText({ text: clean }).catch(() => {});
-      return;
-    }
+  // All robotic/AI TTS voices permanently disabled (real human Quran & Adhan MP3 audio only)
+  try {
     if (typeof window.speechSynthesis !== 'undefined') {
-      try {
-        window.speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(clean);
-        u.lang = 'ar-SA';
-        u.rate = 0.92;
-        u.onend = () => {
-          isSpeaking = false;
-        };
-        window.speechSynthesis.speak(u);
-      } catch {}
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak = function () {};
     }
+  } catch {}
+
+  async function speakArabic() {
+    isSpeaking = false;
   }
 
   function stopArabicSpeech() {
     isSpeaking = false;
-    const np = getNativePlugin();
-    if (isCapNative() && np?.stopArabicSpeech) {
-      np.stopArabicSpeech().catch(() => {});
-    }
-    if (typeof window.speechSynthesis !== 'undefined') {
-      try {
-        window.speechSynthesis.cancel();
-      } catch {}
-    }
   }
 
   // --------------------------------------------------------------------------
@@ -722,7 +701,7 @@
           </button>
           <button type="button" class="list-card" data-bento-go="kids" style="padding:13px 12px;text-align:right;">
             <div style="font-size:11.5px;color:var(--gold);font-weight:700;">٣٠ قصة • ١٥٠ فصلاً مصوّراً</div>
-            <div style="font-weight:700;font-size:14px;margin-top:2px;">قصص الأطفال بالصوت</div>
+            <div style="font-weight:700;font-size:14px;margin-top:2px;">قصص الأطفال المصوّرة</div>
           </button>
           <button type="button" class="list-card" data-bento-gem="asma99" style="padding:13px 12px;text-align:right;">
             <div style="font-size:11.5px;color:var(--emerald);font-weight:700;">٩٩ اسماً بالشرح والآية</div>
@@ -1100,7 +1079,7 @@
     // Update banner subtitle accurately to 30 multi-chapter stories
     const bannerP = document.querySelector('#app-root .kids-banner p');
     if (bannerP && bannerP.textContent.includes('١٥ قصة')) {
-      bannerP.textContent = '٣٠ قصة إسلامية متعددة الفصول بالصوت (١٥٠ مشهداً مصوّراً) + ٢٨ حرفاً + ١٢ سورة قصيرة + أذكار ولعبة';
+      bannerP.textContent = '٣٠ قصة إسلامية متعددة الفصول (١٥٠ مشهداً مصوّراً) + ٢٨ حرفاً + ١٢ سورة قصيرة + أذكار ولعبة';
     }
 
     const km = app.getKidsModule?.();
@@ -1175,15 +1154,6 @@
                   `<button type="button" class="kids-scene-dot ${idx === kidsStoryState.sceneIdx ? 'active' : ''}" data-kscene-dot="${idx}" aria-label="الفصل ${idx + 1}"></button>`
               )
               .join('')}
-          </div>
-
-          <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:8px;">
-            <button type="button" class="btn btn-glass" id="btn-kstory-listen" style="background:rgba(255,255,255,0.16);color:#fff;border-color:rgba(255,255,255,0.24);padding:8px 14px;font-size:13px;">
-              🔊 استمع للفصل بالصوت
-            </button>
-            <button type="button" class="btn btn-glass" id="btn-kstory-stop-audio" style="background:rgba(0,0,0,0.26);color:#fff;border-color:rgba(255,255,255,0.15);padding:8px 11px;font-size:12.5px;">
-              ⏹ إيقاف
-            </button>
           </div>
 
           <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px;">

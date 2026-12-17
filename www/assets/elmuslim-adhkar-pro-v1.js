@@ -532,7 +532,9 @@
     const existing = document.getElementById('el-home-habits-wrap');
     if (existing && !forceRerender) return;
 
-    const anchor = root.querySelector('.home-quick-grid');
+    const anchor =
+      root.querySelector('.home-quick-grid') ||
+      root.querySelector('#el-v5-home-wrap, .home-v5-wrap, .sanctuary-hero, .hero');
     if (!anchor || !anchor.parentNode) return;
 
     const tracker = loadTracker();

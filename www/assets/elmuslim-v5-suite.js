@@ -18,6 +18,27 @@
   const LS_NOTIF = 'elmuslim_smart_notif_v5';
   const ADMIN_EMAILS = new Set(['ahmed.elgarhy10@gmail.com', 'ahmedzarey1@gmail.com']);
 
+  const UI_ICONS = {
+    menu: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>',
+    search: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>',
+    eye: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>',
+    sliders: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="9" cy="6" r="2" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="2" fill="currentColor" stroke="none"/><circle cx="10" cy="18" r="2" fill="currentColor" stroke="none"/></svg>',
+    book: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5a2 2 0 0 1 2-2h6a3 3 0 0 1 3 3v14a2 2 0 0 0-2-2H4a2 2 0 0 1-2-2z"/><path d="M22 5a2 2 0 0 0-2-2h-6a3 3 0 0 0-3 3v14a2 2 0 0 1 2-2h7a2 2 0 0 0 2-2z"/></svg>',
+    bell: '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>',
+    share: '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"/></svg>',
+    shield: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l7 3v6c0 5-3.5 9.2-7 11-3.5-1.8-7-6-7-11V5l7-3z"/><path d="m9 12 2 2 4-4"/></svg>',
+    link: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>',
+    scroll: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>',
+    kids: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5s1.3 2 3.5 2 3.5-2 3.5-2"/><line x1="9" y1="10" x2="9.01" y2="10"/><line x1="15" y1="10" x2="15.01" y2="10"/></svg>',
+    star: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 3 14.8 8.8 21 9.6 16.5 14 17.6 20.2 12 17.2 6.4 20.2 7.5 14 3 9.6 9.2 8.8 12 3"/></svg>',
+    dua: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v3"/><path d="M18.4 5.6l-2.1 2.1"/><path d="M5.6 5.6l2.1 2.1"/><path d="M12 9a5 5 0 0 0-5 5v4a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-4a5 5 0 0 0-5-5z"/></svg>',
+    mosque: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c-2.5 2.4-4 5-4 7v11h8V10c0-2-1.5-4.6-4-7z"/><path d="M4 21v-8a2 2 0 0 1 2-2h2"/><path d="M20 21v-8a2 2 0 0 0-2-2h-2"/><line x1="2" y1="21" x2="22" y2="21"/></svg>',
+    academy: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></svg>',
+    palette: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="10" r="1.2" fill="currentColor" stroke="none"/><circle cx="12" cy="7.5" r="1.2" fill="currentColor" stroke="none"/><path d="M14.5 14.5a2 2 0 0 0 0 4"/></svg>',
+    library: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
+    close: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg>',
+  };
+
   const MUSHAF_THEMES = [
     { id: 'madinah',  nameAr: 'المديني الكلاسيكي', bg: '#FBF6EA', ink: '#1A1612' },
     { id: 'white',    nameAr: 'الأبيض النقي',      bg: '#FFFFFF', ink: '#111827' },
@@ -517,10 +538,10 @@
     body.innerHTML = `
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
         <div>
-          <strong style="font-size:16.5px;display:block;">📖 فهرس سور القرآن الكريم (١١٤ سورة)</strong>
+          <strong style="font-size:16.5px;display:flex;align-items:center;gap:7px;">${UI_ICONS.book}<span>فهرس سور القرآن الكريم (١١٤ سورة)</span></strong>
           <span style="font-size:12px;color:var(--ink-tertiary);">اختر أي سورة للانتقال الفوري إلى صفحتها في مصحف المدينة</span>
         </div>
-        <button type="button" class="icon-btn" id="surah-index-close" aria-label="إغلاق">✕</button>
+        <button type="button" class="icon-btn" id="surah-index-close" aria-label="إغلاق" style="display:inline-flex;align-items:center;justify-content:center;">${UI_ICONS.close}</button>
       </div>
       <input type="search" id="surah-index-search" class="search-input" placeholder="ابحث باسم السورة (مثل: البقرة، الكهف، يس، الملك) أو رقمها..." style="width:100%;padding:10px 13px;border-radius:12px;" />
       <div id="surah-index-list" style="overflow-y:auto;display:flex;flex-direction:column;gap:7px;padding-left:2px;flex:1;min-height:240px;"></div>
@@ -590,10 +611,10 @@
       <div class="madinah-outer-frame">
         <!-- Top Ornamental Header (Search | Surah | Juz | Menu ☰) -->
         <div class="madinah-top-bar">
-          <button type="button" class="madinah-circle-btn" id="madinah-btn-menu" aria-label="أدوات المصحف والألوان">☰</button>
+          <button type="button" class="madinah-circle-btn" id="madinah-btn-menu" aria-label="أدوات المصحف والألوان" style="display:inline-flex;align-items:center;justify-content:center;">${UI_ICONS.menu}</button>
           <span class="madinah-ribbon-pill">${esc(juzLabel)}</span>
           <button type="button" class="madinah-ribbon-pill" id="madinah-btn-surah-index" style="cursor:pointer;border:none;font-family:inherit;">${esc(surahName)} ▾</button>
-          <button type="button" class="madinah-circle-btn" id="madinah-btn-search" aria-label="البحث في القرآن">🔍</button>
+          <button type="button" class="madinah-circle-btn" id="madinah-btn-search" aria-label="البحث في القرآن" style="display:inline-flex;align-items:center;justify-content:center;">${UI_ICONS.search}</button>
         </div>
 
         <!-- Ornamental Inner Reading Canvas (Single-pass zero-flicker typography) -->
@@ -606,17 +627,17 @@
         <!-- Bottom Ornamental Footer (Prev | Eye Theme Toggle | Book Page Badge | Next) -->
         <div class="madinah-bottom-bar">
           <button type="button" class="madinah-nav-arrow" id="fit-page-prev" ${curPage <= 1 ? 'disabled' : ''} aria-label="الصفحة السابقة">›</button>
-          <button type="button" class="madinah-eye-btn" id="madinah-quick-eye" title="تبديل الوضع الليلي / الورقي">👁</button>
+          <button type="button" class="madinah-eye-btn" id="madinah-quick-eye" title="تبديل الوضع الليلي / الورقي" style="display:inline-flex;align-items:center;justify-content:center;">${UI_ICONS.eye}</button>
           <button type="button" class="madinah-page-book" id="madinah-page-jump-btn" title="الانتقال لصفحة">${toArNum(curPage)}</button>
-          <button type="button" class="madinah-eye-btn" id="fit-mushaf-close" title="أدوات المصحف الكاملة (التفسير، التجويد، الحفظ)">⚙️</button>
+          <button type="button" class="madinah-eye-btn" id="fit-mushaf-close" title="أدوات المصحف الكاملة (التفسير، التجويد، الحفظ)" style="display:inline-flex;align-items:center;justify-content:center;">${UI_ICONS.sliders}</button>
           <button type="button" class="madinah-nav-arrow" id="fit-page-next" ${curPage >= 604 ? 'disabled' : ''} aria-label="الصفحة التالية">‹</button>
         </div>
 
         <!-- Collapsible Slide-Down Tools & 10-Theme Sheet (Keeps 100% of Quran Features!) -->
         <div class="madinah-tools-sheet ${mushafToolsDrawerOpen ? 'open' : ''}" id="madinah-tools-sheet">
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
-            <strong style="font-size:14.5px;">📖 أدوات المصحف والألوان (١٠ نسخ)</strong>
-            <button type="button" class="btn btn-soft" id="madinah-tools-close" style="padding:4px 10px;font-size:12px;">✕</button>
+            <strong style="font-size:14.5px;display:inline-flex;align-items:center;gap:6px;">${UI_ICONS.book}<span>أدوات المصحف والألوان (١٠ نسخ)</span></strong>
+            <button type="button" class="btn btn-soft" id="madinah-tools-close" style="padding:4px 8px;display:inline-flex;align-items:center;justify-content:center;" aria-label="إغلاق">${UI_ICONS.close}</button>
           </div>
           <div class="mushaf-theme-swatches" style="margin-bottom:10px;">
             ${MUSHAF_THEMES.map(
@@ -635,7 +656,7 @@
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button type="button" class="btn btn-primary" id="madinah-mark-page" style="flex:1;padding:8px 10px;font-size:12.5px;">${pageDone ? `✓ قُرئت صفحة ${toArNum(curPage)}` : `✓ تأكيد قراءة صفحة ${toArNum(curPage)}`}</button>
-            <button type="button" class="btn btn-gold" id="madinah-full-study" style="flex:1;padding:8px 10px;font-size:12.5px;">⚙️ التفسير والتجويد والحفظ</button>
+            <button type="button" class="btn btn-gold" id="madinah-full-study" style="flex:1;padding:8px 10px;font-size:12.5px;display:inline-flex;align-items:center;justify-content:center;gap:6px;">${UI_ICONS.sliders}<span>التفسير والتجويد والحفظ</span></button>
           </div>
         </div>
       </div>
@@ -759,109 +780,126 @@
     document.getElementById(id)?.classList.remove('open');
   }
 
+  function isEn() {
+    return document.documentElement.lang === 'en';
+  }
+
+  function syncDockAndLabelsLang() {
+    const en = isEn();
+    const moreBtn = document.getElementById('btn-more-drawer');
+    if (moreBtn) {
+      const spans = moreBtn.querySelectorAll('span');
+      const labelSpan = spans.length > 1 ? spans[spans.length - 1] : null;
+      if (labelSpan) labelSpan.textContent = en ? 'More' : 'المزيد';
+      moreBtn.setAttribute('aria-label', en ? 'More, Account & Elmuslim Plus' : 'المزيد وحسابي والمسلم بلس');
+    }
+  }
+
   function openMoreDrawer() {
     const modal = document.getElementById('more-drawer-modal');
     const body = document.getElementById('more-drawer-body');
     if (!modal || !body) return;
 
+    const en = isEn();
     const u = currentUser();
     const isAdmin = isOwnerAdmin(u);
     const providers = (u?.providerData || []).map((p) => p?.providerId || '');
     const hasGoogle = providers.includes('google.com');
     const hasApple = providers.includes('apple.com');
+    const isPlus = !!(window.ElmuslimPlus && window.ElmuslimPlus.isPlus && window.ElmuslimPlus.isPlus());
 
     body.innerHTML = `
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
         <div>
-          <strong style="font-size:18px;">القائمة الشاملة وحسابي</strong>
-          <div style="font-size:12px;color:var(--ink-tertiary);">جميع أقسام تطبيق المسلم، ربط الحسابات، ومركز الإشعارات</div>
+          <strong style="font-size:18px;">${en ? 'Menu, Account & Plus' : 'القائمة الشاملة وحسابي'}</strong>
+          <div style="font-size:12px;color:var(--ink-tertiary);">${en ? 'All sections, Elmuslim Plus subscription, account linking & alerts' : 'جميع أقسام تطبيق المسلم، اشتراك المسلم بلس، ربط الحسابات، ومركز الإشعارات'}</div>
         </div>
-        <button type="button" class="icon-btn" id="more-drawer-close" aria-label="إغلاق">✕</button>
+        <button type="button" class="icon-btn" id="more-drawer-close" aria-label="${en ? 'Close' : 'إغلاق'}" style="display:inline-flex;align-items:center;justify-content:center;">${UI_ICONS.close}</button>
       </div>
 
       <!-- Account & Google + Apple Provider Linking Card -->
-      <div class="card" style="padding:14px;border-radius:18px;margin-bottom:14px;background:var(--bg-surface-soft, #F2EDE4);color:var(--ink-primary);">
+      <div class="card" style="padding:14px;border-radius:18px;margin-bottom:12px;background:var(--bg-surface-soft, #F2EDE4);color:var(--ink-primary);">
         ${
           !u
             ? `
           <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
             <div>
-              <strong style="font-size:15px;">سجّل دخولك لحفظ تقدمك ومزامنته</strong>
-              <div style="font-size:12px;color:var(--ink-secondary);margin-top:2px;">يدعم Apple وGoogle مع إمكانية ربط الحسابين معاً</div>
+              <strong style="font-size:15px;">${en ? 'Sign in to sync your progress' : 'سجّل دخولك لحفظ تقدمك ومزامنته'}</strong>
+              <div style="font-size:12px;color:var(--ink-secondary);margin-top:2px;">${en ? 'Supports Apple & Google with account linking' : 'يدعم Apple وGoogle مع إمكانية ربط الحسابين معاً'}</div>
             </div>
-            <button type="button" class="btn btn-primary" id="more-btn-login" style="padding:8px 16px;">تسجيل الدخول</button>
+            <button type="button" class="btn btn-primary" id="more-btn-login" style="padding:8px 16px;">${en ? 'Sign In' : 'تسجيل الدخول'}</button>
           </div>
         `
             : `
           <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;">
             <div>
-              <div style="font-weight:800;font-size:15.5px;">${esc(u.displayName || 'عضو المسلم')} ${isAdmin ? '<span style="font-size:11px;padding:2px 8px;border-radius:99px;background:rgba(199,154,67,0.22);color:#9A6700;">🛡️ مدير التطبيق</span>' : ''}</div>
-              <div style="font-size:12px;color:var(--ink-tertiary);">${esc(u.email || 'متصل سحابياً')}</div>
+              <div style="font-weight:800;font-size:15.5px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;"><span>${esc(u.displayName || (en ? 'elmuslim Member' : 'عضو المسلم'))}</span>${isAdmin ? `<span style="font-size:11px;padding:2px 8px;border-radius:99px;background:rgba(24,119,242,0.12);color:#1877F2;display:inline-flex;align-items:center;gap:4px;">${UI_ICONS.shield}<span>${en ? 'Admin' : 'مدير التطبيق'}</span></span>` : ''}</div>
+              <div style="font-size:12px;color:var(--ink-tertiary);">${esc(u.email || (en ? 'Cloud synced' : 'متصل سحابياً'))}</div>
             </div>
-            <button type="button" class="btn btn-soft" id="more-btn-account" style="padding:6px 12px;font-size:12px;">إدارة الحساب</button>
+            <button type="button" class="btn btn-soft" id="more-btn-account" style="padding:6px 12px;font-size:12px;">${en ? 'Account' : 'إدارة الحساب'}</button>
           </div>
 
-          <div style="font-size:12px;font-weight:700;color:var(--ink-secondary);margin-bottom:6px;">ربط حسابات الدخول (Google + Apple على نفس الحساب):</div>
+          <div style="font-size:12px;font-weight:700;color:var(--ink-secondary);margin-bottom:6px;">${en ? 'Link Sign-In Providers (Google + Apple):' : 'ربط حسابات الدخول (Google + Apple على نفس الحساب):'}</div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             ${
               hasGoogle
-                ? `<span class="social-action-pill liked" style="cursor:default;">✓ Google مرتبط</span>`
-                : `<button type="button" class="btn btn-soft" id="btn-link-google" style="padding:6px 12px;font-size:12px;">🔗 ربط حساب Google</button>`
+                ? `<span class="social-action-pill liked" style="cursor:default;">${en ? '✓ Google Linked' : '✓ Google مرتبط'}</span>`
+                : `<button type="button" class="btn btn-soft" id="btn-link-google" style="padding:6px 12px;font-size:12px;display:inline-flex;align-items:center;gap:5px;">${UI_ICONS.link}<span>${en ? 'Link Google' : 'ربط حساب Google'}</span></button>`
             }
             ${
               hasApple
-                ? `<span class="social-action-pill liked" style="cursor:default;">✓ Apple مرتبط</span>`
-                : `<button type="button" class="btn btn-soft" id="btn-link-apple" style="padding:6px 12px;font-size:12px;">🔗 ربط حساب Apple</button>`
+                ? `<span class="social-action-pill liked" style="cursor:default;">${en ? '✓ Apple Linked' : '✓ Apple مرتبط'}</span>`
+                : `<button type="button" class="btn btn-soft" id="btn-link-apple" style="padding:6px 12px;font-size:12px;display:inline-flex;align-items:center;gap:5px;">${UI_ICONS.link}<span>${en ? 'Link Apple' : 'ربط حساب Apple'}</span></button>`
             }
           </div>
         `
         }
       </div>
 
+      <!-- Elmuslim Plus Membership CTA (Primary #1 Subscription Entry) -->
+      <button type="button" class="more-feature-btn" id="more-open-plus" style="width:100%;background:linear-gradient(135deg,#0B5E47,#0F766E);color:#FFF;border:none;margin-bottom:8px;box-shadow:0 8px 20px -10px rgba(11,94,71,0.45);">
+        <span style="width:36px;height:36px;border-radius:10px;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 10px rgba(0,0,0,0.2);">
+          <img src="/icons/brand-mark-3d.png?v=5" alt="المسلم" style="width:100%;height:100%;object-fit:cover;" />
+        </span>
+        <div style="flex:1;text-align:${en ? 'left' : 'right'};">
+          <div style="font-size:14.5px;font-weight:800;">${isPlus ? (en ? 'Elmuslim Plus — Active' : 'عضوية المسلم بلس • مفعّلة ✓') : (en ? 'Elmuslim Plus — Subscribe & Restore' : 'عضوية المسلم بلس • Elmuslim Plus')}</div>
+          <div style="font-size:11.5px;opacity:0.92;font-weight:500;">${en ? 'Ad-free experience • Blue Verified Badge • Offline audio • Restore' : 'بدون إعلانات • شارة التوثيق الزرقاء • تلاوات بلا إنترنت • استعادة الاشتراك'}</div>
+        </div>
+        <span>${en ? '→' : '←'}</span>
+      </button>
+
       <!-- Share the Reward — Billion Muslim Initiative CTA -->
       <a href="/elmuslim-app/" class="more-feature-btn" style="width:100%;text-decoration:none;background:linear-gradient(135deg,#C79A43,#8A5A19);color:#FFF;border:none;margin-bottom:8px;">
-        <span style="font-size:20px;font-weight:800;">۞</span>
-        <div style="flex:1;">
-          <div style="font-size:14.5px;font-weight:800;">شاركنا الثواب — هدف المليار مسلم</div>
-          <div style="font-size:11.5px;opacity:0.92;font-weight:500;">صدقة جارية • أرسل رابط «تطبيق المسلم» لأقرب ٥ أشخاص لقلبك</div>
+        <span style="width:32px;height:32px;border-radius:9px;background:rgba(255,255,255,0.2);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">${UI_ICONS.share}</span>
+        <div style="flex:1;text-align:${en ? 'left' : 'right'};">
+          <div style="font-size:14.5px;font-weight:800;">${en ? 'Share the Reward — 1 Billion Goal' : 'شاركنا الثواب — هدف المليار مسلم'}</div>
+          <div style="font-size:11.5px;opacity:0.92;font-weight:500;">${en ? 'Share elmuslim with 5 loved ones as ongoing charity' : 'صدقة جارية • أرسل رابط «تطبيق المسلم» لأقرب ٥ أشخاص لقلبك'}</div>
         </div>
-        <span>←</span>
+        <span>${en ? '→' : '←'}</span>
       </a>
-
-      <!-- Elmuslim Plus Membership CTA -->
-      <button type="button" class="more-feature-btn" id="more-open-plus" style="width:100%;background:linear-gradient(135deg,#0B5E47,#0F766E);color:#FFF;border:none;margin-bottom:8px;box-shadow:0 8px 20px -10px rgba(11,94,71,0.45);">
-        <span style="width:32px;height:32px;border-radius:10px;background:rgba(255,255,255,0.16);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">
-          <svg viewBox="0 0 20 20" width="18" height="18" fill="none"><path d="M10 2.5l2.2 4.45 4.9.71-3.55 3.46.84 4.88L10 13.7l-4.39 2.3.84-4.88L2.9 7.66l4.9-.71L10 2.5z" fill="#FFFFFF"/></svg>
-        </span>
-        <div style="flex:1;text-align:right;">
-          <div style="font-size:14.5px;font-weight:800;">عضوية المسلم بلس • داعم للتطبيق</div>
-          <div style="font-size:11.5px;opacity:0.9;font-weight:500;">شارة التوثيق الزمردية • تحميل التلاوات بلا إنترنت • دعم استمرار التطبيق</div>
-        </div>
-        <span>←</span>
-      </button>
 
       <!-- Notification Center Hero CTA -->
       <button type="button" class="more-feature-btn" id="more-open-notif" style="width:100%;background:linear-gradient(135deg,#0B5E47,#073B2C);color:#FFF;border:none;margin-bottom:6px;">
-        <span style="font-size:22px;">🔔</span>
-        <div style="flex:1;">
-          <div style="font-size:14.5px;font-weight:800;">مركز الإشعارات الشامل</div>
-          <div style="font-size:11.5px;opacity:0.86;font-weight:500;">الأذان قبل 5 ثوانٍ • 5 تذكيرات للورد • 5 تذكيرات للحسنات والأذكار</div>
+        <span style="width:32px;height:32px;border-radius:9px;background:rgba(255,255,255,0.14);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">${UI_ICONS.bell}</span>
+        <div style="flex:1;text-align:${en ? 'left' : 'right'};">
+          <div style="font-size:14.5px;font-weight:800;">${en ? 'Notification Center' : 'مركز الإشعارات الشامل'}</div>
+          <div style="font-size:11.5px;opacity:0.86;font-weight:500;">${en ? 'Prayer alerts • 5 Wird reminders • 5 Dhikr reminders' : 'الأذان قبل 5 ثوانٍ • 5 تذكيرات للورد • 5 تذكيرات للحسنات والأذكار'}</div>
         </div>
-        <span>←</span>
+        <span>${en ? '→' : '←'}</span>
       </button>
 
       <!-- All Features 2-Column Grid -->
       <div class="more-grid">
-        <button type="button" class="more-feature-btn" data-more-go="library" data-more-sub="prophets"><span>📚</span><span>قصص الأنبياء الكاملة (٢٥)</span></button>
-        <button type="button" class="more-feature-btn" data-more-go="kids"><span>🧒</span><span>قصص الأطفال المصوّرة (٥٠)</span></button>
-        <button type="button" class="more-feature-btn" data-more-go="library" data-more-gem="asma99"><span>۞</span><span>أسماء الله الحسنى (٩٩)</span></button>
-        <button type="button" class="more-feature-btn" data-more-go="library" data-more-gem="nawawi42"><span>📜</span><span>الأربعون النووية (٤٢)</span></button>
-        <button type="button" class="more-feature-btn" data-more-go="library" data-more-gem="ruqyah"><span>🤲</span><span>الرقية الشرعية والأدعية</span></button>
-        <button type="button" class="more-feature-btn" data-more-go="library" data-more-gem="fiqh_guides"><span>🕌</span><span>دليل الصلاة والعمرة</span></button>
-        <button type="button" class="more-feature-btn" data-more-go="academy"><span>🎓</span><span>التجويد والأكاديمية</span></button>
-        <button type="button" class="more-feature-btn" id="more-open-search"><span>🔍</span><span>البحث الإسلامي الشامل</span></button>
-        <button type="button" class="more-feature-btn" id="more-open-theme"><span>🎨</span><span>المظهر وكبار السن</span></button>
-        <button type="button" class="more-feature-btn" id="more-open-sources"><span>🛡️</span><span>المصادر والتراخيص</span></button>
+        <button type="button" class="more-feature-btn" data-more-go="library" data-more-sub="prophets"><span style="display:inline-flex;color:var(--emerald);">${UI_ICONS.library}</span><span>${en ? 'Prophet Stories (25)' : 'قصص الأنبياء الكاملة (٢٥)'}</span></button>
+        <button type="button" class="more-feature-btn" data-more-go="kids"><span style="display:inline-flex;color:var(--emerald);">${UI_ICONS.kids}</span><span>${en ? 'Kids Stories (50)' : 'قصص الأطفال المصوّرة (٥٠)'}</span></button>
+        <button type="button" class="more-feature-btn" data-more-go="library" data-more-gem="asma99"><span style="display:inline-flex;color:var(--emerald);">${UI_ICONS.star}</span><span>${en ? '99 Names of Allah' : 'أسماء الله الحسنى (٩٩)'}</span></button>
+        <button type="button" class="more-feature-btn" data-more-go="library" data-more-gem="nawawi42"><span style="display:inline-flex;color:var(--emerald);">${UI_ICONS.scroll}</span><span>${en ? '40 Nawawi Hadith' : 'الأربعون النووية (٤٢)'}</span></button>
+        <button type="button" class="more-feature-btn" data-more-go="library" data-more-gem="ruqyah"><span style="display:inline-flex;color:var(--emerald);">${UI_ICONS.dua}</span><span>${en ? 'Ruqyah & Duas' : 'الرقية الشرعية والأدعية'}</span></button>
+        <button type="button" class="more-feature-btn" data-more-go="library" data-more-gem="fiqh_guides"><span style="display:inline-flex;color:var(--emerald);">${UI_ICONS.mosque}</span><span>${en ? 'Prayer & Umrah Guide' : 'دليل الصلاة والعمرة'}</span></button>
+        <button type="button" class="more-feature-btn" data-more-go="academy"><span style="display:inline-flex;color:var(--emerald);">${UI_ICONS.academy}</span><span>${en ? 'Tajweed Academy' : 'التجويد والأكاديمية'}</span></button>
+        <button type="button" class="more-feature-btn" id="more-open-search"><span style="display:inline-flex;color:var(--emerald);">${UI_ICONS.search}</span><span>${en ? 'Islamic Search' : 'البحث الإسلامي الشامل'}</span></button>
+        <button type="button" class="more-feature-btn" id="more-open-theme"><span style="display:inline-flex;color:var(--emerald);">${UI_ICONS.palette}</span><span>${en ? 'Appearance & Settings' : 'المظهر وكبار السن'}</span></button>
+        <button type="button" class="more-feature-btn" id="more-open-sources"><span style="display:inline-flex;color:var(--emerald);">${UI_ICONS.shield}</span><span>${en ? 'Sources & Licenses' : 'المصادر والتراخيص'}</span></button>
       </div>
     `;
 
@@ -1057,6 +1095,8 @@
     const lv = getQuranLevel(wird.totalPagesCompleted);
     const pct = Math.min(100, Math.round((wird.pagesToday / Math.max(1, wird.dailyGoalPages)) * 100));
 
+    const en = isEn();
+    const isPlus = !!(window.ElmuslimPlus && window.ElmuslimPlus.isPlus && window.ElmuslimPlus.isPlus());
     const wrap = document.createElement('div');
     wrap.id = 'el-home-mushaf-v5';
     wrap.innerHTML = `
@@ -1066,11 +1106,11 @@
           <div style="display:flex;align-items:center;gap:9px;">
             ${lv.badge}
             <div>
-              <div style="font-size:15px;font-weight:800;color:var(--ink-primary);">المصحف الشريف • ١٠ نسخ</div>
-              <div style="font-size:12px;color:var(--ink-secondary);"><strong>المستوى ${toArNum(lv.level)}: ${esc(lv.titleAr)}</strong> • ورد اليوم: ${toArNum(wird.pagesToday)}/${toArNum(wird.dailyGoalPages)} (${toArNum(pct)}%)</div>
+              <div style="font-size:15px;font-weight:800;color:var(--ink-primary);">${en ? 'The Holy Quran • 10 Themes' : 'المصحف الشريف • ١٠ نسخ'}</div>
+              <div style="font-size:12px;color:var(--ink-secondary);"><strong>${en ? `Level ${lv.level}: ${esc(lv.titleAr)}` : `المستوى ${toArNum(lv.level)}: ${esc(lv.titleAr)}`}</strong> • ${en ? `Daily Wird: ${wird.pagesToday}/${wird.dailyGoalPages} (${pct}%)` : `ورد اليوم: ${toArNum(wird.pagesToday)}/${toArNum(wird.dailyGoalPages)} (${toArNum(pct)}%)`}</div>
             </div>
           </div>
-          <button type="button" class="btn btn-primary" id="home-open-mushaf-fit" style="padding:8px 14px;font-size:12.5px;border-radius:12px;white-space:nowrap;">فتح المصحف</button>
+          <button type="button" class="btn btn-primary" id="home-open-mushaf-fit" style="padding:8px 14px;font-size:12.5px;border-radius:12px;white-space:nowrap;">${en ? 'Open Mushaf' : 'فتح المصحف'}</button>
         </div>
         <div style="width:100%;height:6px;border-radius:99px;background:rgba(11,94,71,0.12);overflow:hidden;margin-bottom:10px;">
           <div style="height:100%;width:${Math.max(4, pct)}%;border-radius:99px;background:linear-gradient(90deg,#0B5E47,#D4AF37);"></div>
@@ -1085,20 +1125,33 @@
         </div>
       </section>
 
+      <!-- Prominent Elmuslim Plus Membership Banner (Always Visible for Guests & Signed-In Users) -->
+      <button type="button" class="el-home-plus-banner ${en ? 'is-ltr' : ''}" id="home-open-plus-card" aria-label="${en ? 'Elmuslim Plus Subscription Plans' : 'عضوية المسلم بلس — الباقات والاشتراك'}">
+        <span class="el-home-plus-ico" aria-hidden="true">
+          <svg viewBox="0 0 20 20" width="20" height="20" fill="none"><path d="M10 2.5l2.2 4.45 4.9.71-3.55 3.46.84 4.88L10 13.7l-4.39 2.3.84-4.88L2.9 7.66l4.9-.71L10 2.5z" fill="#FFFFFF"/></svg>
+        </span>
+        <span class="el-home-plus-copy">
+          <strong>${isPlus ? (en ? 'Elmuslim Plus Active' : 'عضوية المسلم بلس مفعّلة ✓') : (en ? 'Elmuslim Plus' : 'المسلم بلس • Elmuslim Plus')}</strong>
+          <span>${isPlus ? (en ? 'Tap to manage your subscription or restore' : 'اضغط لإدارة اشتراكك أو استعادة المشتريات') : (en ? 'Ad-free • Blue Verified Badge • Offline audio • Plans' : 'بدون إعلانات • شارة التوثيق الزرقاء • تلاوات بلا إنترنت • الباقات')}</span>
+        </span>
+        <span class="el-home-plus-cta">${isPlus ? (en ? 'Manage' : 'إدارة') : (en ? 'Plans' : 'الباقات')}</span>
+      </button>
+
       <!-- Card 3: Real 3D Studio Quick Access Grid -->
       <section class="home-quick-grid">
-        <button type="button" class="home-quick-tile" data-v5-go="adhkar"><span class="home-quick-tile-ico home-quick-tile-ico-3d"><img src="/icons/icon-3d-adhkar.png?v=1" alt="" width="44" height="44" loading="eager" decoding="async" /></span><span>الأذكار والحسنات</span></button>
-        <button type="button" class="home-quick-tile" data-v5-go="qibla"><span class="home-quick-tile-ico home-quick-tile-ico-3d"><img src="/icons/kaaba-3d-real.png?v=1" alt="" width="44" height="44" loading="eager" decoding="async" /></span><span>القبلة 3D</span></button>
-        <button type="button" class="home-quick-tile" data-v5-go="community"><span class="home-quick-tile-ico home-quick-tile-ico-3d"><img src="/icons/icon-3d-community.png?v=1" alt="" width="44" height="44" loading="eager" decoding="async" /></span><span>المجتمع</span></button>
-        <button type="button" class="home-quick-tile" data-v5-go="library"><span class="home-quick-tile-ico home-quick-tile-ico-3d"><img src="/icons/icon-3d-prophets.png?v=1" alt="" width="44" height="44" loading="eager" decoding="async" /></span><span>قصص الأنبياء</span></button>
-        <button type="button" class="home-quick-tile" data-v5-go="kids"><span class="home-quick-tile-ico home-quick-tile-ico-3d"><img src="/icons/icon-3d-kids.png?v=1" alt="" width="44" height="44" loading="eager" decoding="async" /></span><span>قصص الأطفال</span></button>
-        <button type="button" class="home-quick-tile" id="home-open-notif-tile"><span class="home-quick-tile-ico home-quick-tile-ico-3d"><img src="/icons/icon-3d-notifications.png?v=1" alt="" width="44" height="44" loading="eager" decoding="async" /></span><span>مركز الإشعارات</span></button>
+        <button type="button" class="home-quick-tile" data-v5-go="adhkar"><span class="home-quick-tile-ico home-quick-tile-ico-3d"><img src="/icons/icon-3d-adhkar.png?v=1" alt="" width="44" height="44" loading="eager" decoding="async" /></span><span>${en ? 'Adhkar & Duas' : 'الأذكار والحسنات'}</span></button>
+        <button type="button" class="home-quick-tile" data-v5-go="qibla"><span class="home-quick-tile-ico home-quick-tile-ico-3d"><img src="/icons/kaaba-3d-real.png?v=1" alt="" width="44" height="44" loading="eager" decoding="async" /></span><span>${en ? 'Qibla 3D' : 'القبلة 3D'}</span></button>
+        <button type="button" class="home-quick-tile" data-v5-go="community"><span class="home-quick-tile-ico home-quick-tile-ico-3d"><img src="/icons/icon-3d-community.png?v=1" alt="" width="44" height="44" loading="eager" decoding="async" /></span><span>${en ? 'Community' : 'المجتمع'}</span></button>
+        <button type="button" class="home-quick-tile" data-v5-go="library"><span class="home-quick-tile-ico home-quick-tile-ico-3d"><img src="/icons/icon-3d-prophets.png?v=1" alt="" width="44" height="44" loading="eager" decoding="async" /></span><span>${en ? 'Prophet Stories' : 'قصص الأنبياء'}</span></button>
+        <button type="button" class="home-quick-tile" data-v5-go="kids"><span class="home-quick-tile-ico home-quick-tile-ico-3d"><img src="/icons/icon-3d-kids.png?v=1" alt="" width="44" height="44" loading="eager" decoding="async" /></span><span>${en ? 'Kids Stories' : 'قصص الأطفال'}</span></button>
+        <button type="button" class="home-quick-tile" id="home-open-notif-tile"><span class="home-quick-tile-ico home-quick-tile-ico-3d"><img src="/icons/icon-3d-notifications.png?v=1" alt="" width="44" height="44" loading="eager" decoding="async" /></span><span>${en ? 'Notifications' : 'مركز الإشعارات'}</span></button>
       </section>
     `;
 
     hero.insertAdjacentElement('afterend', wrap);
 
     wrap.querySelector('#home-open-mushaf-fit').onclick = () => getApp()?.navigate?.('quran');
+    wrap.querySelector('#home-open-plus-card').onclick = () => window.ElmuslimPlus?.openModal?.();
     wrap.querySelector('#home-open-notif-tile').onclick = () => openNotificationCenter();
     wrap.querySelectorAll('[data-v5-go]').forEach((b) => {
       b.onclick = () => getApp()?.navigate?.(b.dataset.v5Go);
@@ -1420,6 +1473,7 @@
 
   function refreshDecorators() {
     lockHeaderClearance();
+    syncDockAndLabelsLang();
     const view = getApp()?.getState?.()?.view || 'home';
     if (view === 'home') decorateHomeView();
     if (view === 'quran') {
@@ -1432,8 +1486,30 @@
   // Bind More (☰) button & observe route changes
   function decorateAuthAccountModal() {
     const body = document.getElementById('auth-modal-body');
+    if (!body) return;
+
+    const en = isEn();
+    // Always expose Elmuslim Plus subscription entry for both guests & signed-in users
+    if (!document.getElementById('el-auth-plus-card')) {
+      const plusCard = document.createElement('div');
+      plusCard.id = 'el-auth-plus-card';
+      plusCard.style.cssText = 'margin:12px 0 8px;padding:12px 13px;border-radius:16px;background:linear-gradient(135deg,#0B5E47,#0F766E);color:#FFFFFF;display:flex;align-items:center;justify-content:space-between;gap:10px;';
+      plusCard.innerHTML = `
+        <div style="text-align:${en ? 'left' : 'right'};">
+          <div style="font-size:13.5px;font-weight:800;">${en ? 'Elmuslim Plus' : 'عضوية المسلم بلس • Elmuslim Plus'}</div>
+          <div style="font-size:11.5px;opacity:0.9;">${en ? 'Plans, Restore Purchases & Terms' : 'الباقات، استعادة المشتريات وإدارة الاشتراك'}</div>
+        </div>
+        <button type="button" id="auth-open-plus-btn" style="padding:7px 12px;border-radius:10px;border:none;background:#FFFFFF;color:#0B5E47;font-family:inherit;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;">${en ? 'Open Plans' : 'عرض الباقات'}</button>
+      `;
+      body.appendChild(plusCard);
+      plusCard.querySelector('#auth-open-plus-btn')?.addEventListener('click', () => {
+        document.getElementById('auth-modal')?.classList.remove('open');
+        window.ElmuslimPlus?.openModal?.();
+      });
+    }
+
     const u = currentUser();
-    if (!body || !u || document.getElementById('el-auth-linking-card')) return;
+    if (!u || document.getElementById('el-auth-linking-card')) return;
 
     const isAdmin = isOwnerAdmin(u);
     const providers = (u.providerData || []).map((p) => p?.providerId || '');
@@ -1446,7 +1522,7 @@
     card.innerHTML = `
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
         <strong style="font-size:13.5px;">🔗 ربط حسابات الدخول (Apple + Google)</strong>
-        ${isAdmin ? '<span style="padding:2px 8px;border-radius:99px;background:linear-gradient(135deg,#0B5E47,#D4AF37);color:#FFF;font-size:10.5px;font-weight:800;">✓ عضوية موثّقة • إدارة</span>' : ''}
+        ${isAdmin ? '<span style="display:inline-flex;align-items:center;" aria-label="موثّق"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="#1877F2" d="M22.5 12.5c0-1.58-.875-2.95-2.148-3.6.154-.435.238-.905.238-1.4 0-2.21-1.71-3.998-3.818-3.998-.47 0-.92.084-1.336.25C14.818 2.415 13.51 1.5 12 1.5s-2.816.917-3.437 2.25c-.415-.165-.866-.25-1.336-.25-2.11 0-3.818 1.79-3.818 4 0 .494.083.964.237 1.4-1.272.65-2.147 2.018-2.147 3.6 0 1.495.782 2.798 1.942 3.486-.02.17-.032.34-.032.514 0 2.21 1.708 4 3.818 4 .47 0 .92-.086 1.335-.25.62 1.334 1.926 2.25 3.437 2.25 1.512 0 2.818-.916 3.437-2.25.415.163.865.248 1.336.248 2.11 0 3.818-1.79 3.818-4 0-.174-.012-.344-.033-.513 1.158-.687 1.943-1.99 1.943-3.484z"/><path fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="m8.8 12.6 2.1 2.1 4.6-5"/></svg></span>' : ''}
       </div>
       <div style="font-size:11.5px;color:var(--ink-secondary);margin-bottom:8px;">اربط حسابي Apple وGoogle معاً لتسجيل الدخول بأي منهما على نفس حسابك وبياناتك وصلاحياتك.</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -1497,9 +1573,22 @@
 
   function bootV5() {
     lockHeaderClearance();
+    syncDockAndLabelsLang();
     installUniversalModalManager();
     const moreBtn = document.getElementById('btn-more-drawer');
     if (moreBtn) moreBtn.onclick = () => openMoreDrawer();
+
+    // Re-sync bilingual labels and Home Plus banner immediately when user toggles AR <-> EN
+    new MutationObserver(() => {
+      syncDockAndLabelsLang();
+      const oldHome = document.getElementById('el-home-mushaf-v5');
+      if (oldHome) {
+        oldHome.remove();
+        decorateHomeView();
+      }
+      const moreOpen = document.getElementById('more-drawer-modal')?.classList.contains('open');
+      if (moreOpen) openMoreDrawer();
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
 
     // Capture-phase delegated click ensures Full-Screen Madinah Mushaf ALWAYS opens on first tap!
     document.addEventListener('click', (ev) => {

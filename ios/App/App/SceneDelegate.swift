@@ -8,6 +8,7 @@ import Security
 import UserNotifications
 import StoreKit
 import AppTrackingTransparency
+import WidgetKit
 import Capacitor
 #if canImport(GoogleMobileAds)
 import GoogleMobileAds
@@ -32,15 +33,26 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     }
 
     func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
-        #if DEBUG
-        if let url = URLContexts.first?.url,
-           url.scheme == "app.elmuslim",
-           url.host == "qa",
-           let bridgeVC = window?.rootViewController as? ElmuslimBridgeViewController {
-            bridgeVC.handleDebugQACommand(url: url)
-            return
+        if let url = URLContexts.first?.url, url.scheme == "app.elmuslim" {
+            #if DEBUG
+            if url.host == "qa",
+               let bridgeVC = window?.rootViewController as? ElmuslimBridgeViewController {
+                bridgeVC.handleDebugQACommand(url: url)
+                return
+            }
+            #endif
+            if url.host == "open",
+               let comps = URLComponents(url: url, resolvingAgainstBaseURL: false),
+               let targetView = comps.queryItems?.first(where: { $0.name == "view" })?.value,
+               ["home", "quran", "qibla", "adhkar", "community", "library", "kids", "academy"].contains(targetView),
+               let bridgeVC = window?.rootViewController as? ElmuslimBridgeViewController {
+                let js = "window.__ELMUSLIM_APP__ && window.__ELMUSLIM_APP__.navigate && window.__ELMUSLIM_APP__.navigate('\(targetView)');"
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                    bridgeVC.webView?.evaluateJavaScript(js, completionHandler: nil)
+                }
+                return
+            }
         }
-        #endif
         SceneDelegateProxy.shared.scene(scene, openURLContexts: URLContexts)
     }
 
@@ -938,7 +950,8 @@ class ElmuslimNativePlugin: CAPInstancePlugin,
         CAPPluginMethod(name: "stopQiblaHeading", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "triggerHaptic", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "speakArabicText", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "stopArabicSpeech", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "stopArabicSpeech", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "syncWidgetSnapshot", returnType: CAPPluginReturnPromise)
     ]
 
     public override func load() {
@@ -1407,6 +1420,21 @@ class ElmuslimNativePlugin: CAPInstancePlugin,
         }
     }
 
+    @objc func syncWidgetSnapshot(_ call: CAPPluginCall) {
+        guard let json = call.getString("snapshotJson"), !json.isEmpty else {
+            call.resolve(["ok": false])
+            return
+        }
+        if let defaults = UserDefaults(suiteName: "group.app.elmuslim") {
+            defaults.set(json, forKey: "elmuslim_widget_snapshot_v1")
+            defaults.synchronize()
+        }
+        if #available(iOS 14.0, *) {
+            WidgetCenter.shared.reloadAllTimelines()
+        }
+        call.resolve(["ok": true])
+    }
+
     // MARK: 4. Local Prayer & Adhkar Notifications (UNUserNotificationCenter — User-Triggered Only)
 
     @objc func checkNotificationPermission(_ call: CAPPluginCall) {
@@ -1863,10 +1891,16 @@ public class ElmuslimAdMobPlugin: CAPPlugin, CAPBridgedPlugin {
                 }
                 call.resolve(["ok": true, "platform": "ios"])
             }
-            if #available(iOS 14.5, *), ATTrackingManager.trackingAuthorizationStatus == .notDetermined {
+            if #available(iOS 14.5, *),
+               ATTrackingManager.trackingAuthorizationStatus == .notDetermined,
+               UIApplication.shared.applicationState == .active {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
-                    ATTrackingManager.requestTrackingAuthorization { _ in
-                        DispatchQueue.main.async { startAds() }
+                    if UIApplication.shared.applicationState == .active {
+                        ATTrackingManager.requestTrackingAuthorization { _ in
+                            DispatchQueue.main.async { startAds() }
+                        }
+                    } else {
+                        startAds()
                     }
                 }
             } else {

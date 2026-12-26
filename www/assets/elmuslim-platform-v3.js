@@ -83,7 +83,11 @@
     section.id = 'settings-account-section';
     section.style.cssText = 'display:flex;flex-direction:column;gap:8px;margin-top:14px;padding-top:14px;border-top:1px solid var(--border-hairline);';
     section.innerHTML = `
-      <div style="font-size:13px;font-weight:700;color:var(--ink-secondary);">الحساب والخصوصية والبيانات (Account &amp; Privacy)</div>
+      <div style="font-size:13px;font-weight:700;color:var(--ink-secondary);">الحساب والاشتراك والخصوصية (Account &amp; Subscriptions)</div>
+      <button type="button" class="btn btn-primary" id="btn-settings-open-plus" style="width:100%;justify-content:space-between;background:linear-gradient(135deg,#0B5E47,#0F766E);border:none;">
+        <span>عضوية المسلم بلس • Elmuslim Plus</span>
+        <span style="font-size:11.5px;opacity:0.92;font-weight:700;">Plans / Restore</span>
+      </button>
       <button type="button" class="btn btn-soft" id="btn-settings-open-account" style="width:100%;justify-content:space-between;">
         <span>إدارة الحساب والمزامنة السحابية</span>
         <span style="font-size:11.5px;color:var(--emerald);font-weight:700;">Account</span>
@@ -103,6 +107,11 @@
       </div>
     `;
     card.appendChild(section);
+
+    document.getElementById('btn-settings-open-plus')?.addEventListener('click', () => {
+      themeModal.classList.remove('open');
+      window.ElmuslimPlus?.openModal?.();
+    });
 
     document.getElementById('btn-settings-open-account')?.addEventListener('click', () => {
       themeModal.classList.remove('open');

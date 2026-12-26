@@ -3,7 +3,7 @@
    - Zero-Zoom & Dynamic Fixed Header Height Sync
    - Interactive 3D Qibla Sanctuary (True-North CoreLocation + Glowing 3D Kaaba)
    - Complete Islamic Community (Text & Photo Posts, Comments, Reactions, 30-Juz
-     Shared Khatmah, 1-to-1 Direct Messages, Charter, Report & Block — Apple 1.2)
+  6. Islamic Community (Public Posts, Photos, Comments, Reactions, Shared Khatmah, Charter, Report & Block — Apple 1.2)
    - Multi-Scene Illustrated Kids Story Theater (30 Stories • 150 Scenes + Arabic TTS)
    - Rich Encyclopedias: 99 Names of Allah, 42 Nawawi, Ruqyah/Duas & Practical Fiqh
    ============================================================================ */
@@ -15,7 +15,39 @@
 
   const AVATAR_COLORS = ['#0B5E47', '#1E5631', '#8A5A19', '#145374', '#5B3A70', '#0F766E', '#7C3AED'];
 
-  const VERIFIED_BADGE = `<span class="fb-verified-badge" title="حساب موثّق • مؤسس المسلم"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#1877F2"/><path d="M9.6 15.6L6.4 12.4l1.2-1.2 2 2 5.2-5.2 1.2 1.2-6.4 6.4z" fill="#FFFFFF"/></svg></span>`;
+  const META_BLUE_SEAL_SVG = `<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="#1877F2" d="M22.5 12.5c0-1.58-.875-2.95-2.148-3.6.154-.435.238-.905.238-1.4 0-2.21-1.71-3.998-3.818-3.998-.47 0-.92.084-1.336.25C14.818 2.415 13.51 1.5 12 1.5s-2.816.917-3.437 2.25c-.415-.165-.866-.25-1.336-.25-2.11 0-3.818 1.79-3.818 4 0 .494.083.964.237 1.4-1.272.65-2.147 2.018-2.147 3.6 0 1.495.782 2.798 1.942 3.486-.02.17-.032.34-.032.514 0 2.21 1.708 4 3.818 4 .47 0 .92-.086 1.335-.25.62 1.334 1.926 2.25 3.437 2.25 1.512 0 2.818-.916 3.437-2.25.415.163.865.248 1.336.248 2.11 0 3.818-1.79 3.818-4 0-.174-.012-.344-.033-.513 1.158-.687 1.943-1.99 1.943-3.484z"/><path fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="m8.8 12.6 2.1 2.1 4.6-5"/></svg>`;
+  const VERIFIED_BADGE = `<span class="fb-verified-badge" title="حساب موثّق • المسلم">${META_BLUE_SEAL_SVG}</span>`;
+
+  const UI_ICONS = {
+    home: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
+    users: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+    user: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
+    video: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="15" height="14" rx="2"/><polygon points="17 10 22 7 22 17 17 14 17 10"/></svg>',
+    book: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5a2 2 0 0 1 2-2h6a3 3 0 0 1 3 3v14a2 2 0 0 0-2-2H4a2 2 0 0 1-2-2z"/><path d="M22 5a2 2 0 0 0-2-2h-6a3 3 0 0 0-3 3v14a2 2 0 0 1 2-2h7a2 2 0 0 0 2-2z"/></svg>',
+    flag: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 22V4h14l-2 5 2 5H4"/></svg>',
+    ban: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="5.6" y1="5.6" x2="18.4" y2="18.4"/></svg>',
+    trash: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>',
+    thumb: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3H14z"/><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>',
+    comment: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+    share: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><line x1="8.2" y1="13.2" x2="15.8" y2="17.8"/><line x1="15.8" y1="6.2" x2="8.2" y2="10.8"/></svg>',
+    image: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>',
+    pin: '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5"/><path d="M9 3h6l-1 6 3 3H7l3-3-1-6z"/></svg>',
+    upload: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>',
+    link: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>',
+    heart: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>',
+    heartFill: '<svg viewBox="0 0 24 24" width="15" height="15" fill="#0B5E47" stroke="#0B5E47" stroke-width="1.8" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>',
+    grid: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>',
+    list: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1.2" fill="currentColor" stroke="none"/><circle cx="4" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="4" cy="18" r="1.2" fill="currentColor" stroke="none"/></svg>',
+    camera: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>',
+    bell: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>',
+    userPlus: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>',
+    userCheck: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><polyline points="17 11 19 13 23 9"/></svg>',
+    clock: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>',
+    edit: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.1 2.1 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>',
+    back: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>',
+    globe: '<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18"/><path d="M12 3a14 14 0 0 0 0 18"/></svg>',
+    search: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>',
+  };
 
   const REACTIONS_META = {
     like:   { emoji: '👍', label: 'أعجبني', cls: 'react-like' },
@@ -96,18 +128,18 @@
             ? `
           <div class="social-composer-card" style="border:1.5px solid rgba(212,175,55,0.55);">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
-              <strong style="font-size:15px;">🎬 نشر فيديو ريلز جديد (حصرياً للإدارة الموثّقة)</strong>
+              <strong style="font-size:15px;display:inline-flex;align-items:center;gap:6px;">${UI_ICONS.video}<span>نشر فيديو ريلز جديد (حصرياً للإدارة الموثّقة)</span></strong>
               ${VERIFIED_BADGE}
             </div>
             <input type="text" id="reel-title-input" class="search-input" maxlength="160" placeholder="عنوان الريلز أو وصف قصير..." style="width:100%;padding:9px 12px;margin-bottom:8px;border-radius:12px;" />
             <input type="url" id="reel-url-input" class="search-input" placeholder="ضع رابط YouTube أو YouTube Shorts أو Facebook أو رابط فيديو MP4 مباشر..." style="width:100%;padding:9px 12px;margin-bottom:8px;border-radius:12px;direction:ltr;text-align:left;" />
             <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-              <label class="social-action-pill" style="cursor:pointer;margin:0;background:rgba(11,94,71,0.1);color:var(--emerald);">
-                📁 أو رفع فيديو من جهازك (MP4/MOV)
+              <label class="social-action-pill" style="cursor:pointer;margin:0;background:rgba(11,94,71,0.1);color:var(--emerald);display:inline-flex;align-items:center;gap:5px;">
+                ${UI_ICONS.upload}<span>أو رفع فيديو من جهازك (MP4/MOV)</span>
                 <input type="file" id="reel-file-input" accept="video/mp4,video/quicktime,video/webm,video/*" style="display:none;" />
               </label>
-              <button type="button" class="btn btn-primary" id="btn-publish-reel" ${reelsState.publishing ? 'disabled' : ''} style="padding:8px 18px;border-radius:999px;font-weight:800;">
-                ${reelsState.publishing ? 'جاري النشر...' : '🎬 نشر الريلز'}
+              <button type="button" class="btn btn-primary" id="btn-publish-reel" ${reelsState.publishing ? 'disabled' : ''} style="padding:8px 18px;border-radius:999px;font-weight:800;display:inline-flex;align-items:center;gap:6px;">
+                ${reelsState.publishing ? 'جاري النشر...' : `${UI_ICONS.video}<span>نشر الريلز</span>`}
               </button>
             </div>
             <div id="reel-upload-status" style="font-size:11.5px;color:var(--ink-tertiary);margin-top:6px;">
@@ -116,8 +148,9 @@
           </div>
         `
             : `
-          <div class="card" style="padding:12px 14px;border-radius:16px;font-size:12.5px;color:var(--ink-secondary);background:var(--bg-surface-soft);">
-            🎬 <strong>ريلز المسلم الدعوية</strong> — مقاطع إيمانية وتلاوات مختارة تُنشر حصرياً عبر الإدارة الموثّقة للتطبيق.
+          <div class="card" style="padding:12px 14px;border-radius:16px;font-size:12.5px;color:var(--ink-secondary);background:var(--bg-surface-soft);display:flex;align-items:center;gap:8px;">
+            <span style="color:var(--emerald);display:inline-flex;flex-shrink:0;">${UI_ICONS.video}</span>
+            <span><strong>ريلز المسلم الدعوية</strong> — مقاطع إيمانية وتلاوات مختارة تُنشر حصرياً عبر الإدارة الموثّقة للتطبيق.</span>
           </div>
         `
         }
@@ -125,7 +158,7 @@
         ${
           reelsState.items.length === 0
             ? `<div class="card" style="padding:26px 16px;text-align:center;border-radius:20px;color:var(--ink-secondary);">
-                <div style="font-size:32px;margin-bottom:8px;">🎬</div>
+                <div style="width:48px;height:48px;border-radius:14px;background:rgba(11,94,71,0.09);color:var(--emerald);display:inline-flex;align-items:center;justify-content:center;margin-bottom:10px;">${UI_ICONS.video}</div>
                 <div style="font-weight:700;font-size:15px;margin-bottom:4px;">لا توجد فيديوهات ريلز منشورة بعد</div>
                 <div style="font-size:12.5px;">${isAdmin ? 'ضع رابط أي فيديو يوتيوب أو فيسبوك أو ارفع فيديو من جهازك أعلاه ليظهر فوراً كريلز!' : 'ترقب أولى المقاطع الإيمانية قريباً.'}</div>
               </div>`
@@ -146,7 +179,7 @@
                             <div style="font-size:11px;color:var(--ink-tertiary);">${esc(parsed.sourceLabel)} • ${esc(formatTimeAgo(r.createdAt))}</div>
                           </div>
                         </div>
-                        ${isAdmin ? `<button type="button" class="admin-mod-btn" data-admin-del-reel="${esc(r.id)}">🗑 حذف</button>` : ''}
+                        ${isAdmin ? `<button type="button" class="admin-mod-btn" data-admin-del-reel="${esc(r.id)}" style="display:inline-flex;align-items:center;gap:4px;">${UI_ICONS.trash}<span>حذف</span></button>` : ''}
                       </div>
 
                       ${r.title ? `<div style="font-size:15px;font-weight:700;margin-bottom:10px;line-height:1.55;">${esc(r.title)}</div>` : ''}
@@ -160,10 +193,10 @@
                       </div>
 
                       <div class="social-action-bar">
-                        <button type="button" class="social-action-pill ${liked ? 'liked' : ''}" data-like-reel="${esc(r.id)}">
-                          ${liked ? '💚' : '🤍'} أعجبني (${toArNum(r.likesCount || 0)})
+                        <button type="button" class="social-action-pill ${liked ? 'liked' : ''}" data-like-reel="${esc(r.id)}" style="display:inline-flex;align-items:center;gap:5px;">
+                          ${liked ? UI_ICONS.heartFill : UI_ICONS.heart}<span>أعجبني (${toArNum(r.likesCount || 0)})</span>
                         </button>
-                        <a href="${esc(r.videoUrl)}" target="_blank" rel="noopener noreferrer" class="social-action-pill" style="text-decoration:none;">🔗 فتح المصدر</a>
+                        <a href="${esc(r.videoUrl)}" target="_blank" rel="noopener noreferrer" class="social-action-pill" style="text-decoration:none;display:inline-flex;align-items:center;gap:5px;">${UI_ICONS.link}<span>فتح المصدر</span></a>
                       </div>
                     </article>
                   `;
@@ -1314,7 +1347,7 @@
   }
 
   // --------------------------------------------------------------------------
-  // 6. Islamic Community + Photo Posts + 1-to-1 DMs + Shared 30-Juz Khatmah
+  // 6. Islamic Community + Photo Posts + Shared 30-Juz Khatmah
   // --------------------------------------------------------------------------
   const SEED_POSTS = [
     {
@@ -1350,13 +1383,13 @@
   ];
 
   const commState = {
-    subTab: 'feed', // 'feed' | 'people' | 'profile' | 'reels' | 'messages' | 'khatmah'
+    subTab: 'feed', // 'feed' | 'people' | 'profile' | 'reels' | 'khatmah'
     catFilter: 'all',
     posts: [],
     loadingFeed: false,
     feedLoadedOnce: false,
     charterAccepted: localStorage.getItem('elmuslim_charter_v1') === '1',
-    dmPolicy: 'everyone',
+    dmPolicy: 'none', // retained strictly for Firestore community_profiles schema compatibility
     draftText: '',
     draftCategory: 'tadabbur',
     draftRef: '',
@@ -1372,18 +1405,11 @@
     follows: [],     // { id, followerUid, followingUid, ... }
     friends: [],     // { id, participants, requesterUid, recipientUid, status, ... }
     viewingProfileUid: '',
+    profileViewMode: 'grid', // 'grid' | 'list'
+    profileEditOpen: false,
     peopleSearch: '',
     savingProfile: false,
-    // Direct Messages
-    threads: [],
     members: [],
-    activeThreadId: '',
-    activePeerUid: '',
-    activePeerName: '',
-    activeMessages: [],
-    dmDraftText: '',
-    dmDraftImage: '',
-    dmUnsub: null,
     // Shared 30-Juz Khatmah
     khatmahDoc: null,
   };
@@ -1576,7 +1602,7 @@
       bio: 'عضو في مجتمع المسلم',
       avatarColor: pickAvatarColor(u.uid),
       photoDataUrl: (u.photoURL && u.photoURL.startsWith('https://')) ? u.photoURL.slice(0, 580) : '',
-      dmPolicy: commState.dmPolicy || 'everyone',
+      dmPolicy: 'none',
       charterAccepted: true,
       updatedAt: fsMod.serverTimestamp(),
     };
@@ -1586,7 +1612,7 @@
     } else {
       const d = snap.data() || {};
       commState.profilesMap[u.uid] = { uid: u.uid, ...d };
-      commState.dmPolicy = d.dmPolicy || 'everyone';
+      commState.dmPolicy = 'none';
       commState.charterAccepted = !!d.charterAccepted;
       if (d.charterAccepted) localStorage.setItem('elmuslim_charter_v1', '1');
     }
@@ -1669,11 +1695,18 @@
     }
   }
 
+  function isProfileVerified(prof, uid, u, isAdmin, postFlag) {
+    if (postFlag) return true;
+    if (prof && (prof.verified || prof.authorVerified || prof.isVerified || prof.isPlus)) return true;
+    if (isAdmin && u?.uid && uid === u.uid) return true;
+    return false;
+  }
+
   function renderPostCardHTML(p, u, isAdmin) {
     const isMine = u && p.authorUid === u.uid;
     const prof = commState.profilesMap[p.authorUid];
     const authorName = prof?.displayName || p.authorName || 'عضو المسلم';
-    const isVerified = !!(p.authorVerified || (isAdmin && isMine));
+    const isVerified = isProfileVerified(prof, p.authorUid, u, isAdmin, p.authorVerified);
     const rMap = getPostReactionsMap(p);
     const myReact = u?.uid ? (rMap[u.uid] || '') : '';
     const myMeta = myReact ? REACTIONS_META[myReact] : null;
@@ -1705,10 +1738,14 @@
                     ? `<button type="button" data-toggle-follow="${esc(p.authorUid)}" data-follow-name="${esc(authorName)}" style="border:none;background:none;color:${following ? '#64748B' : '#1877F2'};font-size:12px;font-weight:800;cursor:pointer;padding:0 4px;">• ${following ? 'تتابعه ✓' : 'متابعة'}</button>`
                     : ''
                 }
-                ${p.pinned ? `<span style="font-size:10.5px;padding:2px 8px;border-radius:99px;background:rgba(24,119,242,0.1);color:#1877F2;font-weight:800;">📌 مثبّت</span>` : ''}
+                ${p.pinned ? `<span style="font-size:10.5px;padding:2px 8px;border-radius:99px;background:rgba(24,119,242,0.1);color:#1877F2;font-weight:800;display:inline-flex;align-items:center;gap:3px;">${UI_ICONS.pin}<span>مثبّت</span></span>` : ''}
               </div>
-              <div style="font-size:11.5px;color:#64748B;">
-                ${esc(CAT_LABELS[p.category] || 'خواطر')} • ${esc(p.timeLabel || formatTimeAgo(p.createdAt))}
+              <div style="font-size:11.5px;color:#64748B;display:flex;align-items:center;gap:4px;">
+                <span>${esc(p.timeLabel || formatTimeAgo(p.createdAt))}</span>
+                <span>•</span>
+                <span style="display:inline-flex;align-items:center;" title="عام">${UI_ICONS.globe}</span>
+                <span>•</span>
+                <span>${esc(CAT_LABELS[p.category] || 'خواطر')}</span>
               </div>
             </div>
           </div>
@@ -1716,13 +1753,13 @@
           <div style="display:flex;align-items:center;gap:4px;flex-shrink:0;">
             ${
               !isMine && !p.isSeed
-                ? `<button type="button" class="social-btn-gray" data-report-post="${esc(p.id)}" data-report-uid="${esc(p.authorUid)}" title="إبلاغ" style="padding:5px 8px;font-size:12px;">🚩</button>
-                   <button type="button" class="social-btn-gray" data-block-uid="${esc(p.authorUid)}" data-block-name="${esc(authorName)}" title="حظر" style="padding:5px 8px;font-size:12px;">🚫</button>`
+                ? `<button type="button" class="social-btn-gray" data-report-post="${esc(p.id)}" data-report-uid="${esc(p.authorUid)}" title="إبلاغ" aria-label="إبلاغ" style="padding:5px 8px;display:inline-flex;align-items:center;justify-content:center;color:#64748B;">${UI_ICONS.flag}</button>
+                   <button type="button" class="social-btn-gray" data-block-uid="${esc(p.authorUid)}" data-block-name="${esc(authorName)}" title="حظر" aria-label="حظر" style="padding:5px 8px;display:inline-flex;align-items:center;justify-content:center;color:#DC2626;">${UI_ICONS.ban}</button>`
                 : ''
             }
             ${
               isMine && !p.isSeed
-                ? `<button type="button" class="social-btn-gray" data-del-post="${esc(p.id)}" style="padding:5px 9px;color:#DC2626;font-size:12px;">🗑 حذف</button>`
+                ? `<button type="button" class="social-btn-gray" data-del-post="${esc(p.id)}" style="padding:5px 9px;color:#DC2626;font-size:12px;display:inline-flex;align-items:center;gap:4px;">${UI_ICONS.trash}<span>حذف</span></button>`
                 : ''
             }
           </div>
@@ -1766,17 +1803,17 @@
           </div>
 
           <button type="button" class="fb-action-btn ${myMeta ? myMeta.cls : ''}" data-open-react-tray="${esc(p.id)}">
-            <span style="font-size:17px;">${myMeta ? myMeta.emoji : '👍'}</span>
+            ${myMeta ? `<span style="font-size:16px;">${myMeta.emoji}</span>` : UI_ICONS.thumb}
             <span>${myMeta ? myMeta.label : 'أعجبني'}</span>
           </button>
 
           <button type="button" class="fb-action-btn" ${!p.isSeed ? `data-toggle-comments="${esc(p.id)}"` : ''}>
-            <span>💬</span>
+            ${UI_ICONS.comment}
             <span>تعليق</span>
           </button>
 
           <button type="button" class="fb-action-btn" data-share-post="${esc(p.id)}" ${p.isSeed ? 'data-seed="1"' : ''}>
-            <span>↗️</span>
+            ${UI_ICONS.share}
             <span>مشاركة</span>
           </button>
         </div>
@@ -1809,7 +1846,7 @@
                     ${renderAvatarHTML(c.authorUid, cName, c.authorColor, '', false)}
                     <div style="flex:1;padding:8px 12px;border-radius:14px;background:#FFFFFF;border:1px solid rgba(15,23,42,0.08);font-size:13.5px;">
                       <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:800;margin-bottom:2px;">
-                        <button type="button" class="social-author-link" style="font-size:12.5px;" data-open-profile="${esc(c.authorUid)}">${esc(cName)} ${isAdmin && u && c.authorUid === u.uid ? VERIFIED_BADGE : ''}</button>
+                        <button type="button" class="social-author-link" style="font-size:12.5px;" data-open-profile="${esc(c.authorUid)}">${esc(cName)} ${isProfileVerified(commState.profilesMap[c.authorUid], c.authorUid, u, isAdmin, c.authorVerified) ? VERIFIED_BADGE : ''}</button>
                         <span style="display:inline-flex;align-items:center;gap:6px;">
                           <span style="color:#64748B;font-weight:500;font-size:11px;">${esc(formatTimeAgo(c.createdAt))}</span>
                           ${isAdmin || (u && c.authorUid === u.uid) ? `<button type="button" data-admin-del-comment="${esc(p.id)}::${esc(c.id)}" style="border:none;background:none;color:#DC2626;cursor:pointer;font-size:12px;" title="حذف التعليق">🗑</button>` : ''}
@@ -1839,7 +1876,7 @@
     `;
   }
 
-  function renderPeopleTabHTML(u) {
+  function renderPeopleTabHTML(u, isAdmin) {
     const incomingReqs = u?.uid
       ? commState.friends.filter((f) => f.status === 'pending' && f.recipientUid === u.uid)
       : [];
@@ -1857,7 +1894,7 @@
           incomingReqs.length
             ? `
           <div class="social-profile-card">
-            <strong style="display:block;font-size:15px;margin-bottom:10px;">🔔 طلبات الصداقة الواردة (${toArNum(incomingReqs.length)})</strong>
+            <strong style="display:flex;align-items:center;gap:6px;font-size:15px;margin-bottom:10px;">${UI_ICONS.bell}<span>طلبات الصداقة الواردة (${toArNum(incomingReqs.length)})</span></strong>
             <div style="display:flex;flex-direction:column;gap:8px;">
               ${incomingReqs
                 .map((req) => {
@@ -1868,10 +1905,10 @@
                   <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;border-radius:14px;background:#F8FAFC;border:1px solid rgba(15,23,42,0.06);flex-wrap:wrap;">
                     <div style="display:flex;align-items:center;gap:10px;">
                       ${renderAvatarHTML(rUid, rName, rProf?.avatarColor, rProf?.photoDataUrl, false)}
-                      <button type="button" class="social-author-link" data-open-profile="${esc(rUid)}">${esc(rName)}</button>
+                      <button type="button" class="social-author-link" data-open-profile="${esc(rUid)}"><span>${esc(rName)}</span>${isProfileVerified(rProf, rUid, u, isAdmin, false) ? VERIFIED_BADGE : ''}</button>
                     </div>
                     <div style="display:flex;gap:6px;">
-                      <button type="button" class="social-btn-blue" data-accept-friend="${esc(req.id)}">✓ قبول</button>
+                      <button type="button" class="social-btn-blue" data-accept-friend="${esc(req.id)}">قبول</button>
                       <button type="button" class="social-btn-gray" data-remove-friend="${esc(req.id)}">رفض</button>
                     </div>
                   </div>
@@ -1886,7 +1923,7 @@
 
         <div class="social-profile-card">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap;">
-            <strong style="font-size:15.5px;">👥 أعضاء مجتمع المسلم (${toArNum(list.length)})</strong>
+            <strong style="font-size:15.5px;display:inline-flex;align-items:center;gap:6px;">${UI_ICONS.users}<span>أعضاء مجتمع المسلم (${toArNum(list.length)})</span></strong>
             <input type="search" id="comm-people-search" class="search-input" placeholder="ابحث عن عضو..." value="${esc(commState.peopleSearch)}" style="max-width:240px;padding:7px 12px;border-radius:999px;background:#F8FAFC;" />
           </div>
 
@@ -1898,14 +1935,15 @@
                       const stats = getProfileStats(m.uid);
                       const following = isFollowingUser(m.uid);
                       const fr = getFriendRecord(m.uid);
-                      let friendBtn = `<button type="button" class="social-btn-gray" data-add-friend="${esc(m.uid)}" data-friend-name="${esc(m.displayName || 'عضو')}">👤+ إضافة صديق</button>`;
+                      const mVerified = isProfileVerified(m, m.uid, u, isAdmin, false);
+                      let friendBtn = `<button type="button" class="social-btn-gray" data-add-friend="${esc(m.uid)}" data-friend-name="${esc(m.displayName || 'عضو')}" style="display:inline-flex;align-items:center;gap:4px;justify-content:center;">${UI_ICONS.userPlus}<span>إضافة صديق</span></button>`;
                       if (fr) {
                         if (fr.status === 'accepted') {
-                          friendBtn = `<button type="button" class="social-btn-gray" data-remove-friend="${esc(fr.id)}">🤝 أصدقاء ✓</button>`;
+                          friendBtn = `<button type="button" class="social-btn-gray" data-remove-friend="${esc(fr.id)}" style="display:inline-flex;align-items:center;gap:4px;justify-content:center;">${UI_ICONS.userCheck}<span>أصدقاء</span></button>`;
                         } else if (fr.requesterUid === u?.uid) {
-                          friendBtn = `<button type="button" class="social-btn-gray" data-remove-friend="${esc(fr.id)}">⏳ تم الطلب</button>`;
+                          friendBtn = `<button type="button" class="social-btn-gray" data-remove-friend="${esc(fr.id)}" style="display:inline-flex;align-items:center;gap:4px;justify-content:center;">${UI_ICONS.clock}<span>تم الطلب</span></button>`;
                         } else {
-                          friendBtn = `<button type="button" class="social-btn-blue" data-accept-friend="${esc(fr.id)}">✓ قبول الصداقة</button>`;
+                          friendBtn = `<button type="button" class="social-btn-blue" data-accept-friend="${esc(fr.id)}">قبول الصداقة</button>`;
                         }
                       }
                       return `
@@ -1913,13 +1951,13 @@
                           <div style="display:flex;align-items:center;gap:10px;">
                             ${renderAvatarHTML(m.uid, m.displayName, m.avatarColor, m.photoDataUrl, false)}
                             <div style="min-width:0;flex:1;">
-                              <button type="button" class="social-author-link" data-open-profile="${esc(m.uid)}" style="font-size:14px;">${esc(m.displayName || 'عضو المسلم')}</button>
+                              <button type="button" class="social-author-link" data-open-profile="${esc(m.uid)}" style="font-size:14px;"><span>${esc(m.displayName || 'عضو المسلم')}</span>${mVerified ? VERIFIED_BADGE : ''}</button>
                               <div style="font-size:11.5px;color:#64748B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(m.bio || 'عضو في مجتمع المسلم')}</div>
                               <div style="font-size:11px;color:#64748B;margin-top:2px;">${toArNum(stats.followers)} متابع • ${toArNum(stats.friends)} صديق</div>
                             </div>
                           </div>
                           <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                            <button type="button" class="${following ? 'social-btn-gray' : 'social-btn-blue'}" data-toggle-follow="${esc(m.uid)}" data-follow-name="${esc(m.displayName || 'عضو')}" style="flex:1;">${following ? 'تتابعه ✓' : '+ متابعة'}</button>
+                            <button type="button" class="${following ? 'social-btn-gray' : 'social-btn-blue'}" data-toggle-follow="${esc(m.uid)}" data-follow-name="${esc(m.displayName || 'عضو')}" style="flex:1;">${following ? 'تتابعه ✓' : 'متابعة'}</button>
                             ${friendBtn}
                           </div>
                         </div>
@@ -1940,7 +1978,7 @@
       return `
         <div class="social-profile-card" style="text-align:center;padding:30px 20px !important;">
           <strong style="font-size:17px;display:block;margin-bottom:8px;">ملفك الشخصي في مجتمع المسلم</strong>
-          <p style="margin:0 0 14px;font-size:13.5px;color:#64748B;">سجّل دخولك لإنشاء بروفايلك الشخصي، تغيير صورتك، إضافة الأصدقاء ومتابعة الأعضاء.</p>
+          <p style="margin:0 0 14px;font-size:13.5px;color:#64748B;">سجّل دخولك لإنشاء بروفايلك الشخصي بأسلوب أنيق، تغيير صورتك، إضافة الأصدقاء ومتابعة الأعضاء.</p>
           <button type="button" class="social-btn-blue" id="btn-prof-signin" style="padding:10px 22px;font-size:14px;">تسجيل الدخول الآن</button>
         </div>
       `;
@@ -1958,68 +1996,121 @@
     const userPosts = commState.posts.filter((p) => p.authorUid === targetUid);
     const following = !isMe && isFollowingUser(targetUid);
     const fr = !isMe ? getFriendRecord(targetUid) : null;
+    const isVerified = isProfileVerified(prof, targetUid, u, isAdmin, false);
+    const handle = '@' + String(prof.handle || targetUid.slice(0, 10)).replace(/[^a-zA-Z0-9._-]/g, '').toLowerCase();
+    const viewMode = commState.profileViewMode === 'list' ? 'list' : 'grid';
 
     let friendActionBtn = '';
     if (!isMe) {
       if (!fr) {
-        friendActionBtn = `<button type="button" class="social-btn-gray" data-add-friend="${esc(targetUid)}" data-friend-name="${esc(prof.displayName)}">👤+ إضافة صديق</button>`;
+        friendActionBtn = `<button type="button" class="social-btn-gray ig-act-btn" data-add-friend="${esc(targetUid)}" data-friend-name="${esc(prof.displayName)}">${UI_ICONS.userPlus}<span>إضافة صديق</span></button>`;
       } else if (fr.status === 'accepted') {
-        friendActionBtn = `<button type="button" class="social-btn-gray" data-remove-friend="${esc(fr.id)}">🤝 أصدقاء ✓</button>`;
+        friendActionBtn = `<button type="button" class="social-btn-gray ig-act-btn" data-remove-friend="${esc(fr.id)}">${UI_ICONS.userCheck}<span>أصدقاء</span></button>`;
       } else if (fr.requesterUid === u?.uid) {
-        friendActionBtn = `<button type="button" class="social-btn-gray" data-remove-friend="${esc(fr.id)}">⏳ تم إرسال الطلب</button>`;
+        friendActionBtn = `<button type="button" class="social-btn-gray ig-act-btn" data-remove-friend="${esc(fr.id)}">${UI_ICONS.clock}<span>تم الطلب</span></button>`;
       } else {
-        friendActionBtn = `<button type="button" class="social-btn-blue" data-accept-friend="${esc(fr.id)}">✓ قبول الصداقة</button>`;
+        friendActionBtn = `<button type="button" class="social-btn-blue ig-act-btn" data-accept-friend="${esc(fr.id)}">قبول الصداقة</button>`;
       }
     }
 
     return `
-      <div style="display:flex;flex-direction:column;gap:12px;">
-        <div class="social-profile-card">
-          ${!isMe ? `<button type="button" class="social-btn-gray" id="btn-prof-back-mine" style="margin-bottom:10px;">→ العودة لبروفايلي</button>` : ''}
-          <div style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;">
-            ${renderAvatarHTML(targetUid, prof.displayName, prof.avatarColor, prof.photoDataUrl, true)}
-            ${
-              isMe
-                ? `<label class="social-btn-gray" style="cursor:pointer;display:inline-flex;align-items:center;gap:6px;margin-top:2px;">
-                    📷 تغيير الصورة الشخصية
-                    <input type="file" id="comm-avatar-upload" accept="image/jpeg,image/png,image/webp" style="display:none;" />
-                  </label>`
-                : ''
-            }
-            <div style="display:flex;align-items:center;gap:5px;justify-content:center;margin-top:4px;flex-wrap:wrap;">
-              <strong style="font-size:19px;">${esc(prof.displayName || 'عضو المسلم')}</strong>
-              ${isMe && isAdmin ? VERIFIED_BADGE : prof?.isPlus ? (window.ElmuslimPlus?.renderBadgeHtml?.(false) || '') : ''}
+      <div class="ig-profile-shell">
+        <div class="ig-profile-card">
+          <!-- Instagram-Style Top Bar -->
+          <div class="ig-topbar">
+            <div style="display:flex;align-items:center;gap:6px;min-width:0;">
+              ${!isMe ? `<button type="button" class="ig-icon-btn" id="btn-prof-back-mine" aria-label="العودة لبروفايلي">${UI_ICONS.back}</button>` : ''}
+              <span class="ig-handle" dir="ltr">${esc(handle)}</span>
+              ${isVerified ? VERIFIED_BADGE : ''}
             </div>
-            <p style="margin:0;font-size:13.5px;color:#64748B;max-width:460px;">${esc(prof.bio || 'عضو في مجتمع المسلم')}</p>
+            <button type="button" class="ig-icon-btn" id="btn-prof-share" aria-label="مشاركة الحساب" title="مشاركة الحساب">${UI_ICONS.share}</button>
           </div>
 
-          <div class="profile-stats-grid">
-            <div><span class="profile-stat-num">${toArNum(stats.posts)}</span><span class="profile-stat-lbl">منشور</span></div>
-            <div><span class="profile-stat-num">${toArNum(stats.friends)}</span><span class="profile-stat-lbl">صديق</span></div>
-            <div><span class="profile-stat-num">${toArNum(stats.followers)}</span><span class="profile-stat-lbl">متابع</span></div>
-            <div><span class="profile-stat-num">${toArNum(stats.following)}</span><span class="profile-stat-lbl">يتابع</span></div>
+          <!-- Instagram-Style Avatar Ring + 4-Metric Stats Row -->
+          <div class="ig-header-row">
+            <div class="ig-avatar-wrap">
+              <div class="ig-avatar-ring ${isVerified ? 'is-verified' : ''}">
+                ${renderAvatarHTML(targetUid, prof.displayName, prof.avatarColor, prof.photoDataUrl, true)}
+              </div>
+              ${
+                isMe
+                  ? `<label class="ig-avatar-edit-dot" title="تغيير الصورة الشخصية" aria-label="تغيير الصورة الشخصية">
+                      ${UI_ICONS.camera}
+                      <input type="file" id="comm-avatar-upload" accept="image/jpeg,image/png,image/webp" style="display:none;" />
+                    </label>`
+                  : ''
+              }
+            </div>
+            <div class="ig-stats-row">
+              <div><span class="ig-stat-num">${toArNum(stats.posts)}</span><span class="ig-stat-lbl">منشور</span></div>
+              <div><span class="ig-stat-num">${toArNum(stats.followers)}</span><span class="ig-stat-lbl">متابع</span></div>
+              <div><span class="ig-stat-num">${toArNum(stats.following)}</span><span class="ig-stat-lbl">يتابع</span></div>
+              <div><span class="ig-stat-num">${toArNum(stats.friends)}</span><span class="ig-stat-lbl">صديق</span></div>
+            </div>
+          </div>
+
+          <!-- Name + Scalloped Blue Checkmark + Bio (NO text pill — authentic Instagram/Facebook style) -->
+          <div class="ig-bio-block">
+            <div class="ig-name-line">
+              <strong class="ig-display-name">${esc(prof.displayName || 'عضو المسلم')}</strong>
+              ${isVerified ? VERIFIED_BADGE : ''}
+            </div>
+            <p class="ig-bio-text">${esc(prof.bio || 'عضو في مجتمع المسلم')}</p>
+          </div>
+
+          <!-- Instagram-Style Horizontal Action Buttons -->
+          <div class="ig-action-row">
+            ${
+              !isMe
+                ? `<button type="button" class="${following ? 'social-btn-gray' : 'social-btn-blue'} ig-act-btn" data-toggle-follow="${esc(targetUid)}" data-follow-name="${esc(prof.displayName)}">${following ? 'تتابعه ✓' : 'متابعة'}</button>
+                   ${friendActionBtn}`
+                : `<button type="button" class="social-btn-gray ig-act-btn" id="btn-prof-toggle-edit">${UI_ICONS.edit}<span>${commState.profileEditOpen ? 'إغلاق التعديل' : 'تعديل الملف'}</span></button>
+                   <button type="button" class="social-btn-gray ig-act-btn" id="btn-prof-share-cta">${UI_ICONS.share}<span>مشاركة الحساب</span></button>`
+            }
           </div>
 
           ${
-            !isMe
-              ? `<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
-                  <button type="button" class="${following ? 'social-btn-gray' : 'social-btn-blue'}" data-toggle-follow="${esc(targetUid)}" data-follow-name="${esc(prof.displayName)}" style="min-width:110px;">${following ? 'تتابعه ✓' : '+ متابعة'}</button>
-                  ${friendActionBtn}
-                </div>`
-              : `<form id="comm-profile-edit-form" style="display:flex;flex-direction:column;gap:8px;margin-top:10px;padding-top:12px;border-top:1px solid rgba(15,23,42,0.08);">
+            isMe && commState.profileEditOpen
+              ? `<form id="comm-profile-edit-form" style="display:flex;flex-direction:column;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid rgba(15,23,42,0.08);">
                   <div style="font-size:13px;font-weight:800;color:#0F172A;">تعديل بيانات البروفايل</div>
                   <input type="text" id="prof-edit-name" class="search-input" maxlength="55" value="${esc(prof.displayName || '')}" placeholder="الاسم الظاهر" style="background:#F8FAFC;border-radius:12px;padding:9px 12px;" required />
                   <textarea id="prof-edit-bio" class="search-input" rows="2" maxlength="220" placeholder="اكتب نبذة قصيرة عنك..." style="background:#F8FAFC;border-radius:12px;padding:9px 12px;resize:none;">${esc(prof.bio || '')}</textarea>
-                  <button type="submit" class="social-btn-blue" ${commState.savingProfile ? 'disabled' : ''} style="align-self:flex-start;padding:8px 18px;">${commState.savingProfile ? 'جاري الحفظ...' : 'حفظ التغييرات ✓'}</button>
+                  <button type="submit" class="social-btn-blue" ${commState.savingProfile ? 'disabled' : ''} style="align-self:flex-start;padding:8px 18px;">${commState.savingProfile ? 'جاري الحفظ...' : 'حفظ التغييرات'}</button>
                 </form>`
+              : ''
           }
         </div>
 
-        <div style="font-size:14.5px;font-weight:800;padding:0 4px;">منشورات ${isMe ? 'حسابك' : esc(prof.displayName)} (${toArNum(userPosts.length)})</div>
+        <!-- Instagram-Style Grid / List Switcher -->
+        <div class="ig-mode-tabs" role="tablist">
+          <button type="button" class="ig-mode-btn ${viewMode === 'grid' ? 'active' : ''}" data-prof-view="grid" role="tab" aria-selected="${viewMode === 'grid'}">${UI_ICONS.grid}<span>الشبكة (${toArNum(userPosts.length)})</span></button>
+          <button type="button" class="ig-mode-btn ${viewMode === 'list' ? 'active' : ''}" data-prof-view="list" role="tab" aria-selected="${viewMode === 'list'}">${UI_ICONS.list}<span>المنشورات</span></button>
+        </div>
+
         ${
-          userPosts.length
-            ? userPosts.map((p) => renderPostCardHTML(p, u, isAdmin)).join('')
-            : '<div class="social-profile-card" style="text-align:center;color:#64748B;font-size:13.5px;">لا توجد منشورات بعد.</div>'
+          !userPosts.length
+            ? '<div class="social-profile-card" style="text-align:center;color:#64748B;font-size:13.5px;padding:28px 16px !important;">لا توجد منشورات بعد. شارك أول تدبر أو صورة في مجتمع المسلم.</div>'
+            : viewMode === 'grid'
+              ? `<div class="ig-posts-grid">
+                  ${userPosts
+                    .map((p) => {
+                      const rCount = p.isSeed ? (p.amanCount || 0) : Object.keys(getPostReactionsMap(p)).length;
+                      if (p.imageDataUrl) {
+                        return `<button type="button" class="ig-grid-tile" data-prof-open-post="${esc(p.id)}" aria-label="عرض المنشور">
+                          <img src="${esc(p.imageDataUrl)}" alt="منشور عضو" loading="lazy" />
+                          <span class="ig-grid-overlay">${UI_ICONS.heart}<span>${toArNum(rCount)}</span></span>
+                        </button>`;
+                      }
+                      const snippet = (p.text || p.sharedRef || '').slice(0, 72);
+                      return `<button type="button" class="ig-grid-tile ig-grid-text-tile" data-prof-open-post="${esc(p.id)}" aria-label="عرض المنشور">
+                        <span class="ig-grid-cat">${esc(CAT_LABELS[p.category] || 'خواطر')}</span>
+                        <span class="ig-grid-quote">${esc(snippet)}${(p.text || '').length > 72 ? '…' : ''}</span>
+                        <span class="ig-grid-meta">${UI_ICONS.heart}<span>${toArNum(rCount)}</span></span>
+                      </button>`;
+                    })
+                    .join('')}
+                </div>`
+              : userPosts.map((p) => renderPostCardHTML(p, u, isAdmin)).join('')
         }
       </div>
     `;
@@ -2043,59 +2134,72 @@
       })
       .sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
 
+    const kh = commState.khatmahDoc;
+    let khDone = 0;
+    if (kh?.juzMapJson) {
+      try {
+        khDone = Object.values(JSON.parse(kh.juzMapJson) || {}).filter((v) => v?.done).length;
+      } catch {}
+    }
+
     return `
-      <div class="view-fade community-shell">
-        <!-- Pure White Facebook / Instagram / Threads Top Header -->
-        <div class="social-top-header">
-          <div style="display:flex;align-items:center;gap:10px;min-width:0;">
-            ${u ? renderAvatarHTML(u.uid, myName, myProf?.avatarColor, myProf?.photoDataUrl, false) : ''}
+      <div class="view-fade community-shell fb-shell">
+        <!-- Facebook-Style Mobile App Bar (elmuslim Identity) -->
+        <div class="fb-appbar">
+          <div style="display:flex;align-items:center;gap:9px;min-width:0;">
+            <img src="/icons/brand-mark-3d.png?v=5" alt="المسلم" style="width:34px;height:34px;border-radius:10px;object-fit:cover;flex-shrink:0;" />
             <div style="min-width:0;">
-              <div style="display:flex;align-items:center;gap:5px;">
-                <h1 style="margin:0;font-size:18px;font-weight:800;">مجتمع المسلم</h1>
+              <div style="display:flex;align-items:center;gap:4px;">
+                <h1 style="margin:0;font-size:19px;font-weight:900;color:#06382A;letter-spacing:-0.02em;">مجتمع المسلم</h1>
                 ${isAdmin ? VERIFIED_BADGE : ''}
               </div>
-              <div style="font-size:12px;color:#64748B;">منشورات • صور • أصدقاء • متابعة • ختمة جماعية</div>
             </div>
           </div>
-          ${
-            !u
-              ? `<button type="button" class="social-btn-blue" id="btn-comm-signin" style="padding:8px 15px;">تسجيل الدخول</button>`
-              : `<button type="button" class="social-btn-gray" data-open-profile="${esc(u.uid)}" style="display:inline-flex;align-items:center;gap:5px;">${esc(myName)} ${isAdmin ? VERIFIED_BADGE : ''}</button>`
-          }
+          <div style="display:flex;align-items:center;gap:7px;">
+            <button type="button" class="fb-circle-btn" data-comm-tab="people" aria-label="بحث عن الأعضاء" title="بحث عن الأعضاء">${UI_ICONS.search}</button>
+            ${
+              !u
+                ? `<button type="button" class="social-btn-blue" id="btn-comm-signin" style="padding:7px 14px;border-radius:999px;">دخول</button>`
+                : `<button type="button" class="fb-avatar-top-btn" data-open-profile="${esc(u.uid)}" aria-label="بروفايلي" title="${esc(myName)}">${renderAvatarHTML(u.uid, myName, myProf?.avatarColor, myProf?.photoDataUrl, false)}</button>`
+            }
+          </div>
         </div>
 
-        <!-- Clean White Navigation Tabs -->
-        <div class="social-tabs-bar" role="tablist">
-          <button type="button" class="social-tab-pill ${sub === 'feed' ? 'active' : ''}" data-comm-tab="feed">🏠 الرئيسية</button>
-          <button type="button" class="social-tab-pill ${sub === 'people' ? 'active' : ''}" data-comm-tab="people">👥 الأشخاص${incomingCount ? ` (${toArNum(incomingCount)})` : ''}</button>
-          <button type="button" class="social-tab-pill ${sub === 'profile' ? 'active' : ''}" data-comm-tab="profile">👤 بروفايلي</button>
-          <button type="button" class="social-tab-pill ${sub === 'reels' ? 'active' : ''}" data-comm-tab="reels">🎬 ريلز</button>
-          <button type="button" class="social-tab-pill ${sub === 'khatmah' ? 'active' : ''}" data-comm-tab="khatmah">📖 الختمة</button>
+        <!-- Facebook-Style Underline Icon Navigation Strip -->
+        <div class="fb-icon-tabs" role="tablist">
+          <button type="button" class="fb-icon-tab ${sub === 'feed' ? 'active' : ''}" data-comm-tab="feed" aria-label="الرئيسية" title="الرئيسية">${UI_ICONS.home}<span>الرئيسية</span></button>
+          <button type="button" class="fb-icon-tab ${sub === 'reels' ? 'active' : ''}" data-comm-tab="reels" aria-label="الريلز" title="الريلز">${UI_ICONS.video}<span>الريلز</span></button>
+          <button type="button" class="fb-icon-tab ${sub === 'khatmah' ? 'active' : ''}" data-comm-tab="khatmah" aria-label="الختمة" title="الختمة">${UI_ICONS.book}<span>الختمة</span></button>
+          <button type="button" class="fb-icon-tab ${sub === 'people' ? 'active' : ''}" data-comm-tab="people" aria-label="الأشخاص" title="الأشخاص">${UI_ICONS.users}<span>الأشخاص${incomingCount ? ` (${toArNum(incomingCount)})` : ''}</span></button>
+          <button type="button" class="fb-icon-tab ${sub === 'profile' ? 'active' : ''}" data-comm-tab="profile" aria-label="بروفايلي" title="بروفايلي">${UI_ICONS.user}<span>بروفايلي</span></button>
         </div>
 
         ${
           sub === 'feed'
             ? `
-          <!-- Pure White Facebook / Threads Composer (Text + Photos ONLY — No Video Upload) -->
-          <div class="social-composer-card">
+          <!-- Facebook-Style Composer Row ("What's on your mind?") -->
+          <div class="social-composer-card fb-composer-card">
             ${
               !u
                 ? `
               <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
                 <div style="font-size:13.5px;color:#475569;">سجّل دخولك عبر Apple أو Google للنشر والتفاعل وإضافة الأصدقاء.</div>
-                <button type="button" class="social-btn-blue" id="btn-comm-open-auth" style="padding:8px 16px;">تسجيل الدخول</button>
+                <button type="button" class="social-btn-blue" id="btn-comm-open-auth" style="padding:8px 16px;border-radius:999px;">تسجيل الدخول</button>
               </div>
             `
                 : `
-              <div style="display:flex;align-items:flex-start;gap:10px;margin-bottom:10px;">
+              <div style="display:flex;align-items:center;gap:10px;">
                 ${renderAvatarHTML(u.uid, myName, myProf?.avatarColor, myProf?.photoDataUrl, false)}
-                <textarea id="comm-post-text" class="search-input" rows="3" maxlength="2400" placeholder="بم تفكر اليوم يا ${esc(myName)}؟ شارك نصاً أو صورة..." style="flex:1;padding:10px 13px;resize:vertical;line-height:1.7;border-radius:16px;background:#F8FAFC;border:1px solid rgba(15,23,42,0.08);">${esc(commState.draftText)}</textarea>
+                <textarea id="comm-post-text" class="fb-mind-input" rows="1" maxlength="2400" placeholder="بم تفكر اليوم يا ${esc(myName)}؟ شارك تدبراً أو صورة...">${esc(commState.draftText)}</textarea>
+                <button type="button" class="social-btn-blue" id="btn-comm-publish" ${commState.postingBusy ? 'disabled' : ''} style="padding:8px 18px;border-radius:999px;font-size:13px;flex-shrink:0;">
+                  ${commState.postingBusy ? '...' : 'نشر'}
+                </button>
               </div>
 
               ${
                 !commState.charterAccepted
                   ? `
-                <label style="display:flex;align-items:flex-start;gap:8px;padding:9px 11px;margin-bottom:10px;border-radius:12px;background:#F0F9FF;border:1px solid rgba(24,119,242,0.18);font-size:12px;line-height:1.6;cursor:pointer;">
+                <label style="display:flex;align-items:flex-start;gap:8px;padding:9px 11px;margin-top:10px;border-radius:12px;background:#F0F9FF;border:1px solid rgba(24,119,242,0.18);font-size:12px;line-height:1.6;cursor:pointer;">
                   <input type="checkbox" id="comm-charter-check" style="margin-top:3px;accent-color:#1877F2;" />
                   <span><strong>ميثاق مجتمع المسلم:</strong> ألتزم بآداب الأخوة الإسلامية وحسن الخلق في النشر والتواصل.</span>
                 </label>
@@ -2103,29 +2207,29 @@
                   : ''
               }
 
-              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;padding-top:8px;border-top:1px solid rgba(15,23,42,0.07);">
-                <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-                  <label class="social-btn-gray" style="cursor:pointer;margin:0;display:inline-flex;align-items:center;gap:5px;">
-                    📷 إضافة صورة
-                    <input type="file" id="comm-photo-input" accept="image/jpeg,image/png,image/webp,image/gif" style="display:none;" />
-                  </label>
-                  <select id="comm-post-cat" class="prayer-select" style="width:auto;height:34px;padding:0 10px;font-size:12.5px !important;border-radius:10px;background:#F8FAFC;">
-                    <option value="tadabbur" ${commState.draftCategory === 'tadabbur' ? 'selected' : ''}>📖 تدبر</option>
-                    <option value="dua" ${commState.draftCategory === 'dua' ? 'selected' : ''}>🤲 دعاء</option>
-                    <option value="benefit" ${commState.draftCategory === 'benefit' ? 'selected' : ''}>💡 فائدة</option>
-                    <option value="khatmah" ${commState.draftCategory === 'khatmah' ? 'selected' : ''}>🌙 ختمة</option>
-                    <option value="general" ${commState.draftCategory === 'general' ? 'selected' : ''}>🌿 خواطر</option>
-                  </select>
-                </div>
-                <button type="button" class="social-btn-blue" id="btn-comm-publish" ${commState.postingBusy ? 'disabled' : ''} style="padding:8px 22px;border-radius:999px;font-size:13.5px;">
-                  ${commState.postingBusy ? 'جاري النشر...' : 'نشر'}
+              <div class="fb-composer-quick">
+                <label class="fb-quick-act" style="cursor:pointer;margin:0;">
+                  <span style="color:#0B5E47;display:inline-flex;">${UI_ICONS.image}</span><span>صورة</span>
+                  <input type="file" id="comm-photo-input" accept="image/jpeg,image/png,image/webp,image/gif" style="display:none;" />
+                </label>
+                <span class="fb-quick-sep"></span>
+                <select id="comm-post-cat" class="fb-quick-select" aria-label="تصنيف المنشور">
+                  <option value="tadabbur" ${commState.draftCategory === 'tadabbur' ? 'selected' : ''}>تدبر</option>
+                  <option value="dua" ${commState.draftCategory === 'dua' ? 'selected' : ''}>دعاء</option>
+                  <option value="benefit" ${commState.draftCategory === 'benefit' ? 'selected' : ''}>فائدة</option>
+                  <option value="khatmah" ${commState.draftCategory === 'khatmah' ? 'selected' : ''}>ختمة</option>
+                  <option value="general" ${commState.draftCategory === 'general' ? 'selected' : ''}>خواطر</option>
+                </select>
+                <span class="fb-quick-sep"></span>
+                <button type="button" class="fb-quick-act" data-comm-tab="khatmah">
+                  <span style="color:#C79A43;display:inline-flex;">${UI_ICONS.book}</span><span>حجز جزء</span>
                 </button>
               </div>
 
               ${
                 commState.draftRef
                   ? `<div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding:8px 12px;border-radius:10px;background:#F8FAFC;border:1px solid rgba(15,23,42,0.08);font-size:12.5px;">
-                      <span>📌 المرجع: ${esc(commState.draftRef)}</span>
+                      <span style="display:inline-flex;align-items:center;gap:5px;">${UI_ICONS.pin}<span>المرجع: ${esc(commState.draftRef)}</span></span>
                       <button type="button" class="auth-link-btn" id="btn-clear-draft-ref">إزالة</button>
                     </div>`
                   : ''
@@ -2134,7 +2238,7 @@
                 commState.draftImage
                   ? `<div style="position:relative;margin-top:8px;">
                       <img src="${esc(commState.draftImage)}" alt="معاينة الصورة المرفقة" class="social-post-image" style="max-height:240px;" />
-                      <button type="button" class="social-btn-gray" id="btn-remove-draft-img" style="position:absolute;top:8px;left:8px;padding:4px 10px;font-size:12px;background:rgba(0,0,0,0.72);color:#fff;border:none;">✕ حذف الصورة</button>
+                      <button type="button" class="social-btn-gray" id="btn-remove-draft-img" style="position:absolute;top:8px;left:8px;padding:4px 10px;font-size:12px;background:rgba(0,0,0,0.72);color:#fff;border:none;">حذف الصورة</button>
                     </div>`
                   : ''
               }
@@ -2142,17 +2246,37 @@
             }
           </div>
 
-          <!-- Category Filter Rail -->
-          <div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;">
-            ${Object.entries(CAT_LABELS)
-              .map(
-                ([k, label]) => `
-              <button type="button" class="${commState.catFilter === k ? 'social-btn-blue' : 'social-btn-gray'}" data-comm-cat="${k}" style="white-space:nowrap;padding:6px 14px;font-size:12.5px;border-radius:999px;">
-                ${esc(label)}
-              </button>
-            `
-              )
-              .join('')}
+          <!-- Facebook Stories-Style Highlights Rail (Khatmah • Daily Ayah • Adhkar • Dua) -->
+          <div class="fb-stories-rail">
+            <button type="button" class="fb-story-card is-khatmah" data-comm-tab="khatmah">
+              <span class="fb-story-ring">${UI_ICONS.book}</span>
+              <div class="fb-story-body">
+                <div class="fb-story-title">الختمة الجماعية</div>
+                <div class="fb-story-sub">${toArNum(khDone)} / ٣٠ جزء</div>
+                <div class="fb-story-bar"><span style="width:${Math.round((khDone / 30) * 100)}%;"></span></div>
+              </div>
+            </button>
+            <button type="button" class="fb-story-card is-ayah" data-comm-cat="tadabbur">
+              <span class="fb-story-ring">${UI_ICONS.pin}</span>
+              <div class="fb-story-body">
+                <div class="fb-story-title">تدبر اليوم</div>
+                <div class="fb-story-sub">تأملات قرآنية</div>
+              </div>
+            </button>
+            <button type="button" class="fb-story-card is-dua" data-comm-cat="dua">
+              <span class="fb-story-ring">${UI_ICONS.heart}</span>
+              <div class="fb-story-body">
+                <div class="fb-story-title">دعاء الغيب</div>
+                <div class="fb-story-sub">أدعية مباركة</div>
+              </div>
+            </button>
+            <button type="button" class="fb-story-card is-reels" data-comm-tab="reels">
+              <span class="fb-story-ring">${UI_ICONS.video}</span>
+              <div class="fb-story-body">
+                <div class="fb-story-title">ريلز المسلم</div>
+                <div class="fb-story-sub">تلاوات مختارة</div>
+              </div>
+            </button>
           </div>
 
           <!-- Posts Stream -->
@@ -2161,7 +2285,7 @@
           </div>
         `
             : sub === 'people'
-              ? renderPeopleTabHTML(u)
+              ? renderPeopleTabHTML(u, isAdmin)
               : sub === 'profile'
                 ? renderProfileTabHTML(u, isAdmin)
                 : sub === 'reels'
@@ -2232,10 +2356,6 @@
     document.querySelectorAll('[data-comm-tab]').forEach((b) => {
       b.onclick = () => {
         commState.subTab = b.dataset.commTab;
-        if (commState.subTab !== 'messages' && commState.dmUnsub) {
-          commState.dmUnsub();
-          commState.dmUnsub = null;
-        }
         if (commState.subTab === 'reels' && !reelsState.loaded) {
           loadCommunityReels();
         }
@@ -2562,9 +2682,39 @@
     });
     document.getElementById('btn-prof-back-mine')?.addEventListener('click', () => {
       commState.viewingProfileUid = '';
+      commState.profileEditOpen = false;
       app.rerender();
     });
     document.getElementById('btn-prof-signin')?.addEventListener('click', () => app.openAuthModal());
+    document.getElementById('btn-prof-toggle-edit')?.addEventListener('click', () => {
+      commState.profileEditOpen = !commState.profileEditOpen;
+      app.rerender();
+    });
+    const shareProfFn = async () => {
+      const shareUrl = 'https://elmuslim.app/?view=community';
+      try {
+        if (navigator.share) {
+          await navigator.share({ title: 'مجتمع تطبيق المسلم', text: 'تابعني في مجتمع تطبيق المسلم', url: shareUrl });
+        } else if (navigator.clipboard?.writeText) {
+          await navigator.clipboard.writeText(shareUrl);
+          app.toast('تم نسخ رابط المجتمع للمشاركة ✓');
+        }
+      } catch {}
+    };
+    document.getElementById('btn-prof-share')?.addEventListener('click', shareProfFn);
+    document.getElementById('btn-prof-share-cta')?.addEventListener('click', shareProfFn);
+    document.querySelectorAll('[data-prof-view]').forEach((b) => {
+      b.onclick = () => {
+        commState.profileViewMode = b.dataset.profView === 'list' ? 'list' : 'grid';
+        app.rerender();
+      };
+    });
+    document.querySelectorAll('[data-prof-open-post]').forEach((b) => {
+      b.onclick = () => {
+        commState.profileViewMode = 'list';
+        app.rerender();
+      };
+    });
 
     // Upload / Change Profile Picture (Any Signed-In Member)
     document.getElementById('comm-avatar-upload')?.addEventListener('change', async (e) => {
@@ -2913,10 +3063,6 @@
         const blockedName = b.dataset.blockName || 'عضو';
         if (!blockedUid || blockedUid === u.uid) return;
         commState.blockedMap[blockedUid] = blockedName;
-        if (commState.activePeerUid === blockedUid) {
-          commState.activeThreadId = '';
-          commState.activePeerUid = '';
-        }
         app.rerender();
         try {
           const { db, fsMod } = await getFb();
@@ -2927,7 +3073,7 @@
             createdAt: fsMod.serverTimestamp(),
           });
         } catch {}
-        app.toast(`تم حظر ${blockedName} وإخفاء جميع منشوراته ورسائله فوراً ✓`);
+        app.toast(`تم حظر ${blockedName} وإخفاء جميع منشوراته فوراً ✓`);
       };
     });
 

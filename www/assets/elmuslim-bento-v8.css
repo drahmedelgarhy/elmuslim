@@ -1,0 +1,772 @@
+/* ============================================================================
+   ELMUSLIM v2.1.0 — iOS EDITORIAL BENTO & WIDGETS DESIGN SYSTEM (v8.0)
+   Inspired by modern widget-first iOS presentation hierarchy, built strictly
+   in elmuslim's authentic brand palette:
+   • Deep Sanctuary Green: #06382A
+   • Primary Emerald:      #0B5E47
+   • Pearl Canvas:         #F4F7F6 / #FFFFFF Cards
+   • Soft Sage Tints:      #EEF4F1
+   • Subtle Gold Accent:   #C79A43
+   ============================================================================ */
+
+:root {
+  --el-bento-deep: #06382A;
+  --el-bento-emerald: #0B5E47;
+  --el-bento-emerald-mid: #0E6F54;
+  --el-bento-sage: #EEF4F1;
+  --el-bento-sage-border: rgba(11, 94, 71, 0.10);
+  --el-bento-canvas: #F4F7F6;
+  --el-bento-card: #FFFFFF;
+  --el-bento-gold: #C79A43;
+  --el-bento-ink: #0F172A;
+  --el-bento-muted: #64748B;
+}
+
+html[data-theme="night"] {
+  --el-bento-canvas: #07120F;
+  --el-bento-card: #0F1E1A;
+  --el-bento-sage: rgba(16, 185, 129, 0.10);
+  --el-bento-sage-border: rgba(16, 185, 129, 0.22);
+  --el-bento-ink: #F8FAFC;
+  --el-bento-muted: #94A3B8;
+}
+
+html[data-theme="rawdah"] {
+  --el-bento-canvas: #F2F7F4;
+  --el-bento-sage: #E6F1EC;
+}
+
+html[data-theme="andalus"] {
+  --el-bento-canvas: #F8F5EE;
+  --el-bento-sage: #EFEADF;
+}
+
+/* Soft pearl canvas background */
+body {
+  background: var(--el-bento-canvas);
+}
+
+/* 1. Elevated Glass Header (matches airy widget dashboard chrome) */
+.site-header {
+  background: rgba(255, 255, 255, 0.88) !important;
+  backdrop-filter: blur(20px) saturate(160%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(160%) !important;
+  border-bottom: 1px solid rgba(11, 94, 71, 0.08) !important;
+}
+html[data-theme="night"] .site-header {
+  background: rgba(7, 18, 15, 0.88) !important;
+  border-bottom-color: rgba(255, 255, 255, 0.08) !important;
+}
+.site-header .icon-btn,
+.site-header .lang-btn {
+  border-radius: 999px !important;
+  background: var(--el-bento-card) !important;
+  border: 1px solid rgba(15, 23, 42, 0.08) !important;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04) !important;
+}
+html[data-theme="night"] .site-header .icon-btn,
+html[data-theme="night"] .site-header .lang-btn {
+  border-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+/* 2. Modern iOS Bottom Dock with Solid Emerald Active Capsule (Screen 1 pattern) */
+.mobile-dock {
+  background: rgba(255, 255, 255, 0.96) !important;
+  backdrop-filter: blur(24px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
+  border-top: 1px solid rgba(11, 94, 71, 0.08) !important;
+  box-shadow: 0 -8px 28px -12px rgba(6, 56, 42, 0.14) !important;
+  padding-top: 6px !important;
+}
+html[data-theme="night"] .mobile-dock {
+  background: rgba(11, 24, 20, 0.96) !important;
+  border-top-color: rgba(255, 255, 255, 0.08) !important;
+}
+.mobile-dock .dock-btn {
+  border-radius: 16px !important;
+  padding: 6px 4px !important;
+  transition: background 0.18s ease, color 0.18s ease, transform 0.12s ease !important;
+}
+.mobile-dock .dock-btn.active {
+  background: var(--el-bento-deep) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 6px 14px -6px rgba(6, 56, 42, 0.55) !important;
+}
+.mobile-dock .dock-btn.active::before {
+  display: none !important;
+}
+.mobile-dock .dock-btn.active svg {
+  color: #FFFFFF !important;
+  stroke: #FFFFFF !important;
+}
+.mobile-dock .dock-btn.active span:last-child {
+  color: #FFFFFF !important;
+  font-weight: 800 !important;
+}
+html[data-theme="night"] .mobile-dock .dock-btn.active {
+  background: #10B981 !important;
+  color: #06251B !important;
+}
+html[data-theme="night"] .mobile-dock .dock-btn.active svg,
+html[data-theme="night"] .mobile-dock .dock-btn.active span:last-child {
+  color: #06251B !important;
+  stroke: #06251B !important;
+}
+
+/* 3. Keep legacy .hero-sanctuary mounted & live-ticking (timers, GPS, city select)
+      while replacing its visual presentation on Home with the new Bento Dashboard */
+.hero-sanctuary.el-bento-source-hero {
+  position: fixed !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+  pointer-events: none !important;
+  opacity: 0 !important;
+}
+
+/* Hide older duplicate Home cards replaced by unified Bento Dashboard */
+#el-home-mushaf-v5.el-bento-replaced {
+  display: none !important;
+}
+
+/* ============================================================================
+   HOME BENTO DASHBOARD CONTAINER (#el-bento-home-v8)
+   ============================================================================ */
+#el-bento-home-v8 {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+#el-bento-home-v8.is-ltr {
+  direction: ltr;
+  text-align: left;
+}
+#el-bento-home-v8:not(.is-ltr) {
+  direction: rtl;
+  text-align: right;
+}
+
+/* Greeting Row (Avatar + Greeting + Bell) */
+.elb-greeting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 2px 2px;
+}
+.elb-user-meta {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+.elb-avatar {
+  width: 46px;
+  height: 46px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #06382A 0%, #0B5E47 100%);
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 18px;
+  font-weight: 800;
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 6px 16px -8px rgba(6, 56, 42, 0.45);
+  overflow: hidden;
+  cursor: pointer;
+}
+.elb-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.elb-greet-copy {
+  min-width: 0;
+}
+.elb-greet-sub {
+  font-size: 12px;
+  color: var(--el-bento-muted);
+  font-weight: 600;
+  line-height: 1.3;
+}
+.elb-greet-brand-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.elb-wm {
+  height: 22px;
+  width: auto;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+.elb-wm-dark { display: none; }
+html[data-theme="night"] .elb-wm-light { display: none; }
+html[data-theme="night"] .elb-wm-dark { display: inline-block; }
+.elb-brand-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 12px;
+}
+.elb-greet-name {
+  font-size: 19px;
+  font-weight: 800;
+  color: var(--el-bento-ink);
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.elb-bell-btn {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  background: var(--el-bento-card);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  color: var(--el-bento-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  box-shadow: 0 4px 14px -6px rgba(15, 23, 42, 0.12);
+}
+html[data-theme="night"] .elb-bell-btn {
+  border-color: rgba(255, 255, 255, 0.12);
+}
+.elb-bell-dot {
+  position: absolute;
+  top: 9px;
+  inset-inline-end: 10px;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #10B981;
+  border: 1.5px solid var(--el-bento-card);
+}
+
+/* Signature Dark-Emerald Next Prayer Hero Widget Card */
+.elb-hero-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 26px;
+  padding: 20px 18px 16px;
+  background: radial-gradient(circle at 15% 15%, rgba(16, 185, 129, 0.24) 0%, transparent 50%),
+              linear-gradient(145deg, #04251B 0%, #06382A 46%, #0B5E47 100%);
+  color: #FFFFFF;
+  box-shadow: 0 18px 36px -18px rgba(6, 56, 42, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+}
+.elb-hero-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  position: relative;
+  z-index: 2;
+}
+.elb-hero-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: rgba(248, 250, 252, 0.88);
+}
+.elb-hero-city-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.13);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #FFFFFF;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.elb-hero-body {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 12px;
+  position: relative;
+  z-index: 2;
+}
+.elb-hero-prayer-name {
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.15;
+  color: #FFFFFF;
+  letter-spacing: -0.02em;
+}
+.elb-hero-countdown {
+  font-size: 14px;
+  font-weight: 700;
+  color: #A7F3D0;
+  margin-top: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.elb-hero-hijri {
+  font-size: 11.5px;
+  color: rgba(255, 255, 255, 0.72);
+  margin-top: 3px;
+}
+.elb-hero-right {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  flex-shrink: 0;
+}
+.elb-hero-kaaba {
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+  filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.35));
+  pointer-events: none;
+}
+.elb-circle-arrow {
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  border: none;
+  background: #FFFFFF;
+  color: var(--el-bento-deep);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  box-shadow: 0 6px 14px -6px rgba(0, 0, 0, 0.35);
+  transition: transform 0.14s ease;
+}
+.elb-circle-arrow:active {
+  transform: scale(0.94);
+}
+.elb-circle-arrow.is-dark {
+  background: var(--el-bento-deep);
+  color: #FFFFFF;
+}
+
+/* Compact 5-Prayer Strip inside Hero Widget */
+.elb-prayers-strip {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  position: relative;
+  z-index: 2;
+}
+.elb-p-chip {
+  padding: 6px 3px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.08);
+  text-align: center;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+.elb-p-chip.is-next {
+  background: rgba(255, 255, 255, 0.96);
+  color: var(--el-bento-deep);
+  box-shadow: 0 4px 12px -4px rgba(0, 0, 0, 0.25);
+}
+.elb-p-chip-name {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 700;
+  opacity: 0.85;
+  line-height: 1.2;
+}
+.elb-p-chip.is-next .elb-p-chip-name {
+  opacity: 1;
+}
+.elb-p-chip-time {
+  display: block;
+  font-size: 11px;
+  font-weight: 800;
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* White Surface Section Card (Screen 1: Health Overview / Daily Overview) */
+.elb-section-card {
+  background: var(--el-bento-card);
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  border-radius: 24px;
+  padding: 16px;
+  box-shadow: 0 8px 24px -16px rgba(15, 23, 42, 0.14);
+}
+html[data-theme="night"] .elb-section-card {
+  border-color: rgba(255, 255, 255, 0.08);
+}
+.elb-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.elb-section-title {
+  font-size: 15.5px;
+  font-weight: 800;
+  color: var(--el-bento-ink);
+  margin: 0;
+}
+.elb-pill-link {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--el-bento-emerald);
+  background: transparent;
+  border: none;
+  padding: 4px 8px;
+  border-radius: 999px;
+  cursor: pointer;
+  font-family: inherit;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+html[data-theme="night"] .elb-pill-link {
+  color: #6EE7B7;
+}
+
+/* 3-Column Metric Widgets Row (Qibla Bearing • Daily Wird • Prayers Today) */
+.elb-metrics-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+}
+.elb-metric-tile {
+  background: var(--el-bento-sage);
+  border: 1px solid var(--el-bento-sage-border);
+  border-radius: 18px;
+  padding: 12px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  cursor: pointer;
+  font-family: inherit;
+  color: var(--el-bento-ink);
+  text-align: inherit;
+  transition: transform 0.14s ease, border-color 0.14s ease;
+}
+.elb-metric-tile:active {
+  transform: scale(0.97);
+}
+.elb-metric-ico {
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  background: var(--el-bento-card);
+  color: var(--el-bento-emerald);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+}
+html[data-theme="night"] .elb-metric-ico {
+  color: #6EE7B7;
+}
+.elb-metric-val {
+  font-size: 19px;
+  font-weight: 900;
+  line-height: 1.1;
+  color: var(--el-bento-ink);
+  font-variant-numeric: tabular-nums;
+}
+.elb-metric-lbl {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--el-bento-muted);
+  line-height: 1.25;
+}
+
+/* 4-Column Quick Access Icon Tiles (Screen 1 bottom row) */
+.elb-quick-4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 9px;
+}
+.elb-q-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  background: transparent;
+  border: none;
+  padding: 2px;
+  cursor: pointer;
+  font-family: inherit;
+  color: var(--el-bento-ink);
+}
+.elb-q-box {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  max-width: 68px;
+  border-radius: 18px;
+  background: var(--el-bento-sage);
+  border: 1px solid var(--el-bento-sage-border);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--el-bento-emerald);
+  transition: transform 0.14s ease, background 0.14s ease;
+}
+.elb-q-tile:active .elb-q-box {
+  transform: scale(0.95);
+}
+.elb-q-box img {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+}
+.elb-q-lbl {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--el-bento-ink);
+  line-height: 1.25;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* Explore Bento Grid (Screen 2: 1 Wide Visual Card + 2 Square Cards + Plus CTA) */
+.elb-wide-mushaf-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 22px;
+  padding: 18px 16px 16px;
+  background: linear-gradient(135deg, #06382A 0%, #0B5E47 58%, #107A5C 100%);
+  color: #FFFFFF;
+  cursor: pointer;
+  box-shadow: 0 14px 28px -16px rgba(6, 56, 42, 0.55);
+}
+.elb-wide-mushaf-card::after {
+  content: "";
+  position: absolute;
+  inset-inline-end: -24px;
+  top: -28px;
+  width: 140px;
+  height: 140px;
+  border-radius: 999px;
+  border: 16px solid rgba(199, 154, 67, 0.16);
+  pointer-events: none;
+}
+.elb-wide-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  position: relative;
+  z-index: 2;
+}
+.elb-wide-tag {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(199, 154, 67, 0.24);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #FEF3C7;
+  font-size: 11px;
+  font-weight: 800;
+  margin-bottom: 6px;
+}
+.elb-wide-title {
+  font-size: 19px;
+  font-weight: 800;
+  margin: 0;
+  line-height: 1.25;
+}
+.elb-wide-sub {
+  font-size: 12.5px;
+  color: rgba(255, 255, 255, 0.86);
+  margin: 4px 0 0;
+}
+.elb-mushaf-bar {
+  margin-top: 12px;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  overflow: hidden;
+  position: relative;
+  z-index: 2;
+}
+.elb-mushaf-bar > span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #E8C06E 0%, #6EE7B7 100%);
+  border-radius: 999px;
+}
+
+.elb-bento-2col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+.elb-sq-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 20px;
+  padding: 14px;
+  min-height: 136px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: var(--el-bento-sage);
+  border: 1px solid var(--el-bento-sage-border);
+  cursor: pointer;
+  color: var(--el-bento-ink);
+  text-align: inherit;
+  font-family: inherit;
+}
+.elb-sq-card.is-qibla {
+  background: linear-gradient(155deg, #073B2C 0%, #0D5944 100%);
+  color: #FFFFFF;
+  border-color: rgba(255, 255, 255, 0.1);
+}
+.elb-sq-card.is-qibla .elb-sq-sub {
+  color: rgba(255, 255, 255, 0.82);
+}
+.elb-sq-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.elb-sq-img {
+  width: 46px;
+  height: 46px;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.25));
+}
+.elb-sq-title {
+  font-size: 14.5px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+.elb-sq-sub {
+  font-size: 11.5px;
+  color: var(--el-bento-muted);
+  margin-top: 2px;
+}
+.elb-sq-foot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+/* Horizontal Elmuslim Plus Widget Card (Screen 2 bottom CTA — prominent & crisp) */
+.elb-plus-strip {
+  width: 100%;
+  margin-top: 10px;
+  padding: 13px 14px;
+  border-radius: 20px;
+  background: var(--el-bento-sage);
+  border: 1.5px solid rgba(11, 94, 71, 0.24);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  font-family: inherit;
+  color: var(--el-bento-ink);
+  text-align: inherit;
+  transition: transform 0.14s ease, border-color 0.14s ease;
+}
+.elb-plus-strip:active {
+  transform: scale(0.98);
+}
+.elb-plus-strip-ico {
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #06382A 0%, #0B5E47 100%);
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.elb-plus-strip-copy {
+  flex: 1;
+  min-width: 0;
+}
+.elb-plus-strip-copy strong {
+  display: block;
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--el-bento-ink);
+}
+.elb-plus-strip-copy span {
+  display: block;
+  font-size: 11.5px;
+  color: var(--el-bento-muted);
+  margin-top: 1px;
+}
+
+/* Mushaf Detail Highlight Pills (Screen 3 pattern) */
+.elb-detail-highlights {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.elb-dh-tile {
+  background: var(--el-bento-sage);
+  border: 1px solid var(--el-bento-sage-border);
+  border-radius: 14px;
+  padding: 9px 6px;
+  text-align: center;
+  color: var(--el-bento-ink);
+}
+.elb-dh-tile strong {
+  display: block;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--el-bento-emerald);
+}
+html[data-theme="night"] .elb-dh-tile strong {
+  color: #6EE7B7;
+}
+.elb-dh-tile span {
+  display: block;
+  font-size: 10.5px;
+  color: var(--el-bento-muted);
+  margin-top: 1px;
+}
+
+/* Smooth rounded theme polish on Mushaf & Qibla cards */
+.qibla-swiss-card,
+.mushaf-sheet {
+  border-radius: 26px !important;
+}
+#el-qibla-3d-viewport {
+  margin: 0 auto;
+}
+@media (max-width: 390px) {
+  .elb-hero-prayer-name { font-size: 24px; }
+  .elb-hero-kaaba { width: 58px; height: 58px; }
+  .elb-metric-val { font-size: 17px; }
+  .elb-prayers-strip { gap: 4px; }
+  .elb-p-chip-time { font-size: 10px; }
+}
